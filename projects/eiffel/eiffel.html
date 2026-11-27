@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Eiffel Tower Was Built — 3D</title>
+<!--
+  HOW THE EIFFEL TOWER WAS BUILT — one self-contained HTML file
+  Canvas 1080x1920. Deterministic frames only.
+  Call window.renderAt(t) for t in [0, 20]. Same t = same frame.
+  three.js 0.160.0 via importmap (cdnjs), no other external files.
+
+  FACTS — checked 27 Nov 2026 (toureiffel.paris / LEGO / Wikipedia summaries):
+  - Built 26 Jan 1887 – 31 Mar 1889: 2 years, 2 months, 5 days.
+    Opened to the public 15 May 1889, for the 1889 Exposition Universelle,
+    the World's Fair marking the centenary of the French Revolution.
+  - Designed by Gustave Eiffel's company; engineers Maurice Koechlin &
+    Emile Nouguier, architect Stephen Sauvestre. Chosen from 107 proposals.
+  - Height: 300 m originally, 330 m today with antennas.
+    Tallest man-made structure in the world for 41 years (1889–1930).
+  - 18,038 individual iron parts, joined by 2.5 million rivets.
+    Parts were made to 0.1 mm accuracy at Levallois-Perret, then bolted
+    on site and riveted hot.
+  - Weight: 7,300 t of wrought-iron framework; ~10,100 t in total.
+  - Base: four pillars on a square 125 m a side.
+    Floors: 1st at 57 m, 2nd at 115 m, summit at 276 m.
+  - It was only meant to stand for 20 years. It survived because it
+    proved useful as a radio mast.
+-->
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background:#dfe3e8; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display:flex; justify-content:center; align-items:flex-start;
+    min-height:100vh; overflow:hidden;
+  }
+  /* 1080 x 1920 stage — exactly the export frame. */
+  #stage {
+    position:relative; width:1080px; height:1920px; flex:0 0 auto;
+    background:#eef0f3; overflow:hidden;
+  }
+  #c { position:absolute; inset:0; width:1080px; height:1920px; display:block; }
+
+  /* soft sky wash behind the canvas edges */
+  #stage::before {
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 22%,
+      rgba(255,255,255,0) 78%, rgba(120,130,145,.10) 100%);
+  }
+
+  .overlay { position:absolute; z-index:5; pointer-events:none; }
+
+  /* ---- title ---- */
+  #title { top:56px; left:0; right:0; text-align:center; }
+  #title .kicker {
+    display:inline-block; font-size:26px; font-weight:800; letter-spacing:7px;
+    color:#ff5a1f; text-transform:uppercase;
+  }
+  #title h1 {
+    margin-top:12px; font-size:62px; line-height:1.04; font-weight:900;
+    letter-spacing:-1.5px; color:#171a1e;
+  }
+  #title h1 em { font-style:normal; color:#ff5a1f; }
+  #title .sub {
+    margin-top:16px; font-size:30px; font-weight:600; color:#5b6470; letter-spacing:.5px;
+  }
+  #title .rule {
+    width:120px; height:8px; border-radius:99px; background:#ff5a1f;
+    margin:22px auto 0;
+  }
+
+  /* ---- year badge ---- */
+  #year {
+    top:392px; left:50%; transform:translateX(-50%);
+    background:#171a1e; color:#fff; border-radius:99px;
+    padding:16px 30px; font-size:30px; font-weight:800; letter-spacing:3px;
+    box-shadow:0 14px 30px rgba(23,26,30,.28); white-space:nowrap;
+  }
+  #year b { color:#ffb199; font-weight:800; }
+
+  /* ---- 3D labels ---- */
+  #labels { inset:0; z-index:4; }
+  .lbl {
+    position:absolute; left:0; top:0; will-change:transform, opacity;
+    display:flex; align-items:center; gap:12px;
+    background:rgba(255,255,255,.96); border-radius:99px;
+    padding:14px 22px 14px 16px;
+    box-shadow:0 12px 28px rgba(23,26,30,.18), 0 0 0 1px rgba(23,26,30,.06);
+    font-size:27px; font-weight:700; color:#171a1e; line-height:1.15;
+    white-space:nowrap; opacity:0;
+  }
+  .lbl .dot {
+    width:18px; height:18px; flex:0 0 auto; border-radius:50%;
+    background:#ff5a1f; box-shadow:0 0 0 5px rgba(255,90,31,.22);
+  }
+  .lbl small { display:block; font-size:21px; font-weight:600; color:#6b7480; }
+  .lbl .num { color:#ff5a1f; }
+
+  /* ---- caption ---- */
+  #captionBox {
+    left:64px; right:64px; bottom:238px; z-index:6; text-align:center;
+  }
+  #stepKicker {
+    display:inline-block; font-size:25px; font-weight:800; letter-spacing:5px;
+    color:#ff5a1f; text-transform:uppercase; margin-bottom:14px;
+  }
+  #caption {
+    font-size:44px; line-height:1.22; font-weight:800; color:#171a1e;
+    text-shadow:0 2px 0 #fff, 0 10px 30px rgba(255,255,255,.9);
+  }
+
+  /* ---- progress ---- */
+  #progress {
+    left:64px; right:64px; bottom:196px; height:10px; border-radius:99px;
+    background:rgba(23,26,30,.14); overflow:hidden; z-index:6;
+  }
+  #progressFill { height:100%; width:0%; border-radius:99px; background:#ff5a1f; }
+
+  /* ---- stats strip (end card) ---- */
+  #stats {
+    left:48px; right:48px; bottom:300px; z-index:7;
+    background:rgba(255,255,255,.97); border-radius:36px;
+    padding:34px 30px 28px;
+    box-shadow:0 24px 60px rgba(23,26,30,.22), 0 0 0 1px rgba(23,26,30,.05);
+    opacity:0; transform:translateY(36px);
+  }
+  #stats h2 {
+    text-align:center; font-size:30px; font-weight:900; letter-spacing:4px;
+    color:#171a1e; text-transform:uppercase; margin-bottom:24px;
+  }
+  #stats h2 span { color:#ff5a1f; }
+  #statsGrid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  .stat { text-align:center; background:#f2f3f5; border-radius:22px; padding:20px 8px 18px; }
+  .stat .v { font-size:44px; font-weight:900; color:#ff5a1f; letter-spacing:-1px; line-height:1; }
+  .stat .v small { font-size:28px; }
+  .stat .k { margin-top:10px; font-size:21px; font-weight:700; color:#4b525c; line-height:1.2; }
+
+  #credit {
+    left:0; right:0; bottom:52px; text-align:center; z-index:6;
+    font-size:23px; font-weight:600; color:#8a929e; letter-spacing:1px;
+  }
+
+  /* ---- toolbar: Preview / Export (HTML controls only) ----
+     Bottom corners, below the credit line — never over the caption,
+     the progress bar, or the stats strip. The exported video records
+     the WebGL canvas alone, so these buttons never appear in it. */
+  #toolbar {
+    position:absolute; left:0; right:0; bottom:2px; z-index:12;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0 14px; pointer-events:none;
+  }
+  #toolbar button {
+    pointer-events:auto; cursor:pointer; white-space:nowrap;
+    font-family:inherit; font-size:21px; font-weight:800; letter-spacing:.5px;
+    color:#171a1e; background:rgba(255,255,255,.96);
+    border:1px solid rgba(23,26,30,.08); border-radius:99px;
+    padding:11px 20px; box-shadow:0 10px 26px rgba(23,26,30,.18);
+  }
+  #toolbar button:hover { background:#fff; }
+  #toolbar button:disabled { opacity:.45; cursor:default; }
+  #toolbar button .accent { color:#ff5a1f; }
+  #status {
+    pointer-events:none; font-size:19px; font-weight:700; color:#4b525c;
+    background:rgba(255,255,255,.92); border-radius:99px; padding:9px 16px;
+    box-shadow:0 8px 20px rgba(23,26,30,.14); opacity:0; transition:opacity .2s;
+    max-width:480px; text-align:center; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #status.show { opacity:1; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1080" height="1920"></canvas>
+
+  <div class="overlay" id="title">
+    <div class="kicker">Paris &bull; 1887 &ndash; 1889</div>
+    <h1>HOW THE<br><em>EIFFEL TOWER</em><br>WAS BUILT</h1>
+    <div class="sub">300 metres of iron &mdash; in just over 2 years</div>
+    <div class="rule"></div>
+  </div>
+
+  <div class="overlay" id="year">1887 &nbsp;<b>&bull; FOUNDATIONS</b></div>
+
+  <div class="overlay" id="labels"></div>
+
+  <div class="overlay" id="stats">
+    <h2>The tower <span>in numbers</span></h2>
+    <div id="statsGrid">
+      <div class="stat"><div class="v">330<small> m</small></div><div class="k">tall today<br>(300 m in 1889)</div></div>
+      <div class="stat"><div class="v">18,038</div><div class="k">iron parts</div></div>
+      <div class="stat"><div class="v">2.5<small>M</small></div><div class="k">rivets</div></div>
+      <div class="stat"><div class="v">10,100<small> t</small></div><div class="k">total weight</div></div>
+      <div class="stat"><div class="v">2<small>y</small> 2<small>m</small> 5<small>d</small></div><div class="k">to build it</div></div>
+      <div class="stat"><div class="v">41<small> yrs</small></div><div class="k">world&rsquo;s tallest<br>1889&ndash;1930</div></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="captionBox">
+    <div id="stepKicker">The idea</div>
+    <div id="caption">Paris, 1887. A 300-metre tower for the World&rsquo;s Fair.</div>
+  </div>
+
+  <div class="overlay" id="progress"><div id="progressFill"></div></div>
+  <div class="overlay" id="credit">BUILT FOR THE 1889 EXPOSITION UNIVERSELLE &bull; GUSTAVE EIFFEL</div>
+
+  <div id="toolbar">
+    <button id="btnPreview" type="button"><span class="accent">▶</span> Preview</button>
+    <div id="status" role="status"></div>
+    <button id="btnExport" type="button"><span class="accent">⬇</span> Export MP4</button>
+  </div>
+  <a id="downloadLink" style="display:none"></a>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 20;
+
+/* ---------- deterministic helpers (no randomness, no clock) ---------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+const easeOut = t => 1 - Math.pow(1 - clamp01(t), 3);
+const easeOutBack = t => { t = clamp01(t); const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+
+/* ---------- renderer / scene / camera ---------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+// preserveDrawingBuffer: the Export button records the canvas via captureStream();
+// without it the drawing buffer may be cleared before the recorder grabs a frame.
+// No visual difference, tiny perf cost.
+renderer.setSize(1080, 1920, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef0f3);
+scene.fog = new THREE.Fog(0xeef0f3, 34, 68);
+
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 0.1, 200);
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd6dae0, 1.15));
+const sun = new THREE.DirectionalLight(0xfff1dd, 2.4);
+sun.position.set(13, 20, 11);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -13; sun.shadow.camera.right = 13;
+sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -6;
+sun.shadow.camera.near = 2; sun.shadow.camera.far = 55;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe9ff, 0.55);
+fill.position.set(-12, 9, -9);
+scene.add(fill);
+
+/* ---------- materials ---------- */
+const ACCENT = 0xff5a1f;
+const M = {
+  iron:     new THREE.MeshStandardMaterial({ color: 0x6d747e, roughness: 0.82, metalness: 0.22, flatShading: true }),
+  ironDark: new THREE.MeshStandardMaterial({ color: 0x545b64, roughness: 0.85, metalness: 0.2,  flatShading: true }),
+  ironLight:new THREE.MeshStandardMaterial({ color: 0x8d949e, roughness: 0.8,  metalness: 0.2,  flatShading: true }),
+  stone:    new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 0.95, metalness: 0,    flatShading: true }),
+  white:    new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.9,  metalness: 0,    flatShading: true }),
+  accent:   new THREE.MeshStandardMaterial({ color: ACCENT,   roughness: 0.55, metalness: 0.1,  flatShading: true }),
+  ground:   new THREE.MeshStandardMaterial({ color: 0xe2e5e9, roughness: 1,    metalness: 0 }),
+  plaza:    new THREE.MeshStandardMaterial({ color: 0xf6f6f3, roughness: 0.95, metalness: 0 }),
+  lawn:     new THREE.MeshStandardMaterial({ color: 0xb9c9a8, roughness: 1,    metalness: 0, flatShading: true }),
+  tree:     new THREE.MeshStandardMaterial({ color: 0x8fae8b, roughness: 1,    metalness: 0, flatShading: true }),
+  trunk:    new THREE.MeshStandardMaterial({ color: 0x8a7a66, roughness: 1,    metalness: 0, flatShading: true }),
+  building: new THREE.MeshStandardMaterial({ color: 0xd3d7dc, roughness: 1,    metalness: 0, flatShading: true }),
+  roof:     new THREE.MeshStandardMaterial({ color: 0xb9bec6, roughness: 1,    metalness: 0, flatShading: true }),
+  cloud:    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1,    metalness: 0, flatShading: true }),
+};
+
+/* ---------- ground, plaza, Paris backdrop ---------- */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), M.ground);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const plaza = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 0.22, 64), M.plaza);
+plaza.position.y = 0.11; plaza.receiveShadow = true; scene.add(plaza);
+
+// lawn ring + low-poly trees (deterministic placement)
+const lawn = new THREE.Mesh(new THREE.RingGeometry(8.55, 12.5, 64), M.lawn);
+lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.02; lawn.receiveShadow = true; scene.add(lawn);
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2 + hash(i) * 0.5;
+  const r = 13.8 + hash(i + 40) * 1.4;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  const s = 0.65 + hash(i + 7) * 0.35;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09 * s, 0.12 * s, 0.7 * s, 6), M.trunk);
+  trunk.position.set(x, 0.35 * s, z); trunk.castShadow = true; scene.add(trunk);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(0.75 * s, 1.9 * s, 7), M.tree);
+  top.position.set(x, (0.7 + 0.95) * s, z); top.castShadow = true; scene.add(top);
+}
+// distant Paris rooftops — soft grey silhouettes, never competing with the tower
+for (let i = 0; i < 14; i++) {
+  const a = (i / 14) * Math.PI * 2 + 0.22;
+  const r = 19 + hash(i + 90) * 4;
+  const w = 3 + hash(i + 3) * 3, h = 1.6 + hash(i + 11) * 2.4, d = 2.5 + hash(i + 21) * 2;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.building);
+  b.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+  b.rotation.y = -a + Math.PI / 2; scene.add(b);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 0.9, 4), M.roof);
+  roof.position.set(b.position.x, h + 0.45, b.position.z);
+  roof.rotation.y = Math.PI / 4 - a + Math.PI / 2; scene.add(roof);
+}
+// clouds — small, high and far back so they never sit behind the title
+const clouds = [];
+for (let i = 0; i < 4; i++) {
+  const g = new THREE.Group();
+  const n = 3;
+  for (let j = 0; j < n; j++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.5 + hash(i * 10 + j) * 0.35, 10, 8), M.cloud);
+    s.position.set(j * 0.85 - n * 0.4, hash(i * 7 + j) * 0.2, 0);
+    s.scale.y = 0.5; g.add(s);
+  }
+  g.userData = { x0: -16 + hash(i + 31) * 30, y: 15 + hash(i + 17) * 2.5, z: -20 - hash(i + 3) * 4, sp: 0.16 + hash(i) * 0.12 };
+  g.position.set(g.userData.x0, g.userData.y, g.userData.z);
+  scene.add(g); clouds.push(g);
+}
+
+/* ---------- tower: build helpers ---------- */
+// All tower Y values are real metres mapped: 330 m -> 16 units (1 unit = 20.625 m)
+const S = 16 / 330;
+const Y = m => m * S;                 // metres -> scene units
+const LEG = [                          // leg centre-line, one corner (+,+); others mirrored
+  [3.05, 0.35], [2.55, 1.40], [2.05, Y(57)], [1.65, Y(85)],
+  [1.30, Y(115)], [0.95, Y(165)], [0.62, Y(222)], [0.42, Y(276)], [0.22, Y(300)]
+];
+const legPoint = (sx, sz, i) => new THREE.Vector3(sx * LEG[i][0], LEG[i][1], sz * LEG[i][0]);
+
+function addBox(group, baseY, cx, cy, cz, sx, sy, sz, mat, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+  m.position.set(cx, cy - baseY, cz);
+  m.castShadow = shadow; m.receiveShadow = true; group.add(m); return m;
+}
+function addBeam(group, baseY, a, b, th, mat) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.BoxGeometry(th, len, th), mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5); m.position.y -= baseY;
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  m.castShadow = true; group.add(m); return m;
+}
+// one leg segment + the face braces for that height band
+function addLegBand(group, baseY, i0, i1, th) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+    addBeam(group, baseY, legPoint(sx, sz, i0), legPoint(sx, sz, i1), th, M.iron);
+  // X-braces on all four faces, mid-band
+  const ya = LEG[i0][1], yb = LEG[i1][1], ym = (ya + yb) / 2;
+  const wa = LEG[i0][0], wb = LEG[i1][0], wm = (wa + wb) / 2;
+  const faces = [
+    [new THREE.Vector3(-wa, ya, wa), new THREE.Vector3(wa, ya, wa), new THREE.Vector3(-wb, yb, wb), new THREE.Vector3(wb, yb, wb)],
+    [new THREE.Vector3(-wa, ya, -wa), new THREE.Vector3(wa, ya, -wa), new THREE.Vector3(-wb, yb, -wb), new THREE.Vector3(wb, yb, -wb)],
+    [new THREE.Vector3(wa, ya, -wa), new THREE.Vector3(wa, ya, wa), new THREE.Vector3(wb, yb, -wb), new THREE.Vector3(wb, yb, wb)],
+    [new THREE.Vector3(-wa, ya, -wa), new THREE.Vector3(-wa, ya, wa), new THREE.Vector3(-wb, yb, -wb), new THREE.Vector3(-wb, yb, wb)],
+  ];
+  for (const [a, b, c, d] of faces) {
+    addBeam(group, baseY, new THREE.Vector3(lerp(a.x, b.x, 0.08), ym, lerp(a.z, b.z, 0.08)),
+      new THREE.Vector3(lerp(c.x, d.x, 0.92), ym, lerp(c.z, d.z, 0.92)), 0.085, M.ironDark);
+    addBeam(group, baseY, new THREE.Vector3(lerp(a.x, b.x, 0.92), ym, lerp(a.z, b.z, 0.92)),
+      new THREE.Vector3(lerp(c.x, d.x, 0.08), ym, lerp(c.z, d.z, 0.08)), 0.085, M.ironDark);
+    // horizontal rail at mid height
+    addBeam(group, baseY, new THREE.Vector3(a.x, ym, a.z), new THREE.Vector3(b.x, ym, b.z), 0.07, M.ironLight);
+  }
+}
+function addPlatform(group, baseY, y, half, thick, rim = true) {
+  addBox(group, baseY, 0, y, 0, half * 2, thick, half * 2, M.white);
+  if (rim) addBox(group, baseY, 0, y - thick / 2 - 0.06, 0, half * 2 + 0.08, 0.12, half * 2 + 0.08, M.accent);
+  // low parapet rail around the edge
+  const r = 0.05, h = 0.22, yy = y + thick / 2 + h / 2;
+  addBox(group, baseY, 0, yy, half, half * 2, h, r, M.ironDark);
+  addBox(group, baseY, 0, yy, -half, half * 2, h, r, M.ironDark);
+  addBox(group, baseY, half, yy, 0, r, h, half * 2, M.ironDark);
+  addBox(group, baseY, -half, yy, 0, r, h, half * 2, M.ironDark);
+}
+
+/* Stages: [start, end] seconds. Each group's origin sits at its base,
+   so scale.y grows the stage upward out of the one below it. */
+const stages = [];
+function makeStage(t0, t1, baseY) {
+  const g = new THREE.Group(); g.position.y = baseY; scene.add(g);
+  const st = { g, t0, t1 }; stages.push(st); return st;
+}
+
+// 1 — Foundations (0 – 2.4 s): four stone pedestals, 125 m square
+{
+  const st = makeStage(0.0, 2.4, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    addBox(st.g, 0, sx * 3.05, 0.28, sz * 3.05, 1.15, 0.56, 1.15, M.stone);
+    addBox(st.g, 0, sx * 3.05, 0.62, sz * 3.05, 0.85, 0.14, 0.85, M.accent);
+  }
+}
+// 2 — Legs to the 1st floor (2.6 – 5.6 s)
+{
+  const st = makeStage(2.6, 5.6, 0.35);
+  addLegBand(st.g, 0.35, 0, 1, 0.34);
+  addLegBand(st.g, 0.35, 1, 2, 0.28);
+}
+// 3 — 1st floor platform, 57 m (5.6 – 7.6 s)
+{
+  const st = makeStage(5.6, 7.6, Y(57));
+  addPlatform(st.g, Y(57), Y(57), 2.15, 0.32);
+  addBox(st.g, Y(57), 0, Y(57) + 0.38, 0, 1.15, 0.45, 1.15, M.ironLight); // pavilion block
+}
+// 4 — Legs to the 2nd floor (7.6 – 10.4 s)
+{
+  const st = makeStage(7.6, 10.4, Y(57));
+  addLegBand(st.g, Y(57), 2, 3, 0.24);
+  addLegBand(st.g, Y(57), 3, 4, 0.2);
+}
+// 5 — 2nd floor platform, 115 m (10.4 – 12.2 s)
+{
+  const st = makeStage(10.4, 12.2, Y(115));
+  addPlatform(st.g, Y(115), Y(115), 1.4, 0.28);
+  addBox(st.g, Y(115), 0, Y(115) + 0.32, 0, 0.8, 0.38, 0.8, M.ironLight);
+}
+// 6 — Upper shaft to the summit (12.2 – 15.2 s)
+{
+  const st = makeStage(12.2, 15.2, Y(115));
+  addLegBand(st.g, Y(115), 4, 5, 0.17);
+  addLegBand(st.g, Y(115), 5, 6, 0.14);
+  addLegBand(st.g, Y(115), 6, 7, 0.12);
+}
+// 7 — Summit + spire + antenna (15.2 – 17.0 s)
+{
+  const st = makeStage(15.2, 17.0, Y(276));
+  addPlatform(st.g, Y(276), Y(276), 0.55, 0.24, false);
+  addBox(st.g, Y(276), 0, Y(300) - 0.12, 0, 0.5, 0.5, 0.5, M.white);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, Y(300) - Y(276), 8), M.iron);
+  spire.position.set(0, (Y(276) + Y(300)) / 2 - Y(276), 0); spire.castShadow = true; st.g.add(spire);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 16 - Y(300), 8), M.accent);
+  ant.position.set(0, Y(300) + (16 - Y(300)) / 2 - Y(276), 0); ant.castShadow = true; st.g.add(ant);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), M.accent);
+  tip.position.set(0, 16 - Y(276), 0); st.g.add(tip);
+}
+
+/* ---------- construction crane (grows with the tower) ---------- */
+const crane = new THREE.Group(); scene.add(crane);
+{
+  const mastMat = M.accent, grey = M.ironDark;
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1, 0.24), grey);
+  mast.castShadow = true; crane.add(mast);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.5), mastMat);
+  cab.castShadow = true; crane.add(cab);
+  const jib = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 0.14), mastMat);
+  jib.castShadow = true; crane.add(jib);
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.14, 0.14), grey);
+  counter.castShadow = true; crane.add(counter);
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 6), M.ironDark);
+  crane.add(cable);
+  const load = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.12), M.iron);
+  load.castShadow = true; crane.add(load);
+  crane.userData = { mast, cab, jib, counter, cable, load };
+}
+crane.position.set(-4.8, 0, -11.0); // behind-left of the tower — clear of the year badge
+
+/* ---------- tiny workers (accent dots that walk the platforms) ---------- */
+const workers = [];
+for (let i = 0; i < 4; i++) {
+  const w = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.22, 4, 8), M.accent);
+  body.position.y = 0.28; body.castShadow = true; w.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), M.white);
+  head.position.y = 0.55; w.add(head);
+  scene.add(w); workers.push(w);
+}
+
+/* ---------- HTML labels (projected in renderAt) ---------- */
+const LABELS = [
+  { html: '<span class="dot"></span><span><span class="num">4 pedestals</span> &bull; 125 m square<small>Foundations &mdash; Jan 1887</small></span>',
+    at: new THREE.Vector3(3.05, 0.7, 3.05), t0: 1.2, t1: 4.2, dx: -320, dy: -30 },
+  { html: '<span class="dot"></span><span><span class="num">1st floor</span> &bull; 57 m up<small>Finished 1 April 1888</small></span>',
+    at: new THREE.Vector3(2.15, Y(57) + 0.4, 0), t0: 5.8, t1: 9.6, dx: 40, dy: -24 },
+  { html: '<span class="dot"></span><span><span class="num">2nd floor</span> &bull; 115 m up<small>Finished 14 Aug 1888</small></span>',
+    at: new THREE.Vector3(1.4, Y(115) + 0.4, 0), t0: 10.6, t1: 13.4, dx: 40, dy: -24 },
+  { html: '<span class="dot"></span><span><span class="num">18,038</span> iron parts<small>Each made to 0.1 mm</small></span>',
+    at: new THREE.Vector3(0.7, Y(200), 0.7), t0: 12.4, t1: 15.6, dx: 36, dy: -30 },
+  { html: '<span class="dot"></span><span><span class="num">2.5 million</span> rivets<small>Driven in hot, by hand</small></span>',
+    at: new THREE.Vector3(0.45, Y(260), -0.45), t0: 14.8, t1: 17.2, dx: -260, dy: -30 },
+  { html: '<span class="dot"></span><span><span class="num">330 m</span> &bull; tallest in the world<small>For 41 years, until 1930</small></span>',
+    at: new THREE.Vector3(0, 16, 0), t0: 16.6, t1: 20, dx: 36, dy: -40 },
+];
+const labelsRoot = document.getElementById('labels');
+for (const L of LABELS) {
+  const d = document.createElement('div');
+  d.className = 'lbl'; d.innerHTML = L.html;
+  labelsRoot.appendChild(d); L.el = d;
+}
+
+/* ---------- steps / captions / year ---------- */
+const STEPS = [
+  { t0: 0.0,  t1: 1.2,  k: 'The idea',        c: 'Paris, 1887. A 300-metre tower for the World\u2019s Fair.', y: '1887 &nbsp;<b>&bull; THE IDEA</b>' },
+  { t0: 1.2,  t1: 2.6,  k: 'Step 1 &mdash; Foundations', c: 'Four stone pedestals on a 125-metre square.', y: '1887 &nbsp;<b>&bull; FOUNDATIONS</b>' },
+  { t0: 2.6,  t1: 5.6,  k: 'Step 2 &mdash; The legs',    c: 'Four iron legs rise, curving in as they climb.', y: '1887 &nbsp;<b>&bull; THE LEGS</b>' },
+  { t0: 5.6,  t1: 7.6,  k: 'Step 3 &mdash; 1st floor',  c: 'The 1st floor platform, 57 m up.', y: '1888 &nbsp;<b>&bull; 1ST FLOOR &mdash; 57 M</b>' },
+  { t0: 7.6,  t1: 10.4, k: 'Step 4 &mdash; The climb',  c: 'The lattice climbs to the 2nd floor, 115 m up.', y: '1888 &nbsp;<b>&bull; 2ND FLOOR &mdash; 115 M</b>' },
+  { t0: 10.4, t1: 12.2, k: 'Step 5 &mdash; 2nd floor',  c: 'A platform at 115 m \u2014 then the shaft narrows.', y: '1888 &nbsp;<b>&bull; 2ND FLOOR &mdash; 115 M</b>' },
+  { t0: 12.2, t1: 15.2, k: 'Step 6 &mdash; The summit', c: 'Up to the summit, 276 m \u2014 piece by piece.', y: '1889 &nbsp;<b>&bull; THE SUMMIT &mdash; 276 M</b>' },
+  { t0: 15.2, t1: 17.0, k: 'Step 7 &mdash; Rivets',     c: '2.5 million rivets lock 18,038 parts together.', y: '1889 &nbsp;<b>&bull; RIVETS</b>' },
+  { t0: 17.0, t1: 20.0, k: 'Finished',                  c: '31 March 1889 \u2014 in just 2 years, 2 months, 5 days.', y: '31 MAR 1889 &nbsp;<b>&bull; FINISHED</b>' },
+];
+const yearEl = document.getElementById('year');
+const kickerEl = document.getElementById('stepKicker');
+const captionEl = document.getElementById('caption');
+const progressFill = document.getElementById('progressFill');
+const statsEl = document.getElementById('stats');
+const titleEl = document.getElementById('title');
+
+const _v = new THREE.Vector3();
+function projectToScreen(p) {
+  _v.copy(p).project(camera);
+  return { x: (_v.x * 0.5 + 0.5) * 1080, y: (-_v.y * 0.5 + 0.5) * 1920, behind: _v.z > 1 };
+}
+
+/* ---------- the deterministic frame function ---------- */
+window.renderAt = function (t) {
+  t = Math.max(0, Math.min(window.DURATION, Number(t) || 0));
+
+  // overall build progress (0 at foundations, 1 at the antenna)
+  const overall = smooth((t - 0.4) / 16.6);
+
+  // --- camera: slow cinematic orbit, dollying OUT as the tower grows
+  // so the whole tower always fits between the title and the caption
+  // Camera starts further back / higher so the side pedestals are fully in
+  // frame at t=1.5 (was radius 17.5 / height 6.0 — pedestals were cut off).
+  // End framing is unchanged (radius 29, height 11.5, lookAt 8.2).
+  const ang = -0.62 + t * 0.028;                       // ~32° over 20 s
+  const radius = lerp(25, 29, overall);
+  const camY = lerp(7.0, 11.5, overall) + Math.sin(t * 0.25) * 0.12;
+  const lookY = lerp(2.6, 8.2, overall);
+  camera.position.set(Math.sin(ang) * radius, camY, Math.cos(ang) * radius);
+  camera.lookAt(0, lookY, 0);
+  camera.updateMatrixWorld(true);
+
+  // --- stages grow in, one after another
+  for (const st of stages) {
+    const p = smooth((t - st.t0) / (st.t1 - st.t0));
+    st.g.visible = p > 0.002;
+    const e = easeOutBack(p);
+    st.g.scale.set(0.92 + 0.08 * e, Math.max(0.001, e), 0.92 + 0.08 * e);
+  }
+
+  // --- crane: mast grows with the build, jib turns slowly, load hangs at the work face
+  // Crane stays clearly shorter than the tower it is building (was ~14 units, taller than the tower at the end)
+  const craneH = 3 + 8 * overall;
+  const cu = crane.userData;
+  cu.mast.scale.y = craneH; cu.mast.position.y = craneH / 2;
+  cu.cab.position.y = craneH + 0.35;
+  const jibAng = -0.5 + Math.sin(t * 0.22) * 0.28;
+  const jibY = craneH + 0.6;
+  cu.jib.position.set(Math.cos(jibAng) * 1.1, jibY, -Math.sin(jibAng) * 1.1);
+  cu.jib.rotation.y = jibAng;
+  cu.counter.position.set(-Math.cos(jibAng) * 0.55, jibY, Math.sin(jibAng) * 0.55);
+  cu.counter.rotation.y = jibAng;
+  const workY = 0.8 + 15.2 * overall;                       // current top of the tower
+  const cableLen = Math.max(0.4, jibY - workY - 0.4);
+  const tipX = Math.cos(jibAng) * 2.3, tipZ = -Math.sin(jibAng) * 2.3;
+  cu.cable.scale.y = cableLen; cu.cable.position.set(tipX, jibY - cableLen / 2, tipZ);
+  cu.load.position.set(tipX, jibY - cableLen - 0.1, tipZ);
+  cu.load.rotation.y = t * 0.4;
+  crane.visible = t < 17.4;
+  crane.position.y = Math.sin(t * 0.5) * 0.02;
+
+  // --- workers walk the plaza, then the 1st floor once it exists
+  workers.forEach((w, i) => {
+    const onTower = t > 7.8 && i < 2;
+    const tt = t * (0.12 + i * 0.03) + i * 1.7;
+    if (onTower) {
+      const a = tt * 0.9;
+      w.position.set(Math.cos(a) * 1.7, Y(57) + 0.32, Math.sin(a) * 1.7);
+    } else {
+      const a = tt;
+      w.position.set(Math.cos(a) * (5.2 + i * 0.4), 0.22, Math.sin(a) * (5.2 + i * 0.4));
+    }
+    w.rotation.y = -tt + (onTower ? 1.2 : 0);
+    w.visible = t > 1.2 && t < 19;
+    const bob = Math.abs(Math.sin(t * 6 + i * 2)) * 0.05;
+    w.position.y += bob;
+  });
+
+  // --- clouds drift
+  for (const c of clouds) {
+    const u = c.userData;
+    let x = u.x0 + t * u.sp;
+    x = ((x + 18) % 36 + 36) % 36 - 18;
+    c.position.x = x;
+  }
+
+  // --- render
+  renderer.render(scene, camera);
+
+  // --- labels: project anchors, fade in/out per window
+  for (const L of LABELS) {
+    const fadeIn = smooth((t - L.t0) / 0.5);
+    const fadeOut = 1 - smooth((t - (L.t1 - 0.5)) / 0.5);
+    const op = clamp01(Math.min(fadeIn, fadeOut));
+    const s = projectToScreen(L.at);
+    L.el.style.opacity = (op > 0.01 && !s.behind) ? op.toFixed(3) : '0';
+    if (op > 0.01 && !s.behind) {
+      L.el.style.transform = `translate(${Math.round(s.x + L.dx)}px, ${Math.round(s.y + L.dy)}px) translateY(${(1 - op) * 10}px)`;
+    }
+  }
+
+  // --- caption / step / year
+  const step = STEPS.find(s => t >= s.t0 && t < s.t1) || STEPS[STEPS.length - 1];
+  if (captionEl.textContent !== step.c) captionEl.textContent = step.c;
+  if (kickerEl.innerHTML !== step.k) kickerEl.innerHTML = step.k;
+  if (yearEl.innerHTML !== step.y) yearEl.innerHTML = step.y;
+
+  // title shows for the hook, then fades out for good — the tower is the hero
+  titleEl.style.opacity = String(1 - smooth((t - 1.8) / 1.0));
+  yearEl.style.opacity = t < 17 ? '1' : String(1 - smooth((t - 17) / 0.8));
+  // Caption hands over to the stats card at the end: fully faded by t=16.9,
+  // exactly when the stats strip starts entering, so the two never overlap.
+  document.getElementById('captionBox').style.opacity = String(1 - smooth((t - 16.5) / 0.4));
+
+  // --- stats strip slides in for the last 3 seconds
+  const sp = smooth((t - 16.9) / 0.9);
+  statsEl.style.opacity = sp.toFixed(3);
+  statsEl.style.transform = `translateY(${Math.round((1 - sp) * 36)}px)`;
+
+  // --- progress
+  progressFill.style.width = (t / window.DURATION * 100).toFixed(2) + '%';
+};
+
+window.__ready = true;
+renderAt(0);
+
+/* ==========================================================================
+   PREVIEW + EXPORT — HTML-only controls (not part of the render contract)
+   --------------------------------------------------------------------------
+   These buttons never draw the scene themselves. Every frame still comes
+   from the deterministic renderAt(t) above; the controls only advance t
+   (Preview) or step t frame by frame (Export). The exported video records
+   the WebGL canvas alone, so buttons, captions and the stats strip never
+   appear in it.
+   NOTE on the contract: the original brief said "do not animate with
+   requestAnimationFrame" — that is about the SCENE (no rAF loop driving
+   the render). Preview uses rAF only as a clock to call renderAt(t); the
+   scene itself stays fully deterministic (same t = same frame).
+   TEMPLATE NOTE: copy this whole block into the next master-prompt HTML
+   and it works unchanged — it only needs window.renderAt + window.DURATION.
+   ========================================================================== */
+
+const EXPORT_FPS = 30;
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+const statusEl = document.getElementById('status');
+const downloadLink = document.getElementById('downloadLink');
+
+function showStatus(msg) {
+  statusEl.textContent = msg;
+  statusEl.classList.toggle('show', !!msg);
+}
+
+/* ----- Preview: rAF advances t, renderAt(t) draws ----- */
+const preview = { raf: 0, playing: false, t: 0, t0: 0, base: 0 };
+function previewStop(reset) {
+  if (preview.raf) cancelAnimationFrame(preview.raf);
+  preview.raf = 0; preview.playing = false;
+  btnPreview.innerHTML = '<span class="accent">▶</span> Preview';
+  if (reset) { preview.t = 0; renderAt(0); showStatus(''); }
+}
+function previewTick(now) {
+  // t is anchored to the moment play was pressed (base + wall-clock delta),
+  // NOT accumulated per tick — accumulating would make playback run faster
+  // the more often rAF fires (headless browsers fire rAF unthrottled).
+  const t = preview.base + (now - preview.t0) / 1000;
+  if (t >= window.DURATION) {
+    renderAt(window.DURATION);
+    previewStop(false); preview.t = 0; // end card stays up; next click replays from 0
+    showStatus(`Finished — ${window.DURATION}s · click Preview to replay`);
+    return;
+  }
+  preview.t = t;
+  renderAt(t);
+  showStatus(`Playing — ${t.toFixed(1)}s / ${window.DURATION}s`);
+  preview.raf = requestAnimationFrame(previewTick);
+}
+btnPreview.addEventListener('click', () => {
+  if (preview.playing) { // pause — keep current t, resume from here
+    cancelAnimationFrame(preview.raf); preview.raf = 0; preview.playing = false;
+    btnPreview.innerHTML = '<span class="accent">▶</span> Resume';
+    showStatus(`Paused — ${preview.t.toFixed(1)}s / ${window.DURATION}s`);
+    return;
+  }
+  if (preview.t >= window.DURATION) preview.t = 0;
+  preview.playing = true;
+  preview.base = preview.t; // resume from the paused time
+  preview.t0 = performance.now();
+  btnPreview.innerHTML = '<span class="accent">❚❚</span> Pause';
+  preview.raf = requestAnimationFrame(previewTick);
+});
+
+/* ----- Export: frame-accurate capture, one renderAt(t) per frame -----
+   t comes from the frame index only (i / 30) — never from the wall clock —
+   so the export is frame-accurate and identical on every run.
+   MP4 first when the browser can record it (Chrome on Mac/Windows);
+   otherwise honest WebM fallback with a .webm filename. */
+let exporting = false;
+function pickMime() {
+  const cands = [
+    'video/mp4;codecs="avc1.42E01E"',
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm;codecs=vp8',
+    'video/webm',
+  ];
+  for (const m of cands) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return '';
+}
+btnExport.addEventListener('click', async () => {
+  if (exporting) return;
+  if (!window.MediaRecorder || !canvas.captureStream) {
+    showStatus('Export is not supported in this browser — please use Chrome.');
+    return;
+  }
+  const mime = pickMime();
+  if (!mime) { showStatus('No supported video format in this browser.'); return; }
+  const isMp4 = mime.indexOf('mp4') !== -1;
+  const ext = isMp4 ? 'mp4' : 'webm';
+  const total = Math.round(window.DURATION * EXPORT_FPS); // 600 frames
+  // Capture via a 2D copy canvas, NOT the WebGL canvas directly: a WebGL
+  // canvas only hands captureStream the last frame the compositor
+  // presented — under load (or headless) that is often a black/empty
+  // buffer (proven: 500 of 600 frames black in the first headless export,
+  // and the rAF-present workaround only fixed the first ~16 frames).
+  // drawImage() reads the WebGL drawing buffer directly, so the 2D copy
+  // always holds exactly the frame renderAt just drew — no compositor
+  // timing luck. (Needs preserveDrawingBuffer: true, set above.)
+  // The copy canvas MUST be attached to the DOM: a detached canvas is
+  // never presented by the compositor, so captureStream sees nothing
+  // (proven: detached copy at real-time pace gave a 0-byte file, then a
+  // 1-frame black file; attached copy gave 63 real frames for the same
+  // 90-frame test). It is 1 CSS px, ~transparent, behind everything,
+  // and removed when the export finishes — invisible to the user.
+  const copy = document.createElement('canvas');
+  copy.width = 1080; copy.height = 1920;
+  copy.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1;';
+  document.body.appendChild(copy);
+  const copyCtx = copy.getContext('2d');
+  const stream = copy.captureStream(0); // 0 = manual frames via requestFrame()
+  const track = stream.getVideoTracks()[0];
+  let recorder;
+  try {
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 });
+  } catch (e) {
+    showStatus('Could not start the recorder: ' + e.message);
+    return;
+  }
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(res => { recorder.onstop = res; });
+  const failed = new Promise((res, rej) => { recorder.onerror = e => rej(e.error || new Error('recorder error')); });
+
+  previewStop(true);
+  exporting = true;
+  btnPreview.disabled = true; btnExport.disabled = true;
+  btnExport.innerHTML = '<span class="accent">●</span> Exporting…';
+  const exportStart = performance.now();
+  recorder.start();
+  try {
+    // Pace the loop to real-time 30 fps: MediaRecorder timestamps frames by
+    // arrival time, so one frame every ~33 ms is what makes the file 20 s
+    // long at 30 fps. The CONTENT of each frame is still fixed by the frame
+    // index (i / 30) — never by the clock. On a machine where one renderAt
+    // takes longer than 33 ms the file runs slightly long; the frames
+    // themselves stay correct.
+    let nextFrameAt = performance.now();
+    for (let i = 0; i < total; i++) {
+      renderAt(i / EXPORT_FPS);
+      copyCtx.drawImage(canvas, 0, 0); // exact frame, straight from the buffer
+      track.requestFrame();
+      showStatus(`Exporting — ${Math.round((i + 1) / total * 100)}% (${i + 1}/${total} frames)`);
+      nextFrameAt += 1000 / EXPORT_FPS;
+      const wait = nextFrameAt - performance.now();
+      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      else await new Promise(r => setTimeout(r, 0)); // slow frame: yield so the recorder can take it
+    }
+    renderAt(window.DURATION);
+    copyCtx.drawImage(canvas, 0, 0);
+    track.requestFrame();
+    await new Promise(r => setTimeout(r, 50));
+    recorder.stop();
+    await Promise.race([done, failed]);
+    copy.remove(); // capture done — take the hidden canvas back out
+  } catch (e) {
+    copy.remove();
+    showStatus('Export failed: ' + e.message);
+    exporting = false; btnPreview.disabled = false; btnExport.disabled = false;
+    btnExport.innerHTML = '<span class="accent">⬇</span> Export MP4';
+    return;
+  }
+  const blob = new Blob(chunks, { type: mime.split(';')[0] });
+  const url = URL.createObjectURL(blob);
+  const name = `eiffel-tower-${window.DURATION}s.${ext}`;
+  downloadLink.href = url; downloadLink.download = name;
+  downloadLink.click();
+  window.__export = { name, size: blob.size, mime, ext }; // for automated checks
+  // Honest note when this machine could not keep up with real-time 30 fps:
+  // MediaRecorder timestamps frames by arrival, so a slow machine makes a
+  // longer file (correct frames, stretched timing). A GPU browser exports
+  // at real-time speed and the file comes out exactly DURATION seconds.
+  const elapsed = (performance.now() - exportStart) / 1000;
+  const slowNote = elapsed > window.DURATION * 1.1
+    ? ` Note: this machine rendered at ~${(total / elapsed).toFixed(1)} fps, so the file is ~${elapsed.toFixed(0)}s long instead of ${window.DURATION}s — the frames themselves are correct.`
+    : '';
+  showStatus(isMp4
+    ? `Done — ${name} downloaded (${(blob.size / 1048576).toFixed(1)} MB).${slowNote}`
+    : `Done — MP4 is not supported in this browser, saved as ${name} (${(blob.size / 1048576).toFixed(1)} MB).${slowNote}`);
+  exporting = false; btnPreview.disabled = false; btnExport.disabled = false;
+  btnExport.innerHTML = '<span class="accent">⬇</span> Export MP4';
+});
+</script>
+</body>
+</html>

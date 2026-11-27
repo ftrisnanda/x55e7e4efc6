@@ -14,6 +14,11 @@ film rendered the same way on 10 shards in ~6 min (vs ~26 min locally).
 
 - `projects/dispenser/` — "How a Hot & Cold Water Dispenser Works", 60 s, 30 fps.
   First project, rendered end-to-end locally first, then via this workflow.
+- `projects/eiffel/` — "How the Eiffel Tower Was Built", 20 s, 30 fps.
+  Second project (HTML already fixed + Preview/Export buttons). Verified
+  locally via `render-shard.js` (frames 0 and 300 clean, toolbar + progress
+  bar hidden by the render overrides). Run with project `eiffel`,
+  duration `20`. Render is on hold at the user's request ("Nanti dulu").
 - A new topic = a new folder `projects/<name>/<name>.html` (+ `vendor/` copy of
   three.js 0.160.0 if the HTML's importmap points at cdnjs) — same contract:
   `window.renderAt(t)` draws frame `t`, `window.DURATION` is the length.

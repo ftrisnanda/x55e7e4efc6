@@ -35,6 +35,7 @@ const OVERRIDES = `
   .stage{width:1080px !important;max-width:none !important;border-radius:0 !important;box-shadow:none !important}
   .controls,.scrub,.scrub-row,.status,.hint{display:none !important}
   #caption{display:none !important}
+  #toolbar,#progress{display:none !important}
   *{transition:none !important}
 `;
 
