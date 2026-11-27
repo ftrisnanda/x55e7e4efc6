@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What If Every Vehicle Ran on Electricity? — 60 s</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#101216;color:#e8eaed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:18px 12px 36px;
+  }
+  .stage{
+    --u:.5;
+    position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;
+    background:#050b1e;border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block;width:100%;height:100%}
+  .title{position:absolute;top:calc(var(--u)*24px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;padding:0 calc(var(--u)*20px)}
+  .title h1{
+    display:inline-block;margin:0;background:rgba(255,255,255,.88);
+    color:#14202b;font-size:calc(var(--u)*33px);line-height:1.18;font-weight:850;
+    padding:calc(var(--u)*10px) calc(var(--u)*18px);border-radius:14px;
+    box-shadow:0 4px 16px rgba(20,32,43,.18);
+  }
+  .title p{
+    margin:calc(var(--u)*8px) auto 0;display:inline-block;background:rgba(20,32,43,.78);
+    color:#fff;font-size:calc(var(--u)*16px);font-weight:600;
+    padding:calc(var(--u)*6px) calc(var(--u)*12px);border-radius:999px;
+  }
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.95);color:#16202a;
+    border:1px solid rgba(20,32,43,.12);border-left:calc(var(--u)*5px) solid #5b6b78;
+    border-radius:10px;padding:calc(var(--u)*7px) calc(var(--u)*11px);
+    font-size:calc(var(--u)*16.5px);font-weight:650;line-height:1.25;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.20);opacity:0;
+  }
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:calc(var(--u)*-6px);
+    transform:translateX(-50%);border:calc(var(--u)*6px) solid transparent;
+    border-top-color:rgba(255,255,255,.95);border-bottom:0;
+  }
+  .lbl.blue{border-left-color:#1f8fff}
+  .lbl.red{border-left-color:#ff5a2a}
+  .lbl.amber{border-left-color:#ff9f1a}
+  .lbl.teal{border-left-color:#0e9b8a}
+  .lbl.green{border-left-color:#2ecc71}
+  .lbl.violet{border-left-color:#7c5cbf}
+  .dot{
+    position:absolute;left:0;top:0;width:calc(var(--u)*13px);height:calc(var(--u)*13px);
+    border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);opacity:0;background:#5b6b78;
+  }
+  .dot.blue{background:#1f8fff}
+  .dot.red{background:#ff5a2a}
+  .dot.amber{background:#ff9f1a}
+  .dot.teal{background:#0e9b8a}
+  .dot.green{background:#2ecc71}
+  .dot.violet{background:#7c5cbf}
+  .caption-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*22px);
+    text-align:center;pointer-events:none;z-index:5;transition:bottom .45s ease;
+    padding:0 calc(var(--u)*18px);
+  }
+  .fact{
+    display:inline-block;background:rgba(20,32,43,.86);color:#fff;
+    font-size:calc(var(--u)*16px);font-weight:650;line-height:1.3;
+    padding:calc(var(--u)*7px) calc(var(--u)*14px);border-radius:999px;margin-bottom:calc(var(--u)*10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .fact b{color:#7fd8c9}
+  .fact b.hot{color:#ffb59d}
+  .caption{
+    font-size:calc(var(--u)*29px);font-weight:800;line-height:1.2;color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.65);
+  }
+  .stats{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:rgba(16,22,28,.93);color:#fff;
+    padding:calc(var(--u)*12px) calc(var(--u)*14px) calc(var(--u)*16px);
+    transform:translateY(105%);transition:transform .45s ease;
+    display:flex;flex-wrap:wrap;gap:calc(var(--u)*7px);justify-content:center;
+  }
+  .stage.show-stats .stats{transform:translateY(0)}
+  .stage.show-stats .caption-wrap{bottom:calc(var(--u)*132px)}
+  .stat{
+    font-size:calc(var(--u)*15px);font-weight:600;line-height:1.3;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:calc(var(--u)*5px) calc(var(--u)*9px);white-space:nowrap;
+  }
+  .stat b{color:#7fd8c9}
+  .stat b.hot{color:#ffb59d}
+  .stats .note{width:100%;text-align:center;font-size:calc(var(--u)*12.5px);opacity:.72;margin-top:calc(var(--u)*2px)}
+  .controls{width:min(100vw - 24px,540px);display:flex;gap:10px;margin-top:14px}
+  .controls button{
+    flex:1;padding:13px 10px;border-radius:12px;border:1px solid #2a2f36;
+    background:#1e242b;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.primary{background:#0e9b8a;border-color:#0e9b8a}
+  .controls button:disabled{opacity:.5;cursor:default}
+  .scrub{width:min(100vw - 24px,540px);margin-top:14px;accent-color:#0e9b8a}
+  .scrub-row{width:min(100vw - 24px,540px);display:flex;justify-content:space-between;
+    font-size:12.5px;color:#9aa3ad;margin-top:4px}
+  .status{width:min(100vw - 24px,540px);font-size:13px;color:#9aa3ad;margin-top:10px;
+    text-align:center;min-height:18px;line-height:1.5}
+  .hint{font-size:12.5px;color:#7d8590;margin-top:10px;text-align:center;max-width:540px;line-height:1.55}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div class="title">
+      <h1>What If Every Vehicle Ran on Electricity?</h1><br>
+      <p>One switch. Cleaner air, quieter streets, a cooler planet.</p>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="caption-wrap">
+      <div class="fact" id="fact"></div><br>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat">Vehicles on Earth &middot; <b>~1.5 billion</b></span>
+      <span class="stat">Road = <b class="hot">15% of all CO&#8322;</b></span>
+      <span class="stat">EV lifetime &middot; <b>&minus;55%</b></span>
+      <span class="stat">Oil displaced &middot; <b>1.7M barrels/day</b></span>
+      <span class="stat">New cars electric &middot; <b>1 in 5</b></span>
+      <span class="note">The question isn't if. It's how fast.</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPreview" class="primary">&#9654; Preview</button>
+    <button id="btnExport">Export MP4</button>
+  </div>
+  <input type="range" class="scrub" id="scrub" min="0" max="60" step="0.05" value="0">
+  <div class="scrub-row"><span>0:00</span><span id="clock">0:00 / 1:00</span><span>1:00</span></div>
+  <div class="status" id="status">Drag the slider or press Preview to watch the 60-second animation.</div>
+  <div class="hint">Deterministic 3D scene &mdash; every frame is drawn by <code>window.renderAt(t)</code>.
+  Export records the 3D canvas only; the HTML title, labels, captions and stats strip are
+  preview overlays and are added in post, with the voice-over.</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 60;
+
+/* ---------------- helpers ---------------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+const env = (t, a, b, c, d) => ss((t - a) / (b - a)) * (1 - ss((t - c) / (d - c)));
+function keyLerp(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const f = ss((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+      return lerp(keys[i - 1][1], keys[i][1], f);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const pres = (t, a, b) => ss((t - a) / 0.8) * (1 - ss((t - (b - 0.8)) / 0.8));
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8a97a3);
+
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 100);
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x3a4a3a, 0.85));
+const key = new THREE.DirectionalLight(0xfff2dd, 1.8);
+key.position.set(-5, 8, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -8; key.shadow.camera.right = 8;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 1; key.shadow.camera.far = 30;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x9db8ff, 0.45);
+fill.position.set(6, 2, -4);
+scene.add(fill);
+const sunPt = new THREE.PointLight(0xffc860, 0, 14, 1.6);
+sunPt.position.set(-4, 5, 2); scene.add(sunPt);
+
+/* ---------------- materials ---------------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = {
+  white:   std({ color: 0xffffff, roughness: 0.5 }),
+  dark:    std({ color: 0x2b2f36, roughness: 0.5, metalness: 0.3 }),
+  grey:    std({ color: 0x8a939c, roughness: 0.5 }),
+  red:     std({ color: 0xff5a2a, roughness: 0.4 }),
+  amber:   std({ color: 0xff9f1a, roughness: 0.4 }),
+  teal:    std({ color: 0x0e9b8a, roughness: 0.45 }),
+  green:   std({ color: 0x2ecc71, roughness: 0.5 }),
+  leaf:    std({ color: 0x3fae5a, roughness: 0.7 }),
+  road:    std({ color: 0x3a4048, roughness: 0.95 }),
+  sidewalk:std({ color: 0x9aa1a8, roughness: 0.95 }),
+  grass:   std({ color: 0x4a9a4a, roughness: 0.95 }),
+  glass:   std({ color: 0x6fa8d8, roughness: 0.15, metalness: 0.4 }),
+  tyre:    std({ color: 0x1a1a1a, roughness: 0.9 }),
+  steel:   std({ color: 0xb9c2cc, roughness: 0.35, metalness: 0.6 }),
+  oil:     std({ color: 0x1c1c22, roughness: 0.25, metalness: 0.2 }),
+  barrel:  std({ color: 0x2f6fb4, roughness: 0.5, metalness: 0.3 }),
+  solar:   std({ color: 0x1a4f9c, roughness: 0.2, metalness: 0.5 }),
+};
+
+/* ---------------- geometry helpers ---------------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent = scene, seg = 24, open = false) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function tube(points, r, mat, closed = false, parent = scene) {
+  const curve = new THREE.CatmullRomCurve3(points, closed);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, r, 8, closed), mat);
+  m.castShadow = true;
+  parent.add(m);
+  return { mesh: m, curve };
+}
+function rayBetween(p1, p2, r, mat, parent = scene) {
+  const dir = V(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+  m.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize());
+  parent.add(m);
+  return m;
+}
+function radialGlowTexture(inner, outer) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+function textTexture(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 4;
+  return tx;
+}
+function buildingTexture(base, win) {
+  return textTexture(256, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    g.fillStyle = win;
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 5; c++) {
+      g.fillRect(22 + c * 46, 30 + r * 52, 28, 34);
+    }
+  });
+}
+
+/* ================= SUN (always, brightens as smog clears) ================= */
+const gSun = new THREE.Group(); scene.add(gSun);
+const sunCore = new THREE.Mesh(new THREE.SphereGeometry(0.6, 32, 32),
+  std({ color: 0xffd34d, emissive: 0xff9f1a, emissiveIntensity: 1.6, roughness: 0.4 }));
+sunCore.position.set(-4.2, 4.6, -3.0);
+gSun.add(sunCore);
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,190,70,0.9)', 'rgba(255,190,70,0)'),
+  transparent: true, opacity: 0.35, depthWrite: false }));
+sunGlow.position.copy(sunCore.position); sunGlow.scale.set(5.0, 5.0, 1);
+gSun.add(sunGlow);
+
+/* ================= CITY GROUP (steps 1-4, 8-10) ================= */
+const gCity = new THREE.Group(); scene.add(gCity);
+/* ground + road */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), M.grass);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0, -2.2, 0);
+ground.receiveShadow = true;
+gCity.add(ground);
+const road = box(16, 0.08, 2.6, M.road, 0, -2.14, 0.6, gCity);
+const walk1 = box(16, 0.1, 0.9, M.sidewalk, 0, -2.12, 2.35, gCity);
+const walk2 = box(16, 0.1, 0.9, M.sidewalk, 0, -2.12, -1.15, gCity);
+/* road centre dashes */
+const dashMat = std({ color: 0xf2e14d, roughness: 0.8 });
+for (let i = 0; i < 9; i++) {
+  box(0.7, 0.02, 0.09, dashMat, -7.2 + i * 1.8, -2.09, 0.6, gCity).castShadow = false;
+}
+/* buildings: back row (tall) + front row (low, flanking) */
+const bTexA = buildingTexture('#5b7a99', '#cfe4f2');
+const bTexB = buildingTexture('#7a6a8a', '#e8ddf2');
+const bTexC = buildingTexture('#8a7a5b', '#f2e8cf');
+const bMatA = std({ map: bTexA, roughness: 0.85 });
+const bMatB = std({ map: bTexB, roughness: 0.85 });
+const bMatC = std({ map: bTexC, roughness: 0.85 });
+const buildings = [];
+const bSpecs = [
+  [-5.6, -3.4, 2.0, 3.4, 1.6, bMatA], [-3.4, -3.4, 1.6, 4.6, 1.6, bMatB],
+  [-1.2, -3.4, 1.8, 2.8, 1.6, bMatC], [1.0, -3.4, 1.6, 4.0, 1.6, bMatA],
+  [3.2, -3.4, 2.0, 3.0, 1.6, bMatB], [5.4, -3.4, 1.7, 5.0, 1.6, bMatC],
+  [-6.2, 3.6, 1.4, 1.8, 1.4, bMatB], [6.2, 3.6, 1.4, 2.2, 1.4, bMatA],
+];
+for (const [x, z, w, h, d, mat] of bSpecs) {
+  const b = box(w, h, d, mat, x, -2.2 + h / 2, z, gCity);
+  buildings.push(b);
+}
+/* trees along the sidewalk */
+const trunkMat = std({ color: 0x6b4a2a, roughness: 0.9 });
+for (const x of [-6.5, -2.5, 1.5, 5.5]) {
+  cyl(0.07, 0.09, 0.7, trunkMat, x, -1.75, 2.35, gCity, 8);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 14), M.leaf);
+  top.position.set(x, -1.25, 2.35); top.castShadow = true;
+  gCity.add(top);
+}
+
+/* ---- cars: body + cabin + wheels + headlights + tailpipe ---- */
+const GAS_COLORS = [0xc0392b, 0xd35400, 0x7f8c8d, 0x922b21, 0x5d6d7e, 0xb03a2e];
+const EV_COLORS  = [0x2ecc71, 0x0e9b8a, 0x27ae60, 0x1abc9c, 0x2ecc71, 0x16a085];
+function makeCar(colorHex) {
+  const g = new THREE.Group();
+  const bodyMat = std({ color: colorHex, roughness: 0.35, metalness: 0.25 });
+  const body = box(1.7, 0.42, 0.85, bodyMat, 0, 0.32, 0, g);
+  const cabin = box(0.85, 0.32, 0.7, M.glass, -0.08, 0.66, 0, g);
+  const wheelGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.12, 18);
+  wheelGeo.rotateX(Math.PI / 2);
+  for (const [wx, wz] of [[-0.58, 0.44], [0.58, 0.44], [-0.58, -0.44], [0.58, -0.44]]) {
+    const w = new THREE.Mesh(wheelGeo, M.tyre);
+    w.position.set(wx, 0.19, wz); w.castShadow = true;
+    g.add(w);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.13, 12), M.steel);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.set(wx, 0.19, wz);
+    g.add(hub);
+  }
+  const hlMat = std({ color: 0xfff6c0, emissive: 0xffedb0, emissiveIntensity: 0.9 });
+  for (const wz of [0.28, -0.28]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.14), hlMat);
+    hl.position.set(0.86, 0.38, wz);
+    g.add(hl);
+  }
+  /* tailpipe at the rear (left end) */
+  const pipe = cyl(0.05, 0.05, 0.18, M.dark, -0.9, 0.22, 0.2, g, 10);
+  pipe.rotation.z = Math.PI / 2;
+  g.userData.bodyMat = bodyMat;
+  g.userData.pipe = pipe;
+  return g;
+}
+const cars = [];
+const CAR_LANES = [
+  { x: -5.5, z: 0.15, dir: 1, speed: 0.55 },
+  { x: -2.0, z: 0.15, dir: 1, speed: 0.45 },
+  { x: 1.5, z: 0.15, dir: 1, speed: 0.6 },
+  { x: 5.0, z: 0.15, dir: 1, speed: 0.5 },
+  { x: -3.5, z: 1.05, dir: -1, speed: 0.5 },
+  { x: 0.5, z: 1.05, dir: -1, speed: 0.55 },
+  { x: 3.8, z: 1.05, dir: -1, speed: 0.45 },
+];
+for (let i = 0; i < CAR_LANES.length; i++) {
+  const c = makeCar(GAS_COLORS[i % GAS_COLORS.length]);
+  const L = CAR_LANES[i];
+  c.position.set(L.x, -2.1, L.z);
+  if (L.dir < 0) c.rotation.y = Math.PI;
+  gCity.add(c);
+  cars.push({ g: c, lane: L, idx: i });
+}
+/* exhaust puffs above each gas car's tailpipe */
+const puffMat = std({ color: 0x6a6f75, roughness: 1, transparent: true, opacity: 0.75, depthWrite: false });
+const puffs = [];
+for (const c of cars) {
+  for (let k = 0; k < 3; k++) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), puffMat.clone());
+    gCity.add(p);
+    puffs.push({ mesh: p, car: c, k });
+  }
+}
+/* smog: drifting grey puffs over the city + a grey backdrop plane */
+const smogMat = std({ color: 0x8a9199, roughness: 1, transparent: true, opacity: 0.5, depthWrite: false });
+const smogPuffs = [];
+for (let i = 0; i < 8; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.55 + hash(i + 50) * 0.5, 12, 12), smogMat.clone());
+  s.position.set(-5.5 + hash(i + 60) * 11, 0.6 + hash(i + 70) * 2.2, -1.5 + hash(i + 80) * 2.5);
+  s.scale.set(1.6, 0.6, 1);
+  gCity.add(s);
+  smogPuffs.push({ mesh: s, x0: s.position.x, ph: hash(i + 90) * 6 });
+}
+const smogBackMat = new THREE.MeshBasicMaterial({ color: 0x9aa3ab, transparent: true, opacity: 0.55, depthWrite: false });
+const smogBack = new THREE.Mesh(new THREE.PlaneGeometry(18, 7), smogBackMat);
+smogBack.position.set(0, 1.2, -4.6);
+gCity.add(smogBack);
+/* green glow + plug icons that appear when cars flip to electric */
+const evGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(46,204,113,0.55)', 'rgba(46,204,113,0)'),
+  transparent: true, opacity: 0, depthWrite: false }));
+evGlow.position.set(0, -0.6, 0.6); evGlow.scale.set(9, 4.5, 1);
+gCity.add(evGlow);
+const plugTex = textTexture(256, 256, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#2ecc71'; g.lineWidth = 22; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(88, 60); g.lineTo(88, 150); g.moveTo(168, 60); g.lineTo(168, 150); g.stroke();
+  g.fillStyle = '#2ecc71';
+  g.beginPath(); g.roundRect(66, 140, 124, 64, 18); g.fill();
+  g.strokeStyle = '#2ecc71'; g.lineWidth = 16;
+  g.beginPath(); g.moveTo(128, 204); g.quadraticCurveTo(128, 236, 96, 236); g.stroke();
+});
+const plugMat = new THREE.MeshBasicMaterial({ map: plugTex, transparent: true, opacity: 0, depthWrite: false });
+const plugs = [];
+for (const c of cars) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), plugMat.clone());
+  p.position.set(0, 1.35, 0);
+  c.g.add(p);
+  plugs.push(p);
+}
+/* lightning bolt that strikes at the switch moment */
+const boltTex = textTexture(256, 512, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = '#ffe14d';
+  g.beginPath();
+  g.moveTo(150, 10); g.lineTo(70, 270); g.lineTo(120, 270); g.lineTo(90, 500);
+  g.lineTo(190, 220); g.lineTo(138, 220); g.lineTo(200, 10); g.closePath(); g.fill();
+});
+const boltMat = new THREE.MeshBasicMaterial({ map: boltTex, transparent: true, opacity: 0, depthWrite: false });
+const bolt = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.2), boltMat);
+bolt.position.set(0, 1.6, 1.2);
+gCity.add(bolt);
+
+/* ================= TAILPIPE GROUP (step 3: gas vs EV, close-up) ================= */
+const gTail = new THREE.Group(); scene.add(gTail);
+gTail.position.y = 0.9; /* lift the action into the middle of the frame */
+const tailGround = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.sidewalk);
+tailGround.rotation.x = -Math.PI / 2;
+tailGround.position.set(0, -2.2, 0);
+tailGround.receiveShadow = true;
+gTail.add(tailGround);
+const gasCar = makeCar(0xc0392b);
+gasCar.scale.setScalar(0.8);
+gasCar.position.set(-1.05, -2.1, 0.4);
+gTail.add(gasCar);
+const evCar = makeCar(0x2ecc71);
+evCar.scale.setScalar(0.8);
+evCar.position.set(1.05, -2.1, 0.4);
+gTail.add(evCar);
+/* hide the EV's tailpipe — it has none */
+evCar.userData.pipe.visible = false;
+/* gas exhaust: a growing grey cloud from the tailpipe */
+const tailPuffs = [];
+for (let i = 0; i < 6; i++) {
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), puffMat.clone());
+  gTail.add(p);
+  tailPuffs.push({ mesh: p, k: i });
+}
+/* big red X over the exhaust, 0-exhaust badge over the EV */
+const xTex = textTexture(256, 256, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#ff3a2a'; g.lineWidth = 34; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(48, 48); g.lineTo(208, 208); g.moveTo(208, 48); g.lineTo(48, 208); g.stroke();
+});
+const xMat = new THREE.MeshBasicMaterial({ map: xTex, transparent: true, opacity: 0, depthWrite: false });
+const xMark = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), xMat);
+xMark.position.set(-1.45, -0.75, 1.2);
+gTail.add(xMark);
+/* "0" exhaust badge under the EV */
+const zeroTex = textTexture(512, 256, (g, w, h) => {
+  g.fillStyle = 'rgba(20,32,43,0.88)';
+  g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 30); g.fill();
+  g.textAlign = 'center';
+  g.font = 'bold 110px system-ui, sans-serif'; g.fillStyle = '#2ecc71';
+  g.fillText('0', w / 2 - 60, 168);
+  g.font = 'bold 52px system-ui, sans-serif'; g.fillStyle = '#ffffff';
+  g.fillText('EXHAUST', w / 2 + 90, 160);
+});
+const zeroMat = new THREE.MeshBasicMaterial({ map: zeroTex, transparent: true, opacity: 0, depthWrite: false });
+const zeroBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.475), zeroMat);
+zeroBadge.position.set(1.05, -0.55, 1.0);
+gTail.add(zeroBadge);
+
+/* ================= CLIMATE GROUP (step 5: CO2 stacked bar) ================= */
+const gClimate = new THREE.Group(); scene.add(gClimate);
+const climGround = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.sidewalk);
+climGround.rotation.x = -Math.PI / 2;
+climGround.position.set(0, -2.2, 0);
+climGround.receiveShadow = true;
+gClimate.add(climGround);
+const barY = 0.4;
+const segRoadMat = M.red.clone();
+const segRoad = box(0.54, 0.55, 0.5, segRoadMat, -1.53, barY, 0.8, gClimate);
+const segOther = box(0.216, 0.55, 0.5, M.amber, -1.152, barY, 0.8, gClimate);
+const segRest = box(2.844, 0.55, 0.5, M.grey, 0.378, barY, 0.8, gClimate);
+const pctTex = textTexture(512, 256, (g, w, h) => {
+  g.textAlign = 'center';
+  g.font = 'bold 150px system-ui, sans-serif'; g.fillStyle = '#ff5a2a';
+  g.fillText('15%', w / 2, 150);
+  g.font = 'bold 48px system-ui, sans-serif'; g.fillStyle = '#14202b';
+  g.fillText('OF ALL CO\u2082', w / 2, 216);
+});
+const pctPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.0),
+  new THREE.MeshBasicMaterial({ map: pctTex, transparent: true, depthWrite: false }));
+pctPlane.position.set(0, 1.85, 0.9);
+gClimate.add(pctPlane);
+/* little car + truck icons riding the red segment */
+const climCar = makeCar(0xc0392b);
+climCar.scale.setScalar(0.55);
+climCar.position.set(-1.53, -0.05, 1.1);
+gClimate.add(climCar);
+
+/* ================= LIFECYCLE GROUP (step 6: petrol vs EV bars) ================= */
+const gLife = new THREE.Group(); scene.add(gLife);
+const lifeGround = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.sidewalk);
+lifeGround.rotation.x = -Math.PI / 2;
+lifeGround.position.set(0, -2.2, 0);
+lifeGround.receiveShadow = true;
+gLife.add(lifeGround);
+const barBaseY = -1.5;
+const petrolBar = box(0.85, 2.4, 0.5, M.red, -0.95, barBaseY + 1.2, 0.8, gLife);
+const evBar = box(0.85, 1.08, 0.5, M.teal, 0.95, barBaseY + 0.54, 0.8, gLife);
+const lifeLabelTex = (txt, col) => textTexture(512, 128, (g, w, h) => {
+  g.textAlign = 'center';
+  g.font = 'bold 62px system-ui, sans-serif'; g.fillStyle = col;
+  g.fillText(txt, w / 2, 84);
+});
+const petrolLbl = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.32),
+  new THREE.MeshBasicMaterial({ map: lifeLabelTex('PETROL', '#ff5a2a'), transparent: true, depthWrite: false }));
+petrolLbl.position.set(-0.95, barBaseY + 2.75, 0.9);
+gLife.add(petrolLbl);
+const evLbl = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.32),
+  new THREE.MeshBasicMaterial({ map: lifeLabelTex('ELECTRIC', '#0e9b8a'), transparent: true, depthWrite: false }));
+evLbl.position.set(0.95, barBaseY + 1.42, 0.9);
+gLife.add(evLbl);
+const minusTex = textTexture(512, 256, (g, w, h) => {
+  g.fillStyle = 'rgba(20,32,43,0.88)';
+  g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 30); g.fill();
+  g.textAlign = 'center';
+  g.font = 'bold 104px system-ui, sans-serif'; g.fillStyle = '#2ecc71';
+  g.fillText('\u221255%', w / 2, 118);
+  g.font = 'bold 44px system-ui, sans-serif'; g.fillStyle = '#ffffff';
+  g.fillText('LIFETIME CO\u2082', w / 2, 196);
+});
+const minusMat = new THREE.MeshBasicMaterial({ map: minusTex, transparent: true, opacity: 0, depthWrite: false });
+const minusBadge = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), minusMat);
+minusBadge.position.set(0.95, 1.35, 1.0);
+gLife.add(minusBadge);
+/* battery icon: outline + filling green cell */
+const battFrame = box(0.9, 0.5, 0.1, M.dark, 0, -1.85, 1.0, gLife);
+const battFillMat = std({ color: 0x2ecc71, roughness: 0.4, transparent: true, opacity: 1 });
+const battFill = box(0.78, 0.38, 0.12, battFillMat, 0, -1.85, 1.0, gLife);
+battFill.scale.x = 0.05;
+box(0.08, 0.2, 0.1, M.dark, 0.49, -1.85, 1.0, gLife);
+
+/* ================= OIL GROUP (step 7: barrels draining) ================= */
+const gOil = new THREE.Group(); scene.add(gOil);
+const oilGround = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.sidewalk);
+oilGround.rotation.x = -Math.PI / 2;
+oilGround.position.set(0, -2.2, 0);
+oilGround.receiveShadow = true;
+gOil.add(oilGround);
+const barrels = [];
+for (let i = 0; i < 5; i++) {
+  const b = cyl(0.32, 0.32, 0.85, M.barrel, -1.5 + i * 0.75, -1.75, 0.6, gOil, 20);
+  const oil = cyl(0.28, 0.28, 0.8, M.oil, -1.5 + i * 0.75, -1.75, 0.6, gOil, 20);
+  oil.position.y = -1.75;
+  barrels.push({ shell: b, oil });
+}
+/* gas pump, set back behind the barrels so it never hides one */
+const pump = new THREE.Group(); pump.position.set(1.75, -1.5, -2.0); pump.scale.setScalar(0.7); gOil.add(pump);
+box(0.7, 1.4, 0.4, M.red, 0, 0, 0, pump);
+box(0.5, 0.5, 0.05, M.white, 0, 0.3, 0.22, pump);
+cyl(0.05, 0.05, 0.9, M.dark, 0.42, -0.2, 0.1, pump, 8);
+const oilCountTex = textTexture(1024, 256, (g, w, h) => {
+  g.textAlign = 'center';
+  g.font = 'bold 120px system-ui, sans-serif'; g.fillStyle = '#ff9f1a';
+  g.fillText('1.7M', w / 2, 130);
+  g.font = 'bold 56px system-ui, sans-serif'; g.fillStyle = '#14202b';
+  g.fillText('BARRELS A DAY', w / 2, 210);
+});
+const oilCount = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65),
+  new THREE.MeshBasicMaterial({ map: oilCountTex, transparent: true, depthWrite: false }));
+oilCount.position.set(0, 1.3, 1.0);
+gOil.add(oilCount);
+
+/* ================= QUIET GROUP (step 8: sound rings fade) ================= */
+const gQuiet = new THREE.Group(); scene.add(gQuiet);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0.7, depthWrite: false });
+const rings = [];
+for (let i = 0; i < 3; i++) {
+  const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 8, 48), ringMat.clone());
+  r.position.set(0, -0.9, 0.6);
+  r.rotation.x = Math.PI / 2 - 0.5;
+  gQuiet.add(r);
+  rings.push({ mesh: r, off: i / 3 });
+}
+const dbTex = textTexture(1024, 256, (g, w, h) => {
+  g.textAlign = 'center';
+  g.font = 'bold 110px system-ui, sans-serif'; g.fillStyle = '#0e9b8a';
+  g.fillText('\u22123 to \u22124 dB', w / 2, 130);
+  g.font = 'bold 52px system-ui, sans-serif'; g.fillStyle = '#14202b';
+  g.fillText('QUIETER IN CITIES', w / 2, 205);
+});
+const dbPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65),
+  new THREE.MeshBasicMaterial({ map: dbTex, transparent: true, depthWrite: false }));
+dbPlane.position.set(0, 1.5, 1.0);
+gQuiet.add(dbPlane);
+
+/* ================= GRID GROUP (step 9: charger + turbine + solar) ================= */
+const gGrid = new THREE.Group(); scene.add(gGrid);
+const gridGround = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.grass);
+gridGround.rotation.x = -Math.PI / 2;
+gridGround.position.set(0, -2.2, 0);
+gridGround.receiveShadow = true;
+gGrid.add(gridGround);
+/* charging post + cable + plug to a small EV */
+const charger = box(0.5, 1.3, 0.35, M.white, -1.4, -1.55, 0.8, gGrid);
+box(0.34, 0.5, 0.05, std({ color: 0x0e9b8a, roughness: 0.4 }), -1.4, -1.25, 1.0, gGrid);
+const chargeCable = tube([V(-1.4, -1.5, 0.9), V(-0.9, -1.9, 1.0), V(-0.5, -1.7, 1.0)],
+  0.035, M.dark, false, gGrid);
+const gridCar = makeCar(0x2ecc71);
+gridCar.scale.setScalar(1.1);
+gridCar.position.set(0.6, -2.1, 0.6);
+gGrid.add(gridCar);
+/* battery charge bar above the charger */
+const chargeFrame = box(1.3, 0.4, 0.1, M.dark, -1.4, -0.5, 1.0, gGrid);
+const chargeFillMat = std({ color: 0x2ecc71, roughness: 0.4 });
+const chargeFill = box(1.18, 0.28, 0.12, chargeFillMat, -1.4, -0.5, 1.0, gGrid);
+chargeFill.geometry.translate(0.59, 0, 0);
+chargeFill.position.x = -1.4 - 0.59;
+chargeFill.scale.x = 0.02;
+/* wind turbine */
+const turbine = new THREE.Group(); turbine.position.set(1.1, -2.2, -0.6); gGrid.add(turbine);
+cyl(0.07, 0.11, 2.6, M.white, 0, 1.3, 0, turbine, 12);
+const hub = new THREE.Group(); hub.position.set(0, 2.6, 0.25); turbine.add(hub);
+const bladeMat = M.white;
+for (let i = 0; i < 3; i++) {
+  const bl = box(0.12, 0.85, 0.04, bladeMat, 0, 0.43, 0, hub);
+  const holder = new THREE.Group();
+  holder.rotation.z = i * Math.PI * 2 / 3;
+  holder.add(bl);
+  hub.add(holder);
+}
+/* solar panel */
+const panel = box(1.5, 0.06, 1.0, M.solar, -0.6, -1.5, -1.6, gGrid);
+panel.rotation.x = -0.5;
+panel.rotation.y = 0.3;
+cyl(0.05, 0.05, 0.6, M.dark, -0.6, -1.85, -1.6, gGrid, 8);
+
+/* ================= END GROUP (step 10: clean city + 1 in 5) ================= */
+const gEnd = new THREE.Group(); scene.add(gEnd);
+const endGround = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), M.grass);
+endGround.rotation.x = -Math.PI / 2;
+endGround.position.set(0, -2.2, 0);
+endGround.receiveShadow = true;
+gEnd.add(endGround);
+const endSkyline = [];
+const skyCols = [0x2e8b6a, 0x27ae60, 0x1e9e7a, 0x2ecc71, 0x0e9b8a];
+for (let i = 0; i < 6; i++) {
+  const h = 1.6 + hash(i + 200) * 2.2;
+  const b = box(1.1, h, 1.0, std({ color: skyCols[i % 5], roughness: 0.8 }),
+    -3.6 + i * 1.45, -2.2 + h / 2, -2.2, gEnd);
+  endSkyline.push(b);
+}
+for (const x of [-4.4, -1.2, 2.0, 4.2]) {
+  cyl(0.06, 0.08, 0.6, trunkMat, x, -1.9, 0.6, gEnd, 8);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 14), M.leaf);
+  top.position.set(x, -1.45, 0.6); top.castShadow = true;
+  gEnd.add(top);
+}
+const endCar1 = makeCar(0x2ecc71); endCar1.position.set(-1.6, -2.1, 0.6); gEnd.add(endCar1);
+const endCar2 = makeCar(0x0e9b8a); endCar2.position.set(1.4, -2.1, 1.1); endCar2.rotation.y = Math.PI; gEnd.add(endCar2);
+const oneTex = textTexture(1024, 512, (g, w, h) => {
+  g.textAlign = 'center';
+  g.font = 'bold 210px system-ui, sans-serif'; g.fillStyle = '#2ecc71';
+  g.fillText('1 in 5', w / 2, 240);
+  g.font = 'bold 64px system-ui, sans-serif'; g.fillStyle = '#14202b';
+  g.fillText('NEW CARS ARE ELECTRIC', w / 2, 340);
+  g.font = 'bold 52px system-ui, sans-serif'; g.fillStyle = '#5b6b78';
+  g.fillText('and climbing', w / 2, 420);
+});
+const onePlane = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.4),
+  new THREE.MeshBasicMaterial({ map: oneTex, transparent: true, depthWrite: false }));
+onePlane.position.set(0, 1.6, 1.0);
+gEnd.add(onePlane);
+
+/* ================= STEP DATA / LABELS / CAPTIONS ================= */
+const STEPS = [
+  { caption: 'What if every vehicle on Earth ran on electricity?', fact: '<b>~1.5 billion vehicles</b> on Earth' },
+  { caption: 'One and a half billion cars, trucks, and buses \u2014 all electric.', fact: 'EVs today: <b>~58 million</b> \u00b7 4% of the fleet' },
+  { caption: 'Nothing from the tailpipe. No exhaust at all.', fact: '<b>Zero tailpipe emissions</b>' },
+  { caption: 'Road traffic feeds dirty air that kills 4.2 million people a year.', fact: '<b class="hot">4.2 million deaths</b> a year (WHO)' },
+  { caption: 'Road vehicles cause about fifteen percent of all the CO2 we emit.', fact: 'Transport <b>21%</b> \u00b7 road is 3/4 of it' },
+  { caption: 'An electric car, over its whole life, emits over fifty percent less.', fact: 'Battery pays for itself in <b>~2 years</b>' },
+  { caption: 'Today\u2019s electric cars push aside 1.7 million barrels a day.', fact: '<b>~1.7M barrels a day</b> displaced' },
+  { caption: 'Cities would sound different \u2014 three to four decibels quieter.', fact: 'A third fewer people annoyed <b>(RIVM)</b>' },
+  { caption: 'The grid has to grow, and get cleaner. Charging has to reach everyone.', fact: 'Grid must <b>grow + get cleaner</b>' },
+  { caption: 'More than one in five new cars sold is electric. The question isn\u2019t if. It\u2019s how fast.', fact: '2024: <b>17M+ sold</b> \u00b7 &gt;20% of new sales' },
+];
+const LABELS = [
+  { text: '~1.5 billion vehicles on Earth', tone: 'amber', steps: [0, 0], anchor: () => [0, 0.9, 0.6] },
+  { text: 'Every one of them burns fuel', tone: 'red', steps: [0, 0], anchor: () => [-2.0, -1.2, 0.15] },
+  { text: 'The switch: gas \u2192 electric', tone: 'green', steps: [1, 1], anchor: () => [0, 0.9, 0.6] },
+  { text: 'Exhaust stops', tone: 'green', steps: [1, 1], anchor: () => [2.0, -1.3, 0.15] },
+  { text: 'Plug in, not fill up', tone: 'green', steps: [1, 1], anchor: () => [-2.5, -1.3, 1.05] },
+  { text: 'Petrol: exhaust every mile', tone: 'red', steps: [2, 2], anchor: () => [-1.05, 0.0, 0.4] },
+  { text: 'Electric: nothing at all', tone: 'green', steps: [2, 2], anchor: () => [1.05, 0.0, 0.4] },
+  { text: 'The smog lifts', tone: 'teal', steps: [3, 3], anchor: () => [0, 1.2, -1.0] },
+  { text: 'Cleaner air to breathe', tone: 'teal', steps: [3, 3], anchor: () => [2.5, -0.5, 0.6] },
+  { text: 'Road = 15% of all CO\u2082', tone: 'red', steps: [4, 4], anchor: () => [-1.53, 1.0, 0.8] },
+  { text: 'Everything else = 79%', tone: 'neutral', steps: [4, 4], anchor: () => [0.9, 1.0, 0.8] },
+  { text: 'Petrol: 100 units of CO\u2082', tone: 'red', steps: [5, 5], anchor: () => [-0.95, 1.3, 0.8] },
+  { text: 'Electric: 45 units', tone: 'teal', steps: [5, 5], anchor: () => [0.95, 0.3, 0.8] },
+  { text: 'Battery pays back in ~2 years', tone: 'green', steps: [5, 5], anchor: () => [0, -1.6, 1.0] },
+  { text: 'Barrels drain away', tone: 'amber', steps: [6, 6], anchor: () => [-0.8, -0.6, 0.6] },
+  { text: 'The pump closes', tone: 'red', steps: [6, 6], anchor: () => [1.75, -0.6, -2.0] },
+  { text: 'Engine roar fades', tone: 'teal', steps: [7, 7], anchor: () => [0, 0.2, 0.6] },
+  { text: 'At city speeds \u2014 tyre noise wins on the highway', tone: 'neutral', steps: [7, 7], anchor: () => [0, -1.8, 0.6] },
+  { text: 'Charge anywhere', tone: 'green', steps: [8, 8], anchor: () => [-1.4, -0.2, 0.8] },
+  { text: 'Wind + sun feed the grid', tone: 'teal', steps: [8, 8], anchor: () => [1.1, 1.0, -0.6] },
+  { text: 'The switch is already on', tone: 'green', steps: [9, 9], anchor: () => [0, 2.5, 1.0] },
+];
+const labelsLayer = document.getElementById('labels');
+for (const L of LABELS) {
+  const dot = document.createElement('div');
+  dot.className = 'dot ' + L.tone;
+  const chip = document.createElement('div');
+  chip.className = 'lbl ' + L.tone;
+  chip.textContent = L.text;
+  labelsLayer.appendChild(dot);
+  labelsLayer.appendChild(chip);
+  L.dot = dot; L.chip = chip;
+}
+const captionEl = document.getElementById('caption');
+const factEl = document.getElementById('fact');
+
+/* ================= CAMERA KEYS ================= */
+const CAM_AZ   = [[0, 0.06], [6, 0.10], [12, 0.0], [18, 0.0], [24, 0.05], [30, 0.08], [36, 0.06], [42, 0.10], [48, 0.12], [54, 0.08], [60, 0.10]];
+const CAM_DIST = [[0, 10.5], [6, 9.5], [12, 9.5], [18, 10.0], [24, 10.0], [30, 10.0], [36, 10.0], [42, 10.0], [48, 10.5], [54, 10.0], [60, 10.5]];
+const CAM_TY   = [[0, 0.1], [6, 0.1], [12, -1.1], [18, -1.1], [24, 0.5], [30, 0.4], [36, -0.8], [42, -0.8], [48, 0.2], [54, 0.3], [60, 0.3]];
+const CAM_TX   = [[0, 0], [6, 0], [12, 0], [18, 0], [24, 0], [30, 0], [36, 0], [42, 0], [48, 0], [54, 0], [60, 0]];
+/* sky: smoggy grey -> clear blue as the air clears (18-24 s) */
+const SKY_SMOG = new THREE.Color(0x8a97a3), SKY_CLEAR = new THREE.Color(0x6fc3f0);
+const skyCol = new THREE.Color();
+
+/* ================= renderAt(t): the ONLY thing that draws ================= */
+const projV = new THREE.Vector3();
+let lastStep = -1;
+let lastT = 0;
+
+function setGroup(g, p) {
+  g.visible = p > 0.01;
+  g.scale.setScalar(Math.max(0.001, p));
+}
+
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, 60);
+  lastT = t;
+  const step = Math.min(9, Math.floor(t / 6));
+
+  /* ---- camera ---- */
+  const az = keyLerp(CAM_AZ, t), dist = keyLerp(CAM_DIST, t);
+  const tx = keyLerp(CAM_TX, t), ty = keyLerp(CAM_TY, t), el = 0.10;
+  camera.position.set(tx + Math.sin(az) * dist * Math.cos(el), ty + Math.sin(el) * dist, Math.cos(az) * dist * Math.cos(el));
+  camera.lookAt(tx, ty, 0);
+
+  /* ---- group presence ---- */
+  const cityP = Math.max(pres(t, 0, 12), pres(t, 18, 24), pres(t, 42, 48));
+  setGroup(gCity, cityP);
+  setGroup(gTail, pres(t, 12, 18));
+  setGroup(gClimate, pres(t, 24, 30));
+  setGroup(gLife, pres(t, 30, 36));
+  setGroup(gOil, pres(t, 36, 42));
+  setGroup(gQuiet, pres(t, 42, 48));
+  setGroup(gGrid, pres(t, 48, 54));
+  setGroup(gEnd, pres(t, 54, 60));
+
+  /* ---- sky + sun: smog clears 18-24 s, stays clear ---- */
+  const clearF = ss((t - 18) / 6);
+  skyCol.copy(SKY_SMOG).lerp(SKY_CLEAR, clearF);
+  scene.background.copy(skyCol);
+  sunGlow.material.opacity = 0.35 + 0.55 * clearF;
+  sunPt.intensity = 2.2 * clearF;
+  key.intensity = 1.4 + 0.6 * clearF;
+
+  /* ---- city: cars drive, exhaust puffs, switch at 6-12 s ---- */
+  const switchF = ss((t - 6.5) / 4.5); /* 0 = all gas, 1 = all electric */
+  const cGreen = new THREE.Color(), cTmp = new THREE.Color();
+  for (const c of cars) {
+    const L = c.lane;
+    let x = L.x + L.dir * L.speed * (t % 24);
+    if (x > 8) x -= 16;
+    if (x < -8) x += 16;
+    c.g.position.x = x;
+    /* body colour flips gas -> EV, staggered per car */
+    const f = ss((t - 6.5 - c.idx * 0.5) / 2.5);
+    cTmp.setHex(GAS_COLORS[c.idx % GAS_COLORS.length]).lerp(cGreen.setHex(EV_COLORS[c.idx % EV_COLORS.length]), f);
+    c.g.userData.bodyMat.color.copy(cTmp);
+    c.g.userData.pipe.visible = f < 0.5;
+  }
+  /* exhaust puffs: rise + fade while gas, gone once electric */
+  for (const p of puffs) {
+    const c = p.car;
+    const f = ss((t - 6.5 - c.idx * 0.5) / 2.5);
+    const ph = (t * 0.7 + p.k * 0.33 + c.idx * 0.13) % 1;
+    const rearX = c.g.position.x + (c.lane.dir > 0 ? -0.95 : 0.95);
+    p.mesh.position.set(rearX - 0.2 * ph, -1.85 + ph * 0.9, c.lane.z);
+    const s = 0.6 + ph * 1.4;
+    p.mesh.scale.setScalar(s);
+    p.mesh.material.opacity = 0.75 * (1 - ph) * (1 - f) * (cityP > 0.01 ? 1 : 0);
+    p.mesh.visible = p.mesh.material.opacity > 0.01;
+  }
+  /* smog puffs drift + fade out 18-24 s */
+  for (const s of smogPuffs) {
+    s.mesh.position.x = s.x0 + Math.sin(t * 0.25 + s.ph) * 0.8;
+    s.mesh.material.opacity = 0.5 * (1 - clearF) * cityP;
+    s.mesh.visible = s.mesh.material.opacity > 0.01;
+  }
+  smogBackMat.opacity = 0.55 * (1 - clearF) * cityP;
+  smogBack.visible = smogBackMat.opacity > 0.01;
+  /* switch moment: bolt flash + green glow + plugs pop in */
+  const boltF = env(t, 6.5, 7.0, 8.5, 9.5);
+  boltMat.opacity = 0.95 * boltF;
+  bolt.visible = boltF > 0.01;
+  bolt.scale.setScalar(1 + 0.1 * Math.sin(t * 9));
+  evGlow.material.opacity = 0.55 * ss((t - 7) / 3) * (1 - ss((t - 20) / 3)) * cityP;
+  for (const p of plugs) {
+    p.material.opacity = 0.95 * ss((t - 7.5) / 1.5) * (1 - ss((t - 20) / 2));
+    p.visible = p.material.opacity > 0.01;
+    p.position.y = 1.35 + 0.06 * Math.sin(t * 2.5);
+  }
+
+  /* ---- tailpipe close-up (step 3) ---- */
+  const tailEnv = env(t, 12, 12.6, 17.4, 18);
+  for (const p of tailPuffs) {
+    const ph = (t * 0.9 + p.k * 0.17) % 1;
+    p.mesh.position.set(-1.68 - 0.15 * ph, -1.75 + ph * 1.0, 0.4);
+    p.mesh.scale.setScalar(0.7 + ph * 1.6);
+    p.mesh.material.opacity = 0.8 * (1 - ph) * tailEnv;
+    p.mesh.visible = p.mesh.material.opacity > 0.01;
+  }
+  xMat.opacity = 0.95 * ss((t - 13.5) / 1);
+  xMark.visible = xMat.opacity > 0.01;
+  zeroMat.opacity = 0.95 * ss((t - 14) / 1);
+  zeroBadge.visible = zeroMat.opacity > 0.01;
+  gasCar.position.y = -2.1 + 0.02 * Math.sin(t * 3);
+  evCar.position.y = -2.1 + 0.02 * Math.sin(t * 3 + 1);
+
+  /* ---- climate bar (step 5): red segment pulses, % counts up ---- */
+  const climF = ss((t - 24.5) / 2);
+  segRoad.scale.x = Math.max(0.001, climF);
+  segOther.scale.x = Math.max(0.001, ss((t - 25.5) / 2));
+  segRest.scale.x = Math.max(0.001, ss((t - 26) / 2));
+  pctPlane.material.opacity = climF;
+  pctPlane.visible = climF > 0.01;
+  pctPlane.position.y = 1.85 + 0.05 * Math.sin(t * 2);
+  segRoadMat.color.setHex(0xff5a2a).lerp(new THREE.Color(0xff8a5a), 0.3 + 0.3 * Math.sin(t * 4));
+
+  /* ---- lifecycle bars (step 6): bars grow, -55% badge pops ---- */
+  const lifeF = ss((t - 30.5) / 2);
+  petrolBar.scale.y = Math.max(0.001, lifeF);
+  petrolBar.position.y = barBaseY + 1.2 * lifeF;
+  evBar.scale.y = Math.max(0.001, ss((t - 31.5) / 2));
+  evBar.position.y = barBaseY + 0.54 * ss((t - 31.5) / 2);
+  petrolLbl.material.opacity = lifeF;
+  evLbl.material.opacity = ss((t - 31.5) / 2);
+  minusMat.opacity = 0.95 * ss((t - 33) / 1);
+  minusBadge.visible = minusMat.opacity > 0.01;
+  minusBadge.position.y = 1.35 + 0.05 * Math.sin(t * 2);
+  battFill.scale.x = 0.05 + 0.95 * ss((t - 32) / 2.5);
+
+  /* ---- oil barrels (step 7): barrels shrink as they drain, pump sinks ---- */
+  const oilF = ss((t - 37) / 3.5);
+  for (let i = 0; i < barrels.length; i++) {
+    const f = ss((t - 37 - i * 0.4) / 2);
+    /* shrink the whole barrel from the top so the drain reads clearly */
+    const s = 1 - 0.45 * f;
+    barrels[i].shell.scale.y = Math.max(0.001, s);
+    barrels[i].shell.position.y = -2.175 + 0.425 * s;
+    barrels[i].oil.scale.y = Math.max(0.001, s);
+    barrels[i].oil.position.y = -2.175 + 0.4 * s;
+    barrels[i].shell.rotation.z = 0.06 * f * (i % 2 === 0 ? 1 : -1);
+  }
+  pump.position.y = -1.5 - 0.35 * oilF;
+  pump.rotation.z = 0.25 * oilF;
+  oilCount.material.opacity = ss((t - 37) / 1.5);
+  oilCount.visible = oilCount.material.opacity > 0.01;
+
+  /* ---- quiet rings (step 8): loud rings shrink as fleet goes electric ---- */
+  const quietF = ss((t - 43) / 3);
+  for (const r of rings) {
+    const ph = (t * 0.5 + r.off) % 1;
+    const amp = 1 - 0.75 * quietF;
+    r.mesh.scale.setScalar((0.6 + ph * 2.2) * amp);
+    r.mesh.material.opacity = 0.7 * (1 - ph) * amp;
+    r.mesh.visible = r.mesh.material.opacity > 0.01;
+  }
+  dbPlane.material.opacity = ss((t - 44) / 1.5);
+  dbPlane.visible = dbPlane.material.opacity > 0.01;
+
+  /* ---- grid (step 9): battery fills, turbine spins ---- */
+  const gridF = ss((t - 48.5) / 3);
+  chargeFill.scale.x = 0.02 + 0.98 * gridF;
+  hub.rotation.z = -t * 1.2;
+  gridCar.position.y = -2.1 + 0.015 * Math.sin(t * 2);
+
+  /* ---- end (step 10): skyline + cars bob gently ---- */
+  endCar1.position.y = -2.1 + 0.02 * Math.sin(t * 2);
+  endCar2.position.y = -2.1 + 0.02 * Math.sin(t * 2 + 1);
+  onePlane.position.y = 1.6 + 0.04 * Math.sin(t * 1.5);
+
+  renderer.render(scene, camera);
+
+  /* ---- HTML overlays ---- */
+  if (step !== lastStep) {
+    captionEl.textContent = STEPS[step].caption;
+    factEl.innerHTML = STEPS[step].fact;
+    lastStep = step;
+  }
+  stage.classList.toggle('show-stats', t >= 56.5);
+  const rect = canvas.getBoundingClientRect();
+  for (const L of LABELS) {
+    const inStep = step >= L.steps[0] && step <= L.steps[1];
+    const fIn = ss((t - step * 6) / 0.4);
+    const fOut = 1 - ss((t - (step * 6 + 5.6)) / 0.4);
+    const op = inStep ? Math.min(fIn, fOut) : 0;
+    if (op <= 0.01) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const a = L.anchor();
+    projV.set(a[0], a[1], a[2]).project(camera);
+    if (projV.z > 1) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const px = (projV.x * 0.5 + 0.5) * rect.width;
+    const py = (-projV.y * 0.5 + 0.5) * rect.height;
+    L.dot.style.left = px + 'px'; L.dot.style.top = py + 'px'; L.dot.style.opacity = op;
+    L.chip.style.left = px + 'px'; L.chip.style.top = py + 'px'; L.chip.style.opacity = op;
+  }
+  const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
+  clockEl.textContent = mins + ':' + String(secs).padStart(2, '0') + ' / 1:00';
+};
+
+/* ================= UI: resize / scrub / preview / export ================= */
+const clockEl = document.getElementById('clock');
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+
+function fitOverlay() {
+  const w = stage.clientWidth;
+  stage.style.setProperty('--u', (w / 1080).toFixed(4));
+}
+window.addEventListener('resize', () => { fitOverlay(); renderAt(lastT); });
+fitOverlay();
+
+scrub.addEventListener('input', () => { stopPreview(); renderAt(parseFloat(scrub.value)); });
+
+let previewRAF = null;
+function stopPreview() {
+  if (previewRAF !== null) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+  btnPreview.innerHTML = '&#9654; Preview';
+}
+function startPreview() {
+  stopPreview();
+  btnPreview.innerHTML = '&#9209; Stop';
+  const t0 = performance.now();
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t >= 60) { renderAt(60); scrub.value = 60; stopPreview(); statusEl.textContent = 'Preview finished \u2014 60 s.'; return; }
+    renderAt(t);
+    scrub.value = t;
+    previewRAF = requestAnimationFrame(loop);
+  };
+  previewRAF = requestAnimationFrame(loop);
+}
+btnPreview.addEventListener('click', () => {
+  if (previewRAF !== null) { stopPreview(); statusEl.textContent = 'Preview stopped at ' + lastT.toFixed(1) + ' s.'; }
+  else startPreview();
+});
+
+const MP4_MIME = 'video/mp4;codecs="avc1.42E01E"';
+const WEBM_MIME = 'video/webm;codecs=vp9';
+let exportMime = null, exportExt = 'mp4';
+if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(MP4_MIME)) {
+  exportMime = MP4_MIME; exportExt = 'mp4';
+} else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(WEBM_MIME)) {
+  exportMime = WEBM_MIME; exportExt = 'webm';
+  btnExport.textContent = 'Export video (WebM \u2014 MP4 not supported here)';
+}
+let exporting = false;
+async function exportMP4() {
+  if (exporting) return;
+  if (!exportMime) { statusEl.textContent = 'This browser cannot record video (no supported MediaRecorder format).'; return; }
+  exporting = true;
+  stopPreview();
+  btnExport.disabled = true; btnPreview.disabled = true;
+  try {
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 14_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const FPS = 30, N = 60 * FPS;
+    for (let i = 0; i <= N; i++) {
+      renderAt(i / FPS);
+      track.requestFrame();
+      if (i % 30 === 0) {
+        statusEl.textContent = 'Exporting frame ' + i + ' / ' + N + ' (' + exportExt.toUpperCase() + ') \u2026';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: exportMime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'electric-vehicles.' + exportExt;
+    a.click();
+    statusEl.textContent = 'Exported electric-vehicles.' + exportExt + ' (' + (blob.size / 1048576).toFixed(1) + ' MB).';
+  } catch (e) {
+    statusEl.textContent = 'Export failed: ' + e.message;
+  } finally {
+    exporting = false;
+    btnExport.disabled = false; btnPreview.disabled = false;
+  }
+}
+btnExport.addEventListener('click', exportMP4);
+
+renderAt(0);
+</script>
+</body>
+</html>
