@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What If the Ozone Layer Vanished for 5 Seconds? — 60 s</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#101216;color:#e8eaed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:18px 12px 36px;
+  }
+  .stage{
+    --u:.5;
+    position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;
+    background:#050b1e;border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block;width:100%;height:100%}
+  .title{position:absolute;top:calc(var(--u)*24px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;padding:0 calc(var(--u)*20px)}
+  .title h1{
+    display:inline-block;margin:0;background:rgba(255,255,255,.88);
+    color:#14202b;font-size:calc(var(--u)*33px);line-height:1.18;font-weight:850;
+    padding:calc(var(--u)*10px) calc(var(--u)*18px);border-radius:14px;
+    box-shadow:0 4px 16px rgba(20,32,43,.18);
+  }
+  .title p{
+    margin:calc(var(--u)*8px) auto 0;display:inline-block;background:rgba(20,32,43,.78);
+    color:#fff;font-size:calc(var(--u)*16px);font-weight:600;
+    padding:calc(var(--u)*6px) calc(var(--u)*12px);border-radius:999px;
+  }
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.95);color:#16202a;
+    border:1px solid rgba(20,32,43,.12);border-left:calc(var(--u)*5px) solid #5b6b78;
+    border-radius:10px;padding:calc(var(--u)*7px) calc(var(--u)*11px);
+    font-size:calc(var(--u)*16.5px);font-weight:650;line-height:1.25;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.20);opacity:0;
+  }
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:calc(var(--u)*-6px);
+    transform:translateX(-50%);border:calc(var(--u)*6px) solid transparent;
+    border-top-color:rgba(255,255,255,.95);border-bottom:0;
+  }
+  .lbl.blue{border-left-color:#1f8fff}
+  .lbl.red{border-left-color:#ff5a2a}
+  .lbl.amber{border-left-color:#ff9f1a}
+  .lbl.teal{border-left-color:#0e9b8a}
+  .lbl.violet{border-left-color:#7c5cbf}
+  .dot{
+    position:absolute;left:0;top:0;width:calc(var(--u)*13px);height:calc(var(--u)*13px);
+    border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);opacity:0;background:#5b6b78;
+  }
+  .dot.blue{background:#1f8fff}
+  .dot.red{background:#ff5a2a}
+  .dot.amber{background:#ff9f1a}
+  .dot.teal{background:#0e9b8a}
+  .dot.violet{background:#7c5cbf}
+  .caption-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*22px);
+    text-align:center;pointer-events:none;z-index:5;transition:bottom .45s ease;
+    padding:0 calc(var(--u)*18px);
+  }
+  .fact{
+    display:inline-block;background:rgba(20,32,43,.86);color:#fff;
+    font-size:calc(var(--u)*16px);font-weight:650;line-height:1.3;
+    padding:calc(var(--u)*7px) calc(var(--u)*14px);border-radius:999px;margin-bottom:calc(var(--u)*10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .fact b{color:#7fd8c9}
+  .fact b.hot{color:#ffb59d}
+  .caption{
+    font-size:calc(var(--u)*29px);font-weight:800;line-height:1.2;color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.65);
+  }
+  .stats{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:rgba(16,22,28,.93);color:#fff;
+    padding:calc(var(--u)*12px) calc(var(--u)*14px) calc(var(--u)*16px);
+    transform:translateY(105%);transition:transform .45s ease;
+    display:flex;flex-wrap:wrap;gap:calc(var(--u)*7px);justify-content:center;
+  }
+  .stage.show-stats .stats{transform:translateY(0)}
+  .stage.show-stats .caption-wrap{bottom:calc(var(--u)*132px)}
+  .stat{
+    font-size:calc(var(--u)*15px);font-weight:600;line-height:1.3;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:calc(var(--u)*5px) calc(var(--u)*9px);white-space:nowrap;
+  }
+  .stat b{color:#7fd8c9}
+  .stat b.hot{color:#ffb59d}
+  .stats .note{width:100%;text-align:center;font-size:calc(var(--u)*12.5px);opacity:.72;margin-top:calc(var(--u)*2px)}
+  .controls{width:min(100vw - 24px,540px);display:flex;gap:10px;margin-top:14px}
+  .controls button{
+    flex:1;padding:13px 10px;border-radius:12px;border:1px solid #2a2f36;
+    background:#1e242b;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.primary{background:#0e9b8a;border-color:#0e9b8a}
+  .controls button:disabled{opacity:.5;cursor:default}
+  .scrub{width:min(100vw - 24px,540px);margin-top:14px;accent-color:#0e9b8a}
+  .scrub-row{width:min(100vw - 24px,540px);display:flex;justify-content:space-between;
+    font-size:12.5px;color:#9aa3ad;margin-top:4px}
+  .status{width:min(100vw - 24px,540px);font-size:13px;color:#9aa3ad;margin-top:10px;
+    text-align:center;min-height:18px;line-height:1.5}
+  .hint{font-size:12.5px;color:#7d8590;margin-top:10px;text-align:center;max-width:540px;line-height:1.55}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div class="title">
+      <h1>What If the Ozone Layer Vanished for 5 Seconds?</h1><br>
+      <p>A shield 3 mm thick protects all life on Earth</p>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="caption-wrap">
+      <div class="fact" id="fact"></div><br>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat">Ozone layer &middot; <b>15&ndash;35 km up</b></span>
+      <span class="stat">Squeezed flat &middot; <b>3 mm thick</b></span>
+      <span class="stat">Blocks <b>97&ndash;99% of UV</b></span>
+      <span class="stat">UV index &middot; <b class="hot">30+</b></span>
+      <span class="stat">Recovery &middot; <b>~2066</b></span>
+      <span class="note">Five seconds would barely sting. Forever would end almost everything.</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPreview" class="primary">&#9654; Preview</button>
+    <button id="btnExport">Export MP4</button>
+  </div>
+  <input type="range" class="scrub" id="scrub" min="0" max="60" step="0.05" value="0">
+  <div class="scrub-row"><span>0:00</span><span id="clock">0:00 / 1:00</span><span>1:00</span></div>
+  <div class="status" id="status">Drag the slider or press Preview to watch the 60-second animation.</div>
+  <div class="hint">Deterministic 3D scene &mdash; every frame is drawn by <code>window.renderAt(t)</code>.
+  Export records the 3D canvas only; the HTML title, labels, captions and stats strip are
+  preview overlays and are added in post, with the voice-over.</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 60;
+
+/* ---------------- helpers ---------------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+/* trapezoid envelope: 0 before a, 1 between b..c, 0 after d */
+const env = (t, a, b, c, d) => ss((t - a) / (b - a)) * (1 - ss((t - c) / (d - c)));
+/* smooth keyframe lerp: keys = [[t, v], ...] */
+function keyLerp(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const f = ss((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+      return lerp(keys[i - 1][1], keys[i][1], f);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/* deterministic pseudo-random from an index */
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+/* presence envelope: 0 outside [a,b], 1 inside, smooth 0.8 s in/out */
+const pres = (t, a, b) => ss((t - a) / 0.8) * (1 - ss((t - (b - 0.8)) / 0.8));
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050b1e);
+
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 100);
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a2b4a, 0.75));
+const key = new THREE.DirectionalLight(0xfff2dd, 2.0);
+key.position.set(-5, 8, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 1; key.shadow.camera.far = 30;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x9db8ff, 0.5);
+fill.position.set(6, 2, -4);
+scene.add(fill);
+const violetPt = new THREE.PointLight(0x8a5cff, 0, 10, 1.6);
+violetPt.position.set(0, 2.5, 2.5); scene.add(violetPt);
+const redPt = new THREE.PointLight(0xff3a2a, 0, 10, 1.6);
+redPt.position.set(0, 1.0, 2.5); scene.add(redPt);
+
+/* ---------------- materials ---------------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = {
+  skin:    std({ color: 0xf2c49b, roughness: 0.7 }),
+  skinDeep:std({ color: 0xe39a72, roughness: 0.8 }),
+  shirt:   std({ color: 0x0e9b8a, roughness: 0.7 }),
+  pants:   std({ color: 0x2b3a55, roughness: 0.8 }),
+  hair:    std({ color: 0x2b2b2b, roughness: 0.6 }),
+  white:   std({ color: 0xffffff, roughness: 0.5 }),
+  dark:    std({ color: 0x2b2f36, roughness: 0.5, metalness: 0.3 }),
+  grey:    std({ color: 0x8a939c, roughness: 0.5 }),
+  red:     std({ color: 0xff5a2a, roughness: 0.4 }),
+  amber:   std({ color: 0xff9f1a, roughness: 0.4 }),
+  teal:    std({ color: 0x0e9b8a, roughness: 0.45 }),
+  violet:  std({ color: 0x7c5cbf, roughness: 0.45 }),
+  green:   std({ color: 0x3fae5a, roughness: 0.7 }),
+  brown:   std({ color: 0x8a6a3b, roughness: 0.9 }),
+  ground:  std({ color: 0x2f7a4a, roughness: 0.95 }),
+  soil:    std({ color: 0x6b4a2a, roughness: 0.95 }),
+  water:   std({ color: 0x2a9fd8, roughness: 0.25, transparent: true, opacity: 0.28, depthWrite: false }),
+  waterTop:std({ color: 0x2f8fd0, roughness: 0.2, transparent: true, opacity: 0.7, depthWrite: false }),
+  glass:   std({ color: 0xcfe4f2, transparent: true, opacity: 0.35, roughness: 0.08 }),
+};
+
+/* ---------------- geometry helpers ---------------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent = scene, seg = 32, open = false) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function tube(points, r, mat, closed = false, parent = scene) {
+  const curve = new THREE.CatmullRomCurve3(points, closed);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, r, 8, closed), mat);
+  m.castShadow = true;
+  parent.add(m);
+  return { mesh: m, curve };
+}
+function rayBetween(p1, p2, r, mat, parent = scene) {
+  const dir = V(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+  m.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize());
+  parent.add(m);
+  return m;
+}
+function radialGlowTexture(inner, outer) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+function textTexture(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 4;
+  return tx;
+}
+
+/* ---------------- stars ---------------- */
+{
+  const N = 350, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const th = hash(i * 3 + 1) * Math.PI * 2;
+    const ph = Math.acos(2 * hash(i * 3 + 2) - 1);
+    const r = 22 + hash(i * 3 + 3) * 14;
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = r * Math.cos(ph);
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const stars = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0xffffff, size: 1.8, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false }));
+  scene.add(stars);
+}
+
+/* ================= EARTH GROUP (steps 1-3, 9-10) ================= */
+const gEarth = new THREE.Group(); scene.add(gEarth);
+const earthGroup = new THREE.Group(); gEarth.add(earthGroup);
+/* low-poly Earth: vertex-coloured icosahedron, blue oceans, green land, white poles */
+{
+  const geo = new THREE.IcosahedronGeometry(2.2, 2);
+  const posA = geo.attributes.position;
+  const colors = new Float32Array(posA.count * 3);
+  const cOcean = new THREE.Color(0x1a5fb4), cOcean2 = new THREE.Color(0x2f7fd0);
+  const cLand = new THREE.Color(0x3fae5a), cLand2 = new THREE.Color(0x7ab648);
+  const cPole = new THREE.Color(0xe8f0f8);
+  const tmp = new THREE.Color();
+  for (let i = 0; i < posA.count; i++) {
+    const x = posA.getX(i), y = posA.getY(i), z = posA.getZ(i);
+    const n = Math.sin(x * 2.1 + 1.3) * Math.sin(y * 2.6 + 0.7) * Math.sin(z * 2.3 + 2.1)
+      + 0.5 * Math.sin(x * 5.0 + 0.4) * Math.sin(y * 4.4 + 1.1);
+    if (Math.abs(y) > 2.08) tmp.copy(cPole);
+    else if (n > 0.55) tmp.copy(cLand).lerp(cLand2, hash(i + 500) * 0.7);
+    else tmp.copy(cOcean).lerp(cOcean2, hash(i + 900) * 0.6);
+    colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const earth = new THREE.Mesh(geo, std({ vertexColors: true, flatShading: true, roughness: 0.9 }));
+  earth.castShadow = true;
+  earthGroup.add(earth);
+}
+/* clouds: small white flattened blobs riding the surface */
+const cloudGroup = new THREE.Group(); earthGroup.add(cloudGroup);
+const cloudMat = std({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.65 });
+for (let i = 0; i < 7; i++) {
+  const th = hash(i * 3 + 11) * Math.PI * 2;
+  const ph = Math.acos(2 * hash(i * 3 + 12) - 1);
+  const c = new THREE.Mesh(new THREE.SphereGeometry(0.22 + hash(i + 30) * 0.12, 12, 12), cloudMat);
+  c.position.set(2.26 * Math.sin(ph) * Math.cos(th), 2.26 * Math.cos(ph), 2.26 * Math.sin(ph) * Math.sin(th));
+  c.scale.set(1.3, 0.35, 0.9);
+  c.rotation.y = hash(i + 60) * Math.PI;
+  cloudGroup.add(c);
+}
+/* ozone band: violet torus + cyan torus + faint shell */
+const ozoneMat = new THREE.MeshBasicMaterial({ color: 0x9d6bff, transparent: true, opacity: 0.85, depthWrite: false });
+const ozoneRing = new THREE.Mesh(new THREE.TorusGeometry(2.52, 0.055, 10, 72), ozoneMat);
+ozoneRing.rotation.x = 1.15; ozoneRing.rotation.y = 0.3;
+earthGroup.add(ozoneRing);
+const ozoneMat2 = new THREE.MeshBasicMaterial({ color: 0x4de8ff, transparent: true, opacity: 0.6, depthWrite: false });
+const ozoneRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.64, 0.03, 8, 72), ozoneMat2);
+ozoneRing2.rotation.x = 1.15; ozoneRing2.rotation.y = 0.3;
+earthGroup.add(ozoneRing2);
+const shellMat = new THREE.MeshBasicMaterial({
+  color: 0x7c5cbf, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false });
+const shell = new THREE.Mesh(new THREE.SphereGeometry(2.56, 32, 32), shellMat);
+earthGroup.add(shell);
+/* atmosphere glow */
+const atmoGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(90,140,255,0.55)', 'rgba(90,140,255,0)'),
+  transparent: true, opacity: 0.5, depthWrite: false }));
+atmoGlow.scale.set(7.2, 7.2, 1);
+earthGroup.add(atmoGlow);
+
+/* ================= SUN GROUP (steps 1-4, 9-10) ================= */
+const gSun = new THREE.Group(); scene.add(gSun);
+const sunCore = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 32),
+  std({ color: 0xffd34d, emissive: 0xff9f1a, emissiveIntensity: 1.8, roughness: 0.4 }));
+sunCore.position.set(-3.6, 4.4, -2.0);
+gSun.add(sunCore);
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,190,70,0.95)', 'rgba(255,190,70,0)'),
+  transparent: true, opacity: 0.9, depthWrite: false }));
+sunGlow.position.copy(sunCore.position); sunGlow.scale.set(4.2, 4.2, 1);
+gSun.add(sunGlow);
+const sunPt = new THREE.PointLight(0xffb020, 0, 12, 1.6);
+sunPt.position.set(-2.6, 3.6, 0.5); scene.add(sunPt);
+
+/* ================= RAYS GROUP (steps 1-3) ================= */
+const gRays = new THREE.Group(); scene.add(gRays);
+const SUN = [-3.6, 4.4, -2.0];
+const uvbMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0.9, depthWrite: false });
+const uvcMat = new THREE.MeshBasicMaterial({ color: 0xb06cff, transparent: true, opacity: 0.9, depthWrite: false });
+const uvaMat = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.8, depthWrite: false });
+const rawMat = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0, depthWrite: false });
+/* rays that die at the ozone band (UV-C + UV-B) */
+const blockedRays = [];
+const blockedEnds = [[-1.6, 2.6, 0.3], [-0.5, 3.0, 0.3], [0.7, 2.7, 0.3], [1.6, 2.2, 0.3]];
+for (let i = 0; i < blockedEnds.length; i++) {
+  const mat = i % 2 === 0 ? uvcMat : uvbMat;
+  blockedRays.push(rayBetween([-2.0 + i * 0.25, 3.8, 0.3], blockedEnds[i], 0.035, mat, gRays));
+}
+/* UV-A rays that slip through to the surface (end just above the surface) */
+const passRays = [];
+const passEnds = [[-0.9, 1.6, 1.7], [0.3, 1.3, 2.0]];
+for (let i = 0; i < passEnds.length; i++) {
+  passRays.push(rayBetween([-1.7 + i * 0.3, 3.6, 0.4], passEnds[i], 0.028, uvaMat, gRays));
+}
+/* raw rays that flood in once the shield is gone (step 3) */
+const rawRays = [];
+const rawEnds = [[-1.3, 1.7, 1.3], [0, 1.3, 2.0], [1.3, 1.7, 1.3], [-0.6, -0.3, 2.0], [0.9, 0.2, 2.0]];
+for (let i = 0; i < rawEnds.length; i++) {
+  rawRays.push(rayBetween([-1.9 + i * 0.35, 3.7, 0.4], rawEnds[i], 0.045, rawMat, gRays));
+}
+/* streaming dots on the rays */
+const rayDots = [];
+function addRayDots(p1, p2, color, count, parent) {
+  const curve = new THREE.LineCurve3(V(p1[0], p1[1], p1[2]), V(p2[0], p2[1], p2[2]));
+  for (let i = 0; i < count; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10),
+      new THREE.MeshBasicMaterial({ color }));
+    parent.add(d);
+    rayDots.push({ curve, off: i / count, mesh: d });
+  }
+}
+for (let i = 0; i < blockedEnds.length; i++) {
+  addRayDots([-2.0 + i * 0.25, 3.8, 0.3], blockedEnds[i], i % 2 === 0 ? 0xd0a0ff : 0xff8a5a, 3, gRays);
+}
+
+/* ================= COUNTDOWN GROUP (step 3) ================= */
+const gCount = new THREE.Group(); scene.add(gCount);
+const countTextures = [];
+for (let n = 5; n >= 1; n--) {
+  countTextures.push(textTexture(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.textAlign = 'center';
+    g.font = 'bold 280px system-ui, sans-serif';
+    g.lineWidth = 16; g.strokeStyle = '#ff3a2a';
+    g.strokeText(String(n), w / 2, 330);
+    g.fillStyle = '#ffffff';
+    g.fillText(String(n), w / 2, 330);
+    g.font = 'bold 52px system-ui, sans-serif';
+    g.fillStyle = '#ffb59d';
+    g.fillText('SECONDS', w / 2, 440);
+  }));
+}
+const countMat = new THREE.MeshBasicMaterial({ map: countTextures[0], transparent: true, opacity: 0, depthWrite: false });
+const countPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), countMat);
+countPlane.position.set(0.55, 0.9, 2.8);
+gCount.add(countPlane);
+const countGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,60,40,0.8)', 'rgba(255,60,40,0)'),
+  transparent: true, opacity: 0, depthWrite: false }));
+countGlow.position.set(0.55, 0.9, 2.6); countGlow.scale.set(4.0, 4.0, 1);
+gCount.add(countGlow);
+
+/* ================= PERSON GROUP (step 4) ================= */
+const gPerson = new THREE.Group(); scene.add(gPerson);
+const pGround = new THREE.Mesh(new THREE.CircleGeometry(2.8, 48), M.ground);
+pGround.rotation.x = -Math.PI / 2;
+pGround.position.y = -2.2;
+pGround.receiveShadow = true;
+gPerson.add(pGround);
+/* simple low-poly person facing the camera */
+const person = new THREE.Group(); person.position.set(0, 0, 0.3); gPerson.add(person);
+const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.7, 8, 16), M.pants);
+legL.position.set(-0.18, -1.75, 0); legL.castShadow = true; person.add(legL);
+const legR = legL.clone(); legR.position.x = 0.18; person.add(legR);
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.8, 8, 20), M.shirt);
+torso.position.set(0, -0.95, 0); torso.castShadow = true; person.add(torso);
+const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.6, 8, 16), M.skin);
+armL.position.set(-0.45, -0.95, 0); person.add(armL);
+const armR = armL.clone(); armR.position.x = 0.45; person.add(armR);
+const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 24), M.skin);
+pHead.position.set(0, -0.15, 0); pHead.castShadow = true; person.add(pHead);
+const pHair = new THREE.Mesh(new THREE.SphereGeometry(0.35, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.42), M.hair);
+pHair.position.set(0, -0.08, 0); person.add(pHair);
+const eyeMat = std({ color: 0x2b2b2b, roughness: 0.3 });
+for (const dx of [-0.13, 0.13]) {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), eyeMat);
+  eye.position.set(dx, -0.10, 0.31); person.add(eye);
+}
+const pSmile = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 24, Math.PI * 0.9), eyeMat);
+pSmile.position.set(0, -0.28, 0.31);
+pSmile.rotation.z = Math.PI + Math.PI * 0.05;
+person.add(pSmile);
+/* warm sunlight rays hitting the person */
+const personRayMat = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.5, depthWrite: false });
+for (const [x1, x2] of [[-1.9, -0.5], [-1.4, 0.1], [-0.9, 0.6]]) {
+  rayBetween([x1, 2.9, 0.5], [x2, 0.2, 0.5], 0.02, personRayMat, gPerson);
+}
+/* sunburn clock: redness shows 2-6 h later */
+const clockG = new THREE.Group(); clockG.position.set(1.05, 0.9, 1.0); gPerson.add(clockG);
+const clockFaceTex = textTexture(256, 256, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#2b2f36'; g.lineWidth = 6;
+  g.beginPath(); g.arc(w / 2, h / 2, 110, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#2b2f36'; g.textAlign = 'center';
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    g.beginPath(); g.arc(w / 2 + Math.sin(a) * 92, h / 2 - Math.cos(a) * 92, 5, 0, Math.PI * 2); g.fill();
+  }
+  g.font = 'bold 34px system-ui, sans-serif'; g.fillStyle = '#ff5a2a';
+  g.fillText('2\u20136 h', w / 2, 195);
+});
+const cFace = new THREE.Mesh(new THREE.CircleGeometry(0.30, 40),
+  new THREE.MeshBasicMaterial({ map: clockFaceTex }));
+clockG.add(cFace);
+const cRim = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.022, 10, 40), M.dark);
+clockG.add(cRim);
+function clockHand(w, len, mat, parent) {
+  const geo = new THREE.BoxGeometry(w, len, 0.015);
+  geo.translate(0, len / 2, 0);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.z = 0.02; parent.add(m); return m;
+}
+const cHour = clockHand(0.035, 0.16, M.dark, clockG);
+const cMin = clockHand(0.025, 0.25, M.dark, clockG);
+const cPin = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), M.red);
+cPin.position.z = 0.03; clockG.add(cPin);
+
+/* ================= UV GAUGE GROUP (step 5) ================= */
+const gGauge = new THREE.Group(); scene.add(gGauge);
+const gaugeTex = textTexture(880, 520, (g, w, h) => {
+  g.fillStyle = '#0b1226'; g.fillRect(0, 0, w, h);
+  const cx = 440, cy = 470, R = 330;
+  const zones = [[0, 3, '#2ecc71'], [3, 6, '#f1c40f'], [6, 8, '#e67e22'], [8, 11, '#e74c3c'], [11, 35, '#8e2a8e']];
+  g.lineCap = 'butt';
+  for (const [v0, v1, col] of zones) {
+    const a0 = Math.PI * (1 - v0 / 35), a1 = Math.PI * (1 - v1 / 35);
+    g.beginPath(); g.strokeStyle = col; g.lineWidth = 46;
+    g.arc(cx, cy, R, a1, a0); g.stroke();
+  }
+  g.fillStyle = '#ffffff'; g.textAlign = 'center';
+  for (const v of [0, 3, 6, 8, 11, 15, 20, 25, 30, 35]) {
+    const a = Math.PI * (1 - v / 35);
+    const x1 = cx + Math.cos(a) * (R - 32), y1 = cy - Math.sin(a) * (R - 32);
+    const x2 = cx + Math.cos(a) * (R + 10), y2 = cy - Math.sin(a) * (R + 10);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    const lx = cx + Math.cos(a) * (R - 78), ly = cy - Math.sin(a) * (R - 78);
+    g.font = 'bold 34px system-ui, sans-serif';
+    g.fillText(String(v), lx, ly + 12);
+  }
+  g.font = 'bold 62px system-ui, sans-serif';
+  g.fillText('UV INDEX', cx, 70);
+  g.font = 'bold 38px system-ui, sans-serif'; g.fillStyle = '#ffb59d';
+  g.fillText('11+ = EXTREME', cx, 132);
+});
+const gaugeFace = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.54),
+  new THREE.MeshBasicMaterial({ map: gaugeTex }));
+gaugeFace.position.set(0, 1.0, 0.6);
+gGauge.add(gaugeFace);
+/* needle pivots at the gauge centre (texture 440,470 -> world (0, 0.38, 0.78)) */
+const needleGeo = new THREE.BoxGeometry(0.09, 0.9, 0.04);
+needleGeo.translate(0, 0.45, 0);
+const needle = new THREE.Mesh(needleGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+needle.position.set(0, 0.38, 0.78);
+gGauge.add(needle);
+const needlePin = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), M.dark);
+needlePin.position.set(0, 0.38, 0.8);
+gGauge.add(needlePin);
+const gaugeGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,60,40,0.75)', 'rgba(255,60,40,0)'),
+  transparent: true, opacity: 0, depthWrite: false }));
+gaugeGlow.position.set(0, 1.0, 0.4); gaugeGlow.scale.set(4.5, 3.0, 1);
+gGauge.add(gaugeGlow);
+
+/* ================= SKIN / DNA GROUP (step 6) ================= */
+const gSkin = new THREE.Group(); scene.add(gSkin);
+const epi = box(3.6, 0.35, 1.6, M.skin, 0, 1.0, 0, gSkin);
+const der = box(3.6, 1.9, 1.6, M.skinDeep, 0, -0.12, 0, gSkin);
+const deep = box(3.6, 0.10, 1.6, std({ color: 0xd67f5e, roughness: 0.85 }), 0, -1.12, 0, gSkin);
+const layerLine = box(3.6, 0.03, 0.02, std({ color: 0xc97e52, roughness: 0.8 }), 0, 0.82, 0.81, gSkin);
+/* DNA helix on the dermis front face */
+const dnaGroup = new THREE.Group(); dnaGroup.position.set(-1.2, 0.35, 0.86); gSkin.add(dnaGroup);
+const dnaMat = std({ color: 0xfff2d8, roughness: 0.4 });
+function helixStrand(phase) {
+  const pts = [];
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40, a = phase + f * Math.PI * 4;
+    pts.push(V(Math.cos(a) * 0.13, -0.35 + f * 0.7, Math.sin(a) * 0.05));
+  }
+  return tube(pts, 0.028, dnaMat, false, dnaGroup);
+}
+helixStrand(0); helixStrand(Math.PI);
+for (let i = 0; i < 5; i++) {
+  const f = (i + 0.5) / 5, a = f * Math.PI * 4;
+  const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 6), dnaMat);
+  rung.position.set(0, -0.35 + f * 0.7, 0);
+  rung.rotation.z = Math.PI / 2;
+  rung.rotation.y = a;
+  dnaGroup.add(rung);
+}
+const nickGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,60,30,0.95)', 'rgba(255,60,30,0)'),
+  transparent: true, opacity: 0, depthWrite: false }));
+nickGlow.position.set(-1.2, 0.45, 0.95); nickGlow.scale.set(0.9, 0.9, 1);
+gSkin.add(nickGlow);
+/* red damage spots on the skin's front face */
+const spotMat = std({ color: 0xd63a1e, roughness: 0.8, transparent: true, opacity: 0, depthWrite: false });
+const spots = [];
+for (let i = 0; i < 8; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.09 + hash(i + 100) * 0.06, 10, 10), spotMat);
+  s.position.set(-1.5 + hash(i + 110) * 3.0, 1.0, 0.83);
+  s.scale.set(0.4, 0.4, 0.15);
+  gSkin.add(s); spots.push(s);
+}
+/* big +26% stat plane */
+const plusTex = textTexture(512, 256, (g, w, h) => {
+  g.fillStyle = 'rgba(20,10,10,0.85)';
+  g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 28); g.fill();
+  g.textAlign = 'center';
+  g.font = 'bold 104px system-ui, sans-serif'; g.fillStyle = '#ff6a4a';
+  g.fillText('\u25b2 +26%', w / 2, 118);
+  g.font = 'bold 46px system-ui, sans-serif'; g.fillStyle = '#ffffff';
+  g.fillText('skin cancers', w / 2, 196);
+});
+const plusPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8),
+  new THREE.MeshBasicMaterial({ map: plusTex, transparent: true, depthWrite: false }));
+plusPlane.position.set(1.0, 2.05, 0.9);
+gSkin.add(plusPlane);
+
+/* ================= OCEAN GROUP (step 7) ================= */
+const gOcean = new THREE.Group(); scene.add(gOcean);
+const waterBox = box(3.4, 1.5, 2.2, M.water, 0, -0.75, 0, gOcean);
+waterBox.castShadow = false;
+const waterTop = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2), M.waterTop);
+waterTop.rotation.x = -Math.PI / 2;
+waterTop.position.set(0, 0.02, 0);
+gOcean.add(waterTop);
+/* light inside the water so the plankton read, plus sun rays from above */
+const oceanLight = new THREE.PointLight(0x4de8ff, 1.4, 6, 1.6);
+oceanLight.position.set(0, -0.4, 1.8);
+gOcean.add(oceanLight);
+const oceanRayMat = new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.5, depthWrite: false });
+for (const [x1, x2] of [[-1.2, -0.8], [-0.2, 0.1], [0.8, 1.1]]) {
+  rayBetween([x1, 2.8, 0.3], [x2, 0.0, 0.3], 0.02, oceanRayMat, gOcean);
+}
+/* plankton: tiny green dots that dim, grey and sink */
+const plankton = [];
+for (let i = 0; i < 22; i++) {
+  const mat = std({ color: 0x7be36b, roughness: 0.5, emissive: 0x2a7a2a, emissiveIntensity: 0.7, transparent: true, opacity: 1, depthWrite: false });
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.10 + hash(i + 200) * 0.05, 10, 10), mat);
+  const x = -1.5 + hash(i + 210) * 3.0;
+  const y = -1.3 + hash(i + 220) * 1.1;
+  const z = -0.9 + hash(i + 230) * 1.8;
+  p.position.set(x, y, z);
+  gOcean.add(p);
+  plankton.push({ mesh: p, mat, x, y0: y, z, ph: hash(i + 240) });
+}
+/* oxygen bubbles rising while plankton are alive */
+const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.8, depthWrite: false });
+const bubbles = [];
+for (let i = 0; i < 10; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), bubbleMat);
+  gOcean.add(b);
+  bubbles.push({ mesh: b, x: -1.4 + hash(i + 300) * 2.8, off: hash(i + 310) });
+}
+
+/* ================= CROPS GROUP (step 8) ================= */
+const gCrops = new THREE.Group(); scene.add(gCrops);
+const soilBox = box(3.6, 0.3, 2.0, M.soil, 0, -1.75, 0, gCrops);
+const stemMat = std({ color: 0x3fae5a, roughness: 0.7 });
+const leafMat = std({ color: 0x5cc46e, roughness: 0.7 });
+const plants = [];
+for (let i = 0; i < 6; i++) {
+  const plant = new THREE.Group();
+  plant.position.set(-1.5 + i * 0.6, -1.6, 0.3);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.9, 8), stemMat);
+  stem.position.y = 0.45; stem.castShadow = true; plant.add(stem);
+  for (const s of [-1, 1]) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), leafMat);
+    leaf.scale.set(1.4, 0.5, 0.7);
+    leaf.position.set(s * 0.22, 0.85, 0);
+    leaf.rotation.z = s * 0.5;
+    plant.add(leaf);
+  }
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), leafMat);
+  head.position.y = 1.0; plant.add(head);
+  gCrops.add(plant);
+  plants.push({ g: plant, tilt: (hash(i + 400) - 0.5) * 1.2 });
+}
+/* food chain: plant -> herbivore -> carnivore, links break */
+const chainMat1 = std({ color: 0x3fae5a, roughness: 0.5 });
+const chainMat2 = std({ color: 0xff9f1a, roughness: 0.5 });
+const chainMat3 = std({ color: 0xff5a2a, roughness: 0.5 });
+const chainSpheres = [];
+for (let i = 0; i < 3; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), [chainMat1, chainMat2, chainMat3][i]);
+  s.position.set(-1.2 + i * 1.2, 1.35, 0.6);
+  s.castShadow = true;
+  gCrops.add(s);
+  chainSpheres.push(s);
+}
+const linkMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false });
+const chainLinks = [];
+chainLinks.push(rayBetween([-0.92, 1.35, 0.6], [-0.28, 1.35, 0.6], 0.03, linkMat, gCrops));
+chainLinks.push(rayBetween([0.28, 1.35, 0.6], [0.92, 1.35, 0.6], 0.03, linkMat, gCrops));
+
+/* ================= MONTREAL GROUP (step 9) ================= */
+const gMontreal = new THREE.Group(); scene.add(gMontreal);
+const docTex = textTexture(512, 640, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#0e9b8a'; g.fillRect(0, 0, w, 18); g.fillRect(0, h - 18, w, 18);
+  g.fillStyle = '#14202b'; g.textAlign = 'center';
+  g.font = 'bold 58px system-ui, sans-serif';
+  g.fillText('MONTREAL', w / 2, 120);
+  g.fillText('PROTOCOL', w / 2, 185);
+  g.fillStyle = '#0e9b8a'; g.font = 'bold 130px system-ui, sans-serif';
+  g.fillText('1987', w / 2, 340);
+  g.fillStyle = '#ff5a2a'; g.font = 'bold 46px system-ui, sans-serif';
+  g.fillText('CFCs BANNED', w / 2, 430);
+  g.fillStyle = '#5b6b78'; g.font = '30px system-ui, sans-serif';
+  g.fillText('ozone-eating chemicals', w / 2, 490);
+  g.fillText('phased out worldwide', w / 2, 532);
+});
+const doc = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0),
+  new THREE.MeshBasicMaterial({ map: docTex }));
+doc.position.set(-0.85, 0.95, 0.8);
+doc.rotation.z = 0.06;
+doc.castShadow = true;
+gMontreal.add(doc);
+const docBack = box(1.6, 2.0, 0.04, M.white, -0.85, 0.95, 0.76, gMontreal);
+docBack.rotation.z = 0.06;
+/* CFC canister with a red X */
+const cfcTex = textTexture(256, 256, (g, w, h) => {
+  g.fillStyle = '#c8ccd2'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#2b2f36'; g.textAlign = 'center';
+  g.font = 'bold 96px system-ui, sans-serif';
+  g.fillText('CFC', w / 2, 140);
+  g.font = '28px system-ui, sans-serif';
+  g.fillText('ozone-eating', w / 2, 195);
+});
+const canister = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.1, 24),
+  new THREE.MeshStandardMaterial({ map: cfcTex, roughness: 0.4, metalness: 0.3 }));
+canister.position.set(1.15, -0.55, 0.8);
+canister.castShadow = true;
+gMontreal.add(canister);
+const canCap = cyl(0.14, 0.14, 0.18, M.dark, 1.15, 0.09, 0.8, gMontreal, 16);
+const xMat = new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0, depthWrite: false });
+const xBar1 = box(0.9, 0.12, 0.05, xMat, 1.15, -0.55, 1.22, gMontreal);
+xBar1.rotation.z = Math.PI / 4; xBar1.castShadow = false;
+const xBar2 = box(0.9, 0.12, 0.05, xMat, 1.15, -0.55, 1.22, gMontreal);
+xBar2.rotation.z = -Math.PI / 4; xBar2.castShadow = false;
+/* healing curve: ozone climbing back, with a travelling glow dot */
+const healCurve = tube([
+  V(-1.7, -1.35, 0.8), V(-0.8, -1.05, 0.8), V(0, -0.55, 0.8), V(0.9, 0.05, 0.8), V(1.7, 0.7, 0.8)
+], 0.06, new THREE.MeshBasicMaterial({ color: 0x4de8ff, transparent: true, opacity: 0, depthWrite: false }), false, gMontreal);
+const healDot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12),
+  new THREE.MeshBasicMaterial({ color: 0x4de8ff, transparent: true, opacity: 0, depthWrite: false }));
+gMontreal.add(healDot);
+
+/* ================= STEP DATA / LABELS / CAPTIONS ================= */
+const STEPS = [
+  { caption: 'What if the ozone layer vanished \u2014 for just five seconds?', fact: '<b>15\u201335 km up</b> \u00b7 3 mm thick' },
+  { caption: 'A shield three millimetres thick blocks 97\u201399% of the Sun\u2019s UV.', fact: '<b>UV-C stopped entirely</b> \u00b7 most UV-B absorbed' },
+  { caption: 'Switch it off. Raw sunlight floods in \u2014 UVC included.', fact: '<b class="hot">5 seconds</b> on the clock' },
+  { caption: 'You wouldn\u2019t feel a thing. Sunburn takes hours to show.', fact: 'Redness appears <b>2\u20136 hours</b> later' },
+  { caption: 'But if the shield stayed gone? The UV index blasts into the thirties.', fact: '<b class="hot">11+ is already \u201cextreme\u201d</b>' },
+  { caption: 'Skin would burn in minutes. Ten percent less ozone, ~26% more skin cancers.', fact: '<b class="hot">+300,000 cases a year</b> (10% loss)' },
+  { caption: 'The tiny plankton that make half our oxygen would die off.', fact: '<b>~50% of Earth\u2019s oxygen</b>' },
+  { caption: 'Crops would wither within days. The food chain would collapse.', fact: 'Plants \u2192 herbivores \u2192 <b>everything above</b>' },
+  { caption: 'But we already saved it once. The Montreal Protocol banned the chemicals.', fact: '<b>99% of ozone-eating chemicals</b> phased out' },
+  { caption: 'Five seconds would barely sting. Forever would end almost everything.', fact: 'Full recovery expected <b>~2066</b>' },
+];
+/* anchor() returns a world [x, y, z]; steps = [firstStep, lastStep] inclusive */
+const LABELS = [
+  { text: 'Ozone layer \u2014 15\u201335 km up', tone: 'violet', steps: [0, 0], anchor: () => [0, 2.75, 0.3] },
+  { text: 'Only 3 mm thick, squeezed', tone: 'violet', steps: [0, 0], anchor: () => [1.2, 1.9, 0.6] },
+  { text: 'The Sun\u2019s UV rays', tone: 'amber', steps: [1, 1], anchor: () => [-0.9, 2.9, 0.5] },
+  { text: 'UV-C stopped here', tone: 'violet', steps: [1, 1], anchor: () => [0, 2.75, 0.3] },
+  { text: 'UV-A slips through', tone: 'amber', steps: [1, 1], anchor: () => [0.85, 0.1, 0.9] },
+  { text: 'The shield dissolves', tone: 'violet', steps: [2, 2], anchor: () => [0, 2.75, 0.3] },
+  { text: 'Raw UVC floods in', tone: 'red', steps: [2, 2], anchor: () => [-1.0, 1.9, 0.8] },
+  { text: 'Nothing happens\u2026 yet', tone: 'teal', steps: [3, 3], anchor: () => [0, 0.35, 0.5] },
+  { text: 'Sunburn clock: 2\u20136 hours', tone: 'neutral', steps: [3, 3], anchor: () => [1.05, 1.35, 1.0] },
+  { text: 'UV index: past 11 = extreme', tone: 'red', steps: [4, 4], anchor: () => [0, 2.15, 0.6] },
+  { text: 'Into the 30s', tone: 'red', steps: [4, 4], anchor: () => [1.35, 0.5, 0.78] },
+  { text: 'DNA damage', tone: 'red', steps: [5, 5], anchor: () => [-1.2, 1.05, 0.95] },
+  { text: '+26% skin cancers', tone: 'red', steps: [5, 5], anchor: () => [1.0, 2.55, 0.9] },
+  { text: 'Plankton dim and die', tone: 'teal', steps: [6, 6], anchor: () => [0, 0.55, 1.0] },
+  { text: '~50% of our oxygen', tone: 'teal', steps: [6, 6], anchor: () => [-0.6, -1.25, 0.9] },
+  { text: 'Crops wither in days', tone: 'amber', steps: [7, 7], anchor: () => [0, -0.35, 0.9] },
+  { text: 'Food chain breaks', tone: 'red', steps: [7, 7], anchor: () => [0, 1.95, 0.6] },
+  { text: 'Montreal Protocol, 1987', tone: 'teal', steps: [8, 8], anchor: () => [-0.85, 2.35, 0.8] },
+  { text: 'CFCs banned', tone: 'red', steps: [8, 8], anchor: () => [1.15, 0.15, 0.8] },
+  { text: 'The layer is healing', tone: 'teal', steps: [8, 8], anchor: () => [0, -0.55, 0.8] },
+  { text: 'The shield is back', tone: 'violet', steps: [9, 9], anchor: () => [0, 2.75, 0.3] },
+];
+const labelsLayer = document.getElementById('labels');
+for (const L of LABELS) {
+  const dot = document.createElement('div');
+  dot.className = 'dot ' + L.tone;
+  const chip = document.createElement('div');
+  chip.className = 'lbl ' + L.tone;
+  chip.textContent = L.text;
+  labelsLayer.appendChild(dot);
+  labelsLayer.appendChild(chip);
+  L.dot = dot; L.chip = chip;
+}
+const captionEl = document.getElementById('caption');
+const factEl = document.getElementById('fact');
+
+/* ================= CAMERA KEYS ================= */
+const CAM_AZ   = [[0, 0.10], [6, 0.16], [12, 0.22], [18, 0.18], [24, 0.12], [30, 0.10], [36, 0.14], [42, 0.12], [48, 0.16], [54, 0.10], [60, 0.14]];
+const CAM_DIST = [[0, 11.5], [6, 9.0], [12, 10.0], [18, 8.2], [24, 8.6], [30, 9.0], [36, 9.0], [42, 9.2], [48, 9.5], [54, 9.5], [60, 9.5]];
+const CAM_TY   = [[0, 0.3], [6, 0.7], [12, 0.5], [18, -0.2], [24, 0.6], [30, 0.5], [36, -0.2], [42, 0.1], [48, 0.8], [54, 0.6], [60, 0.6]];
+const CAM_TX   = [[0, 0], [6, 0], [12, 0], [18, 0], [24, 0], [30, 0.1], [36, 0], [42, 0], [48, 0], [54, 0], [60, 0]];
+/* Earth placement: full size centre (steps 1-3), small top-left (step 9), full again (step 10) */
+const EARTH_X = [[0, 0], [47, 0], [48, -1.3], [54, -1.3], [60, 0]];
+const EARTH_Y = [[0, 0.4], [47, 0.4], [48, 1.9], [54, 1.9], [60, 0.4]];
+const EARTH_Z = [[0, 0], [47, 0], [48, -1.5], [54, -1.5], [60, 0]];
+const EARTH_S = [[0, 1], [47, 1], [48, 0.45], [54, 0.45], [60, 1]];
+/* ozone band opacity: strong, dissolves in step 3, back in step 9-10 */
+const OZONE_OP = [[0, 0.85], [12, 0.85], [15, 0], [18, 0], [48, 0], [50, 0.5], [54, 0.9], [60, 0.9]];
+
+/* ================= renderAt(t): the ONLY thing that draws ================= */
+const projV = new THREE.Vector3();
+let lastStep = -1;
+let lastT = 0;
+
+function setGroup(g, p) {
+  g.visible = p > 0.01;
+  g.scale.setScalar(Math.max(0.001, p));
+}
+
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, 60);
+  lastT = t;
+  const step = Math.min(9, Math.floor(t / 6));
+
+  /* ---- camera: slow cinematic orbit, framed per step ---- */
+  const az = keyLerp(CAM_AZ, t), dist = keyLerp(CAM_DIST, t);
+  const tx = keyLerp(CAM_TX, t), ty = keyLerp(CAM_TY, t), el = 0.10;
+  camera.position.set(tx + Math.sin(az) * dist * Math.cos(el), ty + Math.sin(el) * dist, Math.cos(az) * dist * Math.cos(el));
+  camera.lookAt(tx, ty, 0);
+
+  /* ---- group presence ---- */
+  const earthP = Math.max(pres(t, 0, 18), pres(t, 48, 60));
+  gEarth.visible = earthP > 0.01;
+  gEarth.position.set(keyLerp(EARTH_X, t), keyLerp(EARTH_Y, t), keyLerp(EARTH_Z, t));
+  gEarth.scale.setScalar(keyLerp(EARTH_S, t));
+  setGroup(gSun, Math.max(pres(t, 0, 24), pres(t, 48, 60)));
+  setGroup(gRays, pres(t, 0, 18));
+  setGroup(gCount, pres(t, 12, 18));
+  setGroup(gPerson, pres(t, 18, 24));
+  setGroup(gGauge, pres(t, 24, 30));
+  setGroup(gSkin, pres(t, 30, 36));
+  setGroup(gOcean, pres(t, 36, 42));
+  setGroup(gCrops, pres(t, 42, 48));
+  setGroup(gMontreal, pres(t, 48, 54));
+
+  /* ---- Earth: slow rotation, ozone band opacity ---- */
+  earthGroup.rotation.y = t * 0.05;
+  cloudGroup.rotation.y = t * 0.03;
+  const ozOp = keyLerp(OZONE_OP, t) * (0.92 + 0.08 * Math.sin(t * 2));
+  ozoneMat.opacity = ozOp;
+  ozoneMat2.opacity = ozOp * 0.7;
+  ozoneRing.visible = ozOp > 0.01;
+  ozoneRing2.visible = ozOp > 0.01;
+  shell.visible = ozOp > 0.01;
+  shellMat.opacity = 0.10 * (ozOp / 0.85);
+  atmoGlow.material.opacity = 0.35 + 0.25 * (ozOp / 0.85);
+
+  /* ---- sun: gentle pulse ---- */
+  sunCore.scale.setScalar(1 + 0.03 * Math.sin(t * 2));
+  sunGlow.material.opacity = 0.9 * Math.max(pres(t, 0, 24), pres(t, 48, 60));
+  sunPt.intensity = 2.0 * Math.max(pres(t, 0, 24), pres(t, 48, 60));
+
+  /* ---- rays: blocked at the band (steps 1-2), raw flood (step 3) ---- */
+  const raysEnv = env(t, 0, 0.5, 17.2, 18);
+  const rayPulse = 0.78 + 0.22 * Math.sin(t * 3);
+  const dissolveF = ss((t - 12.5) / 2.5); /* 0 while shield holds, 1 once gone */
+  uvcMat.opacity = 0.9 * raysEnv * rayPulse * (1 - dissolveF);
+  uvbMat.opacity = 0.9 * raysEnv * rayPulse * (1 - dissolveF);
+  uvaMat.opacity = 0.8 * raysEnv * rayPulse * (1 - dissolveF);
+  rawMat.opacity = 0.95 * env(t, 12.5, 13.5, 17, 18) * (0.75 + 0.25 * Math.sin(t * 5));
+  redPt.intensity = 2.5 * env(t, 12.5, 13.5, 17, 18);
+  for (const d of rayDots) {
+    const uu = (t * 0.35 + d.off) % 1;
+    d.curve.getPointAt(uu, projV);
+    d.mesh.position.copy(projV);
+    d.mesh.visible = raysEnv > 0.01 && dissolveF < 0.9;
+  }
+
+  /* ---- step 3: countdown 5..1 ---- */
+  const countEnv = env(t, 12, 12.5, 17.5, 18);
+  const num = clamp(5 - Math.floor((t - 12) / 1.2), 1, 5);
+  countMat.map = countTextures[5 - num];
+  countMat.opacity = countEnv;
+  countMat.needsUpdate = true;
+  countGlow.material.opacity = 0.7 * countEnv * (0.7 + 0.3 * Math.sin(t * 6));
+  countPlane.scale.setScalar(1 + 0.06 * Math.sin(t * 6));
+
+  /* ---- step 4: person idle, sunburn clock ticks ---- */
+  person.position.y = 0.03 * Math.sin(t * 1.5); /* calm breathing */
+  const clockF = ss((t - 19) / 4);
+  cHour.rotation.z = -clockF * Math.PI / 3;
+  cMin.rotation.z = -clockF * Math.PI * 2;
+
+  /* ---- step 5: UV gauge needle rockets into the 30s ---- */
+  const uvVal = keyLerp([[24, 2], [26.5, 8], [28, 14], [29.5, 31], [30, 32]], t);
+  needle.rotation.z = Math.PI / 2 - Math.PI * (uvVal / 35);
+  gaugeGlow.material.opacity = 0.55 * ss((uvVal - 8) / 10);
+
+  /* ---- step 6: DNA nick + skin spots ---- */
+  const dmgEnv = env(t, 30.5, 31.5, 35, 36);
+  nickGlow.material.opacity = 0.85 * dmgEnv * (0.6 + 0.4 * Math.sin(t * 6));
+  spotMat.opacity = 0.9 * dmgEnv;
+  for (let i = 0; i < spots.length; i++) {
+    const s = 0.4 + 0.6 * ss((t - 31 - hash(i + 120) * 2) / 1);
+    spots[i].scale.set(s, s, 0.15);
+  }
+  plusPlane.material.opacity = env(t, 31, 32, 35, 36);
+
+  /* ---- step 7: plankton dim, grey, sink; bubbles stop ---- */
+  const dimF = ss((t - 37.5) / 3.5);
+  const cGreen = new THREE.Color(0x7be36b), cGrey = new THREE.Color(0x6a7076);
+  for (const p of plankton) {
+    p.mat.color.copy(cGreen).lerp(cGrey, dimF);
+    p.mat.emissiveIntensity = 0.7 * (1 - dimF);
+    p.mat.opacity = 1 - 0.7 * dimF;
+    p.mesh.position.y = p.y0 - 0.45 * dimF + 0.03 * Math.sin(t * 2 + p.ph * 6);
+    p.mesh.scale.setScalar(1 - 0.35 * dimF);
+  }
+  for (const b of bubbles) {
+    const ph = (t * 0.25 + b.off) % 1;
+    b.mesh.position.set(b.x, -1.3 + ph * 1.3, 0.4);
+    b.mesh.visible = dimF < 0.7;
+    b.mesh.material.opacity = 0.8 * (1 - dimF);
+  }
+
+  /* ---- step 8: crops wither, food-chain links break ---- */
+  const witherF = ss((t - 43.5) / 3.5);
+  stemMat.color.setHex(0x3fae5a).lerp(new THREE.Color(0x8a6a3b), witherF);
+  leafMat.color.setHex(0x5cc46e).lerp(new THREE.Color(0x9a7a45), witherF);
+  for (const p of plants) {
+    p.g.rotation.z = p.tilt * witherF;
+    p.g.scale.y = 1 - 0.35 * witherF;
+  }
+  const breakF = ss((t - 45.5) / 2);
+  for (let i = 0; i < 3; i++) {
+    chainSpheres[i].position.x = -1.2 + i * 1.2 + (i - 1) * 0.35 * breakF;
+    chainSpheres[i].position.y = 1.35 - 0.15 * breakF * Math.abs(i - 1);
+  }
+  linkMat.opacity = 0.9 * (1 - breakF);
+
+  /* ---- step 9: CFC crossed out, healing curve draws ---- */
+  const healF = ss((t - 49) / 4.5);
+  xMat.opacity = 0.95 * ss((t - 49.5) / 1);
+  healCurve.mesh.material.opacity = 0.95 * healF;
+  healDot.material.opacity = healF;
+  healCurve.curve.getPointAt(clamp01(healF), projV);
+  healDot.position.copy(projV);
+  violetPt.intensity = 1.5 * env(t, 48, 49, 53, 54);
+
+  renderer.render(scene, camera);
+
+  /* ---- HTML overlays ---- */
+  if (step !== lastStep) {
+    captionEl.textContent = STEPS[step].caption;
+    factEl.innerHTML = STEPS[step].fact;
+    lastStep = step;
+  }
+  stage.classList.toggle('show-stats', t >= 56.5);
+  const rect = canvas.getBoundingClientRect();
+  for (const L of LABELS) {
+    const inStep = step >= L.steps[0] && step <= L.steps[1];
+    const fIn = ss((t - step * 6) / 0.4);
+    const fOut = 1 - ss((t - (step * 6 + 5.6)) / 0.4);
+    const op = inStep ? Math.min(fIn, fOut) : 0;
+    if (op <= 0.01) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const a = L.anchor();
+    projV.set(a[0], a[1], a[2]).project(camera);
+    if (projV.z > 1) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const px = (projV.x * 0.5 + 0.5) * rect.width;
+    const py = (-projV.y * 0.5 + 0.5) * rect.height;
+    L.dot.style.left = px + 'px'; L.dot.style.top = py + 'px'; L.dot.style.opacity = op;
+    L.chip.style.left = px + 'px'; L.chip.style.top = py + 'px'; L.chip.style.opacity = op;
+  }
+  const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
+  clockEl.textContent = mins + ':' + String(secs).padStart(2, '0') + ' / 1:00';
+};
+
+/* ================= UI: resize / scrub / preview / export ================= */
+const clockEl = document.getElementById('clock');
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+
+function fitOverlay() {
+  const w = stage.clientWidth;
+  stage.style.setProperty('--u', (w / 1080).toFixed(4));
+}
+window.addEventListener('resize', () => { fitOverlay(); renderAt(lastT); });
+fitOverlay();
+
+scrub.addEventListener('input', () => { stopPreview(); renderAt(parseFloat(scrub.value)); });
+
+let previewRAF = null;
+function stopPreview() {
+  if (previewRAF !== null) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+  btnPreview.innerHTML = '&#9654; Preview';
+}
+function startPreview() {
+  stopPreview();
+  btnPreview.innerHTML = '&#9209; Stop';
+  const t0 = performance.now();
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t >= 60) { renderAt(60); scrub.value = 60; stopPreview(); statusEl.textContent = 'Preview finished \u2014 60 s.'; return; }
+    renderAt(t);
+    scrub.value = t;
+    previewRAF = requestAnimationFrame(loop);
+  };
+  previewRAF = requestAnimationFrame(loop);
+}
+btnPreview.addEventListener('click', () => {
+  if (previewRAF !== null) { stopPreview(); statusEl.textContent = 'Preview stopped at ' + lastT.toFixed(1) + ' s.'; }
+  else startPreview();
+});
+
+/* export format, labelled honestly */
+const MP4_MIME = 'video/mp4;codecs="avc1.42E01E"';
+const WEBM_MIME = 'video/webm;codecs=vp9';
+let exportMime = null, exportExt = 'mp4';
+if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(MP4_MIME)) {
+  exportMime = MP4_MIME; exportExt = 'mp4';
+} else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(WEBM_MIME)) {
+  exportMime = WEBM_MIME; exportExt = 'webm';
+  btnExport.textContent = 'Export video (WebM \u2014 MP4 not supported here)';
+}
+let exporting = false;
+async function exportMP4() {
+  if (exporting) return;
+  if (!exportMime) { statusEl.textContent = 'This browser cannot record video (no supported MediaRecorder format).'; return; }
+  exporting = true;
+  stopPreview();
+  btnExport.disabled = true; btnPreview.disabled = true;
+  try {
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 14_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const FPS = 30, N = 60 * FPS;
+    for (let i = 0; i <= N; i++) {
+      renderAt(i / FPS);
+      track.requestFrame();
+      if (i % 30 === 0) {
+        statusEl.textContent = 'Exporting frame ' + i + ' / ' + N + ' (' + exportExt.toUpperCase() + ') \u2026';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: exportMime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ozone-what-if-60s.' + exportExt;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    statusEl.textContent = 'Export done \u2014 ' + (blob.size / 1_048_576).toFixed(1) + ' MB ' + exportExt.toUpperCase() +
+      ' (3D canvas only; HTML title, labels, captions and stats are preview overlays \u2014 add them in post).';
+  } catch (err) {
+    statusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : err);
+  } finally {
+    exporting = false;
+    btnExport.disabled = false; btnPreview.disabled = false;
+  }
+}
+btnExport.addEventListener('click', exportMP4);
+
+renderAt(0);
+</script>
+</body>
+</html>
