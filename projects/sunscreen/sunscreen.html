@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Sunscreen Protects Your Skin — 60 s</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#101216;color:#e8eaed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:18px 12px 36px;
+  }
+  .stage{
+    --u:.5;
+    position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;
+    background:#fdf6ec;border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block;width:100%;height:100%}
+  .title{position:absolute;top:calc(var(--u)*24px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;padding:0 calc(var(--u)*20px)}
+  .title h1{
+    display:inline-block;margin:0;background:rgba(255,255,255,.88);
+    color:#14202b;font-size:calc(var(--u)*33px);line-height:1.18;font-weight:850;
+    padding:calc(var(--u)*10px) calc(var(--u)*18px);border-radius:14px;
+    box-shadow:0 4px 16px rgba(20,32,43,.18);
+  }
+  .title p{
+    margin:calc(var(--u)*8px) auto 0;display:inline-block;background:rgba(20,32,43,.78);
+    color:#fff;font-size:calc(var(--u)*16px);font-weight:600;
+    padding:calc(var(--u)*6px) calc(var(--u)*12px);border-radius:999px;
+  }
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.95);color:#16202a;
+    border:1px solid rgba(20,32,43,.12);border-left:calc(var(--u)*5px) solid #5b6b78;
+    border-radius:10px;padding:calc(var(--u)*7px) calc(var(--u)*11px);
+    font-size:calc(var(--u)*16.5px);font-weight:650;line-height:1.25;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.20);opacity:0;
+  }
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:calc(var(--u)*-6px);
+    transform:translateX(-50%);border:calc(var(--u)*6px) solid transparent;
+    border-top-color:rgba(255,255,255,.95);border-bottom:0;
+  }
+  .lbl.blue{border-left-color:#1f8fff}
+  .lbl.red{border-left-color:#ff5a2a}
+  .lbl.amber{border-left-color:#ff9f1a}
+  .lbl.teal{border-left-color:#0e9b8a}
+  .lbl.violet{border-left-color:#7c5cbf}
+  .dot{
+    position:absolute;left:0;top:0;width:calc(var(--u)*13px);height:calc(var(--u)*13px);
+    border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);opacity:0;background:#5b6b78;
+  }
+  .dot.blue{background:#1f8fff}
+  .dot.red{background:#ff5a2a}
+  .dot.amber{background:#ff9f1a}
+  .dot.teal{background:#0e9b8a}
+  .dot.violet{background:#7c5cbf}
+  .caption-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*22px);
+    text-align:center;pointer-events:none;z-index:5;transition:bottom .45s ease;
+    padding:0 calc(var(--u)*18px);
+  }
+  .fact{
+    display:inline-block;background:rgba(20,32,43,.86);color:#fff;
+    font-size:calc(var(--u)*16px);font-weight:650;line-height:1.3;
+    padding:calc(var(--u)*7px) calc(var(--u)*14px);border-radius:999px;margin-bottom:calc(var(--u)*10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .fact b{color:#7fd8c9}
+  .fact b.hot{color:#ffb59d}
+  .caption{
+    font-size:calc(var(--u)*29px);font-weight:800;line-height:1.2;color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.65);
+  }
+  .stats{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:rgba(16,22,28,.93);color:#fff;
+    padding:calc(var(--u)*12px) calc(var(--u)*14px) calc(var(--u)*16px);
+    transform:translateY(105%);transition:transform .45s ease;
+    display:flex;flex-wrap:wrap;gap:calc(var(--u)*7px);justify-content:center;
+  }
+  .stage.show-stats .stats{transform:translateY(0)}
+  .stage.show-stats .caption-wrap{bottom:calc(var(--u)*132px)}
+  .stat{
+    font-size:calc(var(--u)*15px);font-weight:600;line-height:1.3;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:calc(var(--u)*5px) calc(var(--u)*9px);white-space:nowrap;
+  }
+  .stat b{color:#7fd8c9}
+  .stat b.hot{color:#ffb59d}
+  .stats .note{width:100%;text-align:center;font-size:calc(var(--u)*12.5px);opacity:.72;margin-top:calc(var(--u)*2px)}
+  .controls{width:min(100vw - 24px,540px);display:flex;gap:10px;margin-top:14px}
+  .controls button{
+    flex:1;padding:13px 10px;border-radius:12px;border:1px solid #2a2f36;
+    background:#1e242b;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.primary{background:#0e9b8a;border-color:#0e9b8a}
+  .controls button:disabled{opacity:.5;cursor:default}
+  .scrub{width:min(100vw - 24px,540px);margin-top:14px;accent-color:#0e9b8a}
+  .scrub-row{width:min(100vw - 24px,540px);display:flex;justify-content:space-between;
+    font-size:12.5px;color:#9aa3ad;margin-top:4px}
+  .status{width:min(100vw - 24px,540px);font-size:13px;color:#9aa3ad;margin-top:10px;
+    text-align:center;min-height:18px;line-height:1.5}
+  .hint{font-size:12.5px;color:#7d8590;margin-top:10px;text-align:center;max-width:540px;line-height:1.55}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div class="title">
+      <h1>How Sunscreen Protects Your Skin</h1><br>
+      <p>Your invisible shield against UV</p>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="caption-wrap">
+      <div class="fact" id="fact"></div><br>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat">SPF 30 &middot; blocks <b>~97% UVB</b></span>
+      <span class="stat">Broad spectrum &middot; <b>UVA + UVB</b></span>
+      <span class="stat">Face &middot; <b>2 finger-lengths</b></span>
+      <span class="stat">Reapply &middot; <b>every 2 hours</b></span>
+      <span class="note">No sunscreen blocks 100% of UVB. The best sunscreen is the one you&rsquo;ll actually wear, every day.</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPreview" class="primary">&#9654; Preview</button>
+    <button id="btnExport">Export MP4</button>
+  </div>
+  <input type="range" class="scrub" id="scrub" min="0" max="60" step="0.05" value="0">
+  <div class="scrub-row"><span>0:00</span><span id="clock">0:00 / 1:00</span><span>1:00</span></div>
+  <div class="status" id="status">Drag the slider or press Preview to watch the 60-second animation.</div>
+  <div class="hint">Deterministic 3D scene &mdash; every frame is drawn by <code>window.renderAt(t)</code>.
+  Export records the 3D canvas only; the HTML title, labels, captions and stats strip are
+  preview overlays and are added in post, with the voice-over.</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 60;
+
+/* ---------------- helpers ---------------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+/* trapezoid envelope: 0 before a, 1 between b..c, 0 after d */
+const env = (t, a, b, c, d) => ss((t - a) / (b - a)) * (1 - ss((t - c) / (d - c)));
+/* smooth keyframe lerp: keys = [[t, v], ...] */
+function keyLerp(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const f = ss((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+      return lerp(keys[i - 1][1], keys[i][1], f);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/* deterministic pseudo-random from an index */
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+/* presence envelope: 0 outside [a,b], 1 inside, smooth 0.8 s in/out */
+const pres = (t, a, b) => ss((t - a) / 0.8) * (1 - ss((t - (b - 0.8)) / 0.8));
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xfdf3e0);
+scene.fog = new THREE.Fog(0xfdf3e0, 16, 30);
+
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 100);
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xfff6e6, 0xd8b48f, 0.9));
+const key = new THREE.DirectionalLight(0xfff2dd, 2.1);
+key.position.set(5, 9, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -2;
+key.shadow.camera.near = 1; key.shadow.camera.far = 25;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe9ff, 0.5);
+fill.position.set(-6, 4, -5);
+scene.add(fill);
+const sunPt = new THREE.PointLight(0xffb020, 0, 8, 1.6);
+sunPt.position.set(-1.55, 4.4, -0.5); scene.add(sunPt);
+const burnPt = new THREE.PointLight(0xff5a2a, 0, 5, 1.7);
+burnPt.position.set(0.4, 1.6, 1.8); scene.add(burnPt);
+const tealPt = new THREE.PointLight(0x0e9b8a, 0, 6, 1.7);
+tealPt.position.set(0, 2.2, 2.0); scene.add(tealPt);
+
+/* ---------------- materials ---------------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = {
+  skinEpi: std({ color: 0xf2c49b, roughness: 0.75 }),
+  skinDer: std({ color: 0xe39a72, roughness: 0.8 }),
+  skinDeep: std({ color: 0xd67f5e, roughness: 0.85 }),
+  cream:   std({ color: 0xfffaf0, roughness: 0.35 }),
+  teal:    std({ color: 0x0e9b8a, roughness: 0.45 }),
+  tealPale:std({ color: 0x9fd8cf, roughness: 0.5, transparent: true, opacity: 0.6 }),
+  amber:   std({ color: 0xff9f1a, roughness: 0.4 }),
+  red:     std({ color: 0xff5a2a, roughness: 0.4 }),
+  violet:  std({ color: 0x7c5cbf, roughness: 0.45 }),
+  white:   std({ color: 0xffffff, roughness: 0.5 }),
+  dark:    std({ color: 0x3a4148, roughness: 0.5, metalness: 0.4 }),
+  grey:    std({ color: 0x8a939c, roughness: 0.5 }),
+  glass:   std({ color: 0xcfe4f2, transparent: true, opacity: 0.35, roughness: 0.08 }),
+  bottle:  std({ color: 0xfff3d6, roughness: 0.35 }),
+  bottleCap: std({ color: 0x0e9b8a, roughness: 0.4 }),
+  bodyGrey: std({ color: 0x7d8a99, roughness: 0.6 }),
+  film:    std({ color: 0xeafaf6, transparent: true, opacity: 0, roughness: 0.25, side: THREE.DoubleSide }),
+};
+
+/* ---------------- floor ---------------- */
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(9, 48),
+  std({ color: 0xeed9b8, roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -1.2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ---------------- geometry helpers ---------------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent = scene, seg = 32, open = false) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function tube(points, r, mat, closed = false, parent = scene) {
+  const curve = new THREE.CatmullRomCurve3(points, closed);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, r, 8, closed), mat);
+  m.castShadow = true;
+  parent.add(m);
+  return { mesh: m, curve };
+}
+function rayBetween(p1, p2, r, mat, parent = scene) {
+  const dir = V(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+  const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+  m.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize());
+  parent.add(m);
+  return m;
+}
+function radialGlowTexture(inner, outer) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+function textTexture(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 4;
+  return tx;
+}
+
+/* ================= SKIN GROUP (steps 1-4 + step 8) ================= */
+const gSkin = new THREE.Group(); scene.add(gSkin);
+/* skin cross-section block: epidermis on top, dermis below, front face at z=0.9 */
+const epi = box(5.2, 0.35, 1.8, M.skinEpi, 0, 1.025, 0, gSkin);
+const der = box(5.2, 2.05, 1.8, M.skinDer, 0, -0.175, 0, gSkin);
+const deep = box(5.2, 0.10, 1.8, M.skinDeep, 0, -1.15, 0, gSkin);
+/* thin darker line between epidermis and dermis (front face) */
+const layerLine = box(5.2, 0.03, 0.02, std({ color: 0xc97e52, roughness: 0.8 }), 0, 0.85, 0.91, gSkin);
+/* wrinkle lines inside the dermis (fade in during step 2) */
+const wrinkleMat = std({ color: 0xa85f3c, roughness: 0.9, transparent: true, opacity: 0 });
+const wrinkles = [];
+for (let i = 0; i < 3; i++) {
+  const pts = [];
+  for (let j = 0; j <= 20; j++) {
+    const f = j / 20;
+    pts.push(V(-0.9 + f * 1.8, 0.45 - i * 0.28 + 0.05 * Math.sin(f * 9 + i * 2.1), 0.93));
+  }
+  const w = tube(pts, 0.022, wrinkleMat, false, gSkin);
+  w.mesh.castShadow = false; /* transparent tubes must not cast shadows */
+  wrinkles.push(w.mesh);
+}
+/* DNA helix on the dermis front face (nicked by UVB in step 2) */
+const dnaGroup = new THREE.Group(); dnaGroup.position.set(-1.5, 0.35, 0.96); gSkin.add(dnaGroup);
+const dnaMat = std({ color: 0xfff2d8, roughness: 0.4 });
+function helixStrand(phase) {
+  const pts = [];
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40, a = phase + f * Math.PI * 4;
+    pts.push(V(Math.cos(a) * 0.13, -0.35 + f * 0.7, Math.sin(a) * 0.05));
+  }
+  return tube(pts, 0.028, dnaMat, false, dnaGroup);
+}
+helixStrand(0); helixStrand(Math.PI);
+for (let i = 0; i < 5; i++) {
+  const f = (i + 0.5) / 5, a = f * Math.PI * 4;
+  const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 6), dnaMat);
+  rung.position.set(0, -0.35 + f * 0.7, 0);
+  rung.rotation.z = Math.PI / 2;
+  rung.rotation.y = a;
+  dnaGroup.add(rung);
+}
+/* red nick flash on the DNA */
+const nickGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,60,30,0.95)', 'rgba(255,60,30,0)'),
+  transparent: true, opacity: 0, depthWrite: false }));
+nickGlow.position.set(-1.5, 0.45, 1.05); nickGlow.scale.set(0.9, 0.9, 1);
+gSkin.add(nickGlow);
+/* burn glow on the skin surface under the UVB rays */
+const burnGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,80,40,0.9)', 'rgba(255,80,40,0)'),
+  transparent: true, opacity: 0, depthWrite: false }));
+burnGlow.position.set(0.35, 1.35, 1.0); burnGlow.scale.set(2.6, 1.4, 1);
+gSkin.add(burnGlow);
+
+/* ================= SUN GROUP (steps 1-4, 8, 10) ================= */
+const gSun = new THREE.Group(); scene.add(gSun);
+const sunCore = new THREE.Mesh(new THREE.SphereGeometry(0.52, 32, 32),
+  std({ color: 0xffb020, emissive: 0xff9f1a, emissiveIntensity: 1.6, roughness: 0.4 }));
+sunCore.position.set(-1.55, 4.55, -1.8);
+gSun.add(sunCore);
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,180,60,0.9)', 'rgba(255,180,60,0)'),
+  transparent: true, opacity: 0.85, depthWrite: false }));
+sunGlow.position.copy(sunCore.position); sunGlow.scale.set(3.0, 3.0, 1);
+gSun.add(sunGlow);
+
+/* ================= RAYS GROUP (steps 1-4) ================= */
+const gRays = new THREE.Group(); scene.add(gRays);
+const uvaMat = new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.85 });
+const uvbMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a, transparent: true, opacity: 0.9 });
+/* UVA rays: start near the sun, sink deep into the dermis (drawn on the front face, z=0.96) */
+const uvaRays = [];
+const uvaX = [-1.4, -0.3, 0.9];
+for (const x of uvaX) {
+  uvaRays.push(rayBetween([x - 0.35, 4.3, 0.96], [x, -0.4, 0.96], 0.05, uvaMat, gRays));
+}
+/* UVB rays: stop at the skin surface */
+const uvbRays = [];
+const uvbX = [-2.0, 0.35, 1.6];
+for (const x of uvbX) {
+  uvbRays.push(rayBetween([x - 0.35, 4.3, 0.96], [x, 1.2, 0.96], 0.05, uvbMat, gRays));
+}
+/* streaming dots travelling down the rays */
+const rayDots = [];
+function addRayDots(x0, y0, x1, y1, color, count) {
+  const curve = new THREE.LineCurve3(V(x0, y0, 0.96), V(x1, y1, 0.96));
+  for (let i = 0; i < count; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10),
+      new THREE.MeshBasicMaterial({ color }));
+    gRays.add(d);
+    rayDots.push({ curve, off: i / count, mesh: d });
+  }
+}
+for (const x of uvaX) addRayDots(x - 0.35, 4.3, x, -0.4, 0xffc95a, 3);
+for (const x of uvbX) addRayDots(x - 0.35, 4.3, x, 1.2, 0xff8a5a, 3);
+
+/* ================= MINERAL FILM GROUP (steps 3-4) ================= */
+const gFilm = new THREE.Group(); scene.add(gFilm);
+const filmMat = std({ color: 0xd8f5ee, transparent: true, opacity: 0, roughness: 0.25, side: THREE.DoubleSide });
+const film = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.8), filmMat);
+film.rotation.x = -Math.PI / 2;
+film.position.set(0, 1.23, 0);
+gFilm.add(film);
+/* zinc / titanium mirror particles sitting on the film (bright, low metalness — no env map) */
+const mirrorMat = std({ color: 0xf2fffc, roughness: 0.2, metalness: 0.2, emissive: 0x9ff5e8, emissiveIntensity: 0.25, transparent: true, opacity: 0 });
+const mirrors = [];
+for (let i = 0; i < 14; i++) {
+  const d = new THREE.Mesh(new THREE.CircleGeometry(0.09 + 0.05 * hash(i), 20), mirrorMat);
+  d.rotation.x = -Math.PI / 2;
+  d.rotation.z = hash(i + 40) * Math.PI;
+  d.position.set(-2.3 + hash(i + 10) * 4.6, 1.25, -0.7 + hash(i + 20) * 1.4);
+  gFilm.add(d); mirrors.push(d);
+}
+/* reflected rays bouncing off the film at angles */
+const reflMat = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0 });
+const reflRays = [];
+for (const [x, dx] of [[-1.4, -0.9], [-0.3, 0.15], [0.9, 0.9]]) {
+  reflRays.push(rayBetween([x, 1.25, 0.96], [x + dx, 3.1, 0.96], 0.045, reflMat, gFilm));
+}
+/* sparkles where rays hit the mirrors */
+const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+const sparks = [];
+for (let i = 0; i < 8; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), sparkMat);
+  s.position.set(-2.0 + hash(i + 60) * 4.0, 1.35 + hash(i + 70) * 0.5, 0.9);
+  gFilm.add(s); sparks.push(s);
+}
+
+/* ================= CHEMICAL HEAT GROUP (step 4) ================= */
+const gHeat = new THREE.Group(); scene.add(gHeat);
+const heatMat = new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0 });
+const heatPuffs = [];
+for (let i = 0; i < 8; i++) {
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), heatMat);
+  gHeat.add(p); heatPuffs.push(p);
+}
+/* small clock: 15-minute wait (z=1.3 so it sits in front of the UV rays) */
+const clock15 = new THREE.Group(); clock15.position.set(1.55, 2.9, 1.3); gHeat.add(clock15);
+const c15Face = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 40), M.white);
+c15Face.rotation.x = Math.PI / 2; c15Face.castShadow = true; clock15.add(c15Face);
+const c15Rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.025, 10, 40), M.dark);
+clock15.add(c15Rim);
+function c15Hand(w, len, mat) {
+  const geo = new THREE.BoxGeometry(w, len, 0.015);
+  geo.translate(0, len / 2, 0);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.z = 0.035; clock15.add(m); return m;
+}
+const c15Hour = c15Hand(0.035, 0.16, M.dark);
+const c15Min = c15Hand(0.025, 0.25, M.dark);
+const c15Pin = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), M.red);
+c15Pin.position.z = 0.04; clock15.add(c15Pin);
+
+/* ================= FINGERS GROUP (step 5) ================= */
+const gFingers = new THREE.Group(); scene.add(gFingers);
+/* two fingers standing side by side (index + middle), cream lines down their fronts */
+const fingerMat = std({ color: 0xf2c49b, roughness: 0.7 });
+const fingers = [];
+for (const x of [-0.55, 0.55]) {
+  const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.7, 8, 20), fingerMat);
+  f.position.set(x, 0.45, 0.3);
+  f.castShadow = true;
+  gFingers.add(f); fingers.push(f);
+}
+/* cream lines squeezed down the front of each finger (grow upward during the step) */
+const creamLines = [];
+for (const x of [-0.55, 0.55]) {
+  const geo = new THREE.BoxGeometry(0.2, 1, 0.1);
+  geo.translate(0, 0.5, 0); /* grow from the bottom end */
+  const line = new THREE.Mesh(geo, M.cream);
+  line.position.set(x, -0.3, 0.62);
+  line.scale.set(1, 0.001, 1);
+  line.castShadow = true;
+  gFingers.add(line); creamLines.push(line);
+}
+/* sunscreen tube above, tipped toward the fingers */
+const tubeGroup = new THREE.Group(); tubeGroup.position.set(-1.1, 2.5, 0.3); tubeGroup.rotation.z = 0.7; tubeGroup.scale.setScalar(0.7); gFingers.add(tubeGroup);
+const tubeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.34, 1.5, 28), M.bottle);
+tubeBody.castShadow = true; tubeGroup.add(tubeBody);
+const tubeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.30, 20), M.bottleCap);
+tubeCap.position.y = -0.88; tubeGroup.add(tubeCap);
+const tubeLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.7),
+  new THREE.MeshBasicMaterial({
+    map: textTexture(256, 320, (g, w, h) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#0e9b8a'; g.fillRect(0, 0, w, 14);
+      g.fillStyle = '#14202b'; g.textAlign = 'center';
+      g.font = 'bold 44px system-ui, sans-serif';
+      g.fillText('SUN', w / 2, 110);
+      g.fillText('SCREEN', w / 2, 165);
+      g.font = 'bold 30px system-ui, sans-serif'; g.fillStyle = '#ff5a2a';
+      g.fillText('SPF 30', w / 2, 235);
+      g.fillStyle = '#0e9b8a'; g.fillRect(0, h - 14, w, 14);
+    }), transparent: false }));
+tubeLabel.position.set(0, 0.05, 0.36); tubeGroup.add(tubeLabel); /* z=0.36 clears the tapered body (max radius 0.34) */
+
+/* ================= BODY AMOUNT GROUP (step 6) ================= */
+const gBody = new THREE.Group(); scene.add(gBody);
+/* shot glass filling with cream */
+const shotGlass = new THREE.Group(); shotGlass.position.set(-1.2, -0.55, 0.4); gBody.add(shotGlass);
+const shotWall = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.38, 1.0, 28, 1, true), M.glass);
+shotWall.material = M.glass.clone(); shotWall.material.side = THREE.DoubleSide;
+shotWall.position.y = 0.5; shotGlass.add(shotWall);
+const shotBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.03, 28), M.glass);
+shotBottom.material = shotWall.material; shotBottom.position.y = 0.02; shotGlass.add(shotBottom);
+const shotCreamGeo = new THREE.CylinderGeometry(0.42, 0.36, 1, 28);
+const shotCream = new THREE.Mesh(shotCreamGeo, M.cream);
+shotCream.position.y = 0.03; shotGlass.add(shotCream);
+/* body silhouette (simple, neutral) */
+const silhouette = new THREE.Group(); silhouette.position.set(1.25, 0, 0.2); gBody.add(silhouette);
+const silHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), M.bodyGrey);
+silHead.position.y = 1.45; silHead.castShadow = true; silhouette.add(silHead);
+const silBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.0, 8, 20), M.bodyGrey);
+silBody.position.y = 0.35; silBody.castShadow = true; silhouette.add(silBody);
+const silLegL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.7, 8, 16), M.bodyGrey);
+silLegL.position.set(-0.22, -0.85, 0); silhouette.add(silLegL);
+const silLegR = silLegL.clone(); silLegR.position.x = 0.22; silhouette.add(silLegR);
+/* thin vs full layer bars (raised so their labels stay clear of the captions) */
+const thinBar = box(0.52, 0.55, 0.3, M.tealPale, -0.45, -0.3, 0.9, gBody);
+const fullBar = box(0.52, 1.5, 0.3, M.teal, 0.35, 0.1, 0.9, gBody);
+const thinBarTop = box(0.52, 0.05, 0.32, M.tealPale, -0.45, -0.0, 0.9, gBody);
+const fullBarTop = box(0.52, 0.05, 0.32, M.teal, 0.35, 0.88, 0.9, gBody);
+
+/* ================= BOTTLE GROUP (steps 7 + 10) ================= */
+const gBottle = new THREE.Group(); scene.add(gBottle);
+const bottleBody = cyl(0.62, 0.62, 2.2, M.bottle, -0.55, 0.35, 0.3, gBottle, 36);
+const bottleShoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.62, 0.35, 36), M.bottle);
+bottleShoulder.position.set(-0.55, 1.62, 0.3); bottleShoulder.castShadow = true; gBottle.add(bottleShoulder);
+const bottleCap = cyl(0.24, 0.24, 0.35, M.bottleCap, -0.55, 1.95, 0.3, gBottle, 24);
+/* big readable front label: BROAD SPECTRUM + SPF 30 / SPF 50 */
+const labelTex = textTexture(512, 640, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#0e9b8a'; g.fillRect(0, 0, w, 18); g.fillRect(0, h - 18, w, 18);
+  g.fillStyle = '#14202b'; g.textAlign = 'center';
+  g.font = 'bold 46px system-ui, sans-serif';
+  g.fillText('BROAD', w / 2, 110);
+  g.fillText('SPECTRUM', w / 2, 168);
+  g.fillStyle = '#ff5a2a'; g.font = 'bold 120px system-ui, sans-serif';
+  g.fillText('SPF 30', w / 2, 320);
+  g.fillStyle = '#14202b'; g.font = 'bold 44px system-ui, sans-serif';
+  g.fillText('SPF 50', w / 2, 420);
+  g.fillStyle = '#5b6b78'; g.font = '28px system-ui, sans-serif';
+  g.fillText('UVA + UVB', w / 2, 490);
+  g.fillText('water resistant', w / 2, 532);
+});
+const bottleLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.19),
+  new THREE.MeshBasicMaterial({ map: labelTex }));
+bottleLabel.position.set(-0.55, 0.45, 0.94); gBottle.add(bottleLabel);
+/* SPF bars: 97% vs 98% — nearly the same length, on purpose */
+const barTrackMat = std({ color: 0xd7dde2, roughness: 0.6 });
+const spfTrack1 = box(1.15, 0.22, 0.1, barTrackMat, 1.05, 1.55, 0.5, gBottle);
+const spfFill1 = box(1.115, 0.22, 0.12, M.teal, 1.03, 1.55, 0.5, gBottle);
+const spfTrack2 = box(1.15, 0.22, 0.1, barTrackMat, 1.05, 1.05, 0.5, gBottle);
+const spfFill2 = box(1.127, 0.22, 0.12, M.amber, 1.035, 1.05, 0.5, gBottle);
+
+/* ================= REAPPLY GROUP (step 8) ================= */
+const gReapply = new THREE.Group(); scene.add(gReapply);
+/* clock ticking to 2 h */
+const clock2h = new THREE.Group(); clock2h.position.set(1.55, 2.9, 0.3); gReapply.add(clock2h);
+const c2Face = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 40), M.white);
+c2Face.rotation.x = Math.PI / 2; c2Face.castShadow = true; clock2h.add(c2Face);
+const c2Rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.025, 10, 40), M.dark);
+clock2h.add(c2Rim);
+function c2Hand(w, len, mat) {
+  const geo = new THREE.BoxGeometry(w, len, 0.015);
+  geo.translate(0, len / 2, 0);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.z = 0.035; clock2h.add(m); return m;
+}
+const c2Hour = c2Hand(0.035, 0.16, M.dark);
+const c2Min = c2Hand(0.025, 0.25, M.dark);
+const c2Pin = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), M.red);
+c2Pin.position.z = 0.04; clock2h.add(c2Pin);
+/* swim: a blue droplet + a wave */
+const dropletMat = std({ color: 0x1f8fff, roughness: 0.2 });
+const droplet = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), dropletMat);
+droplet.scale.set(1, 1.35, 0.7);
+droplet.position.set(-1.55, 2.75, 0.4); droplet.castShadow = true; gReapply.add(droplet);
+const waveMat = std({ color: 0x1f8fff, roughness: 0.3 });
+const wavePts = [];
+for (let i = 0; i <= 24; i++) {
+  const f = i / 24;
+  wavePts.push(V(-1.95 + f * 0.95, 2.05 + 0.08 * Math.sin(f * Math.PI * 4), 0.4));
+}
+tube(wavePts, 0.045, waveMat, false, gReapply);
+/* fresh cream layer reapplied over the skin (brighter, thicker film) */
+const freshFilmMat = std({ color: 0xffffff, transparent: true, opacity: 0, roughness: 0.2, side: THREE.DoubleSide });
+const freshFilm = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.8), freshFilmMat);
+freshFilm.rotation.x = -Math.PI / 2;
+freshFilm.position.set(0, 1.26, 0);
+gReapply.add(freshFilm);
+
+/* ================= SKIN-TYPE CARDS GROUP (step 9) ================= */
+const gCards = new THREE.Group(); scene.add(gCards);
+function cardTexture(accent, title, line1, line2) {
+  return textTexture(512, 720, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = accent; g.fillRect(0, 0, w, 150);
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = 'bold 56px system-ui, sans-serif';
+    g.fillText(title, w / 2, 95);
+    g.fillStyle = '#14202b'; g.font = 'bold 52px system-ui, sans-serif';
+    const words1 = line1.split('\n');
+    words1.forEach((ln, i) => g.fillText(ln, w / 2, 280 + i * 64));
+    g.fillStyle = '#5b6b78'; g.font = '34px system-ui, sans-serif';
+    const words2 = line2.split('\n');
+    words2.forEach((ln, i) => g.fillText(ln, w / 2, 470 + i * 48));
+    g.fillStyle = accent; g.fillRect(0, h - 16, w, 16);
+  });
+}
+const cardDefs = [
+  { x: -1.5, accent: '#0e9b8a', title: 'SENSITIVE', l1: 'Mineral', l2: 'Fragrance-free\nGentle on skin' },
+  { x: 0, accent: '#ff9f1a', title: 'OILY', l1: 'Light oil-free\ngel', l2: 'Non-comedogenic\nWon\u2019t clog pores' },
+  { x: 1.5, accent: '#7c5cbf', title: 'DRY', l1: 'Creamy +\nhydrating', l2: 'Hyaluronic acid\nCeramides' },
+];
+for (const c of cardDefs) {
+  const tex = cardTexture(c.accent, c.title, c.l1, c.l2);
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 2.0),
+    new THREE.MeshBasicMaterial({ map: tex }));
+  card.position.set(c.x, 0.95, 0.3);
+  card.rotation.y = c.x === 0 ? 0 : (c.x < 0 ? 0.12 : -0.12);
+  card.castShadow = true;
+  gCards.add(card);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.42, 2.0, 0.05),
+    std({ color: 0xffffff, roughness: 0.6 }));
+  back.position.set(c.x, 0.95, 0.26);
+  back.rotation.y = card.rotation.y;
+  gCards.add(back);
+}
+
+/* ================= HAPPY FACE GROUP (step 10) ================= */
+const gFace = new THREE.Group(); scene.add(gFace);
+const faceHead = new THREE.Mesh(new THREE.SphereGeometry(0.85, 32, 32),
+  std({ color: 0xf2c49b, roughness: 0.65 }));
+faceHead.position.set(0.95, 1.05, 0.2); faceHead.castShadow = true; gFace.add(faceHead);
+const eyeMat = std({ color: 0x2b2b2b, roughness: 0.3 });
+for (const dx of [-0.32, 0.32]) {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), eyeMat);
+  eye.position.set(0.95 + dx, 1.25, 0.95); gFace.add(eye);
+}
+const smile = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 10, 32, Math.PI * 0.9), eyeMat);
+smile.position.set(0.95, 0.95, 0.92);
+smile.rotation.z = Math.PI + Math.PI * 0.05;
+smile.rotation.x = -0.15;
+gFace.add(smile);
+const cheekMat = std({ color: 0xff9d8a, roughness: 0.7 });
+for (const dx of [-0.45, 0.45]) {
+  const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), cheekMat);
+  cheek.position.set(0.95 + dx, 0.95, 0.88); cheek.scale.z = 0.5; gFace.add(cheek);
+}
+/* shield glow around the face */
+const shieldMat = new THREE.MeshBasicMaterial({
+  color: 0x0e9b8a, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+const shield = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 32), shieldMat);
+shield.position.set(0.95, 1.05, 0.2); gFace.add(shield);
+const shieldRingMat = new THREE.MeshBasicMaterial({ color: 0x0e9b8a, transparent: true, opacity: 0.5 });
+const shieldRing = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.02, 8, 48), shieldRingMat);
+shieldRing.position.set(0.95, 1.05, 0.2); gFace.add(shieldRing);
+
+/* ================= STEP DATA / LABELS / CAPTIONS ================= */
+const STEPS = [
+  { caption: 'Invisible UV light hits your skin.', fact: 'UVA = aging \u00b7 UVB = burning' },
+  { caption: 'UVA ages. UVB burns.', fact: 'UVA ~95% of UV \u00b7 both cause skin cancer' },
+  { caption: 'Mineral sunscreens scatter rays away.', fact: 'Zinc oxide + titanium dioxide \u00b7 works instantly' },
+  { caption: 'Chemical sunscreens absorb UV as heat.', fact: 'Wait 15 minutes before going out' },
+  { caption: 'Two finger-lengths for your face.', fact: '\u2248 \u00bc teaspoon for the face' },
+  { caption: 'A shot glass for your whole body.', fact: 'Full body \u2248 1 oz \u00b7 too little = less protection' },
+  { caption: 'Pick broad spectrum, SPF 30 or higher.', fact: 'SPF 30 blocks ~97% UVB \u00b7 SPF 50 ~98%' },
+  { caption: 'Reapply every two hours.', fact: 'Sooner after swimming or sweating' },
+  { caption: 'Match the formula to your skin.', fact: 'Sensitive \u2192 mineral \u00b7 Oily \u2192 oil-free gel \u00b7 Dry \u2192 creamy' },
+  { caption: 'The best sunscreen is the one you\u2019ll wear.', fact: 'Wear it every day' },
+];
+/* anchor() returns a world [x, y, z]; steps = [firstStep, lastStep] inclusive */
+const LABELS = [
+  { text: 'UVA \u2014 the aging rays', tone: 'amber', steps: [0, 0], anchor: () => [-0.55, 4.05, 0.96] },
+  { text: 'UVB \u2014 the burning rays', tone: 'red', steps: [0, 0], anchor: () => [1.6, 3.9, 0.96] },
+  { text: 'UVA sinks deep \u2014 wrinkles form', tone: 'amber', steps: [1, 1], anchor: () => [-0.3, 0.35, 1.0] },
+  { text: 'UVB scorches the surface', tone: 'red', steps: [1, 1], anchor: () => [0.35, 1.75, 1.0] },
+  { text: 'DNA damage', tone: 'red', steps: [1, 1], anchor: () => [-1.5, 1.15, 1.0] },
+  { text: 'Zinc oxide + titanium dioxide', tone: 'teal', steps: [2, 2], anchor: () => [-0.9, 1.75, 1.0] },
+  { text: 'Tiny mirrors scatter the rays', tone: 'teal', steps: [2, 2], anchor: () => [1.35, 2.6, 0.96] },
+  { text: 'UV soaks in \u2014 turns to heat', tone: 'violet', steps: [3, 3], anchor: () => [-0.6, 1.8, 1.0] },
+  { text: 'Wait 15 minutes', tone: 'neutral', steps: [3, 3], anchor: () => [1.55, 3.4, 1.3] },
+  { text: 'Two finger-lengths of cream', tone: 'neutral', steps: [4, 4], anchor: () => [0, 2.05, 0.3] },
+  { text: '\u2248 \u00bc teaspoon for the face', tone: 'neutral', steps: [4, 4], anchor: () => [0.95, 1.55, 0.3] },
+  { text: 'A full shot glass \u2248 1 oz', tone: 'neutral', steps: [5, 5], anchor: () => [-1.2, 1.0, 0.4] },
+  { text: 'Too thin = less protection', tone: 'red', steps: [5, 5], anchor: () => [-0.3, 0.3, 0.95] },
+  { text: 'Full layer = full protection', tone: 'teal', steps: [5, 5], anchor: () => [0.35, 1.05, 0.95] },
+  { text: 'BROAD SPECTRUM = UVA + UVB', tone: 'neutral', steps: [6, 6], anchor: () => [-0.55, 2.6, 0.3] },
+  { text: 'SPF 30 \u2014 blocks ~97% of UVB', tone: 'teal', steps: [6, 6], anchor: () => [1.05, 2.05, 0.5] },
+  { text: 'SPF 50 \u2014 blocks ~98% of UVB', tone: 'amber', steps: [6, 6], anchor: () => [1.05, 1.55, 0.5] },
+  { text: 'Reapply every 2 hours', tone: 'neutral', steps: [7, 7], anchor: () => [1.55, 3.4, 0.3] },
+  { text: 'Sooner after swimming or sweating', tone: 'blue', steps: [7, 7], anchor: () => [-1.35, 3.2, 0.4] },
+  { text: 'Fresh layer on', tone: 'teal', steps: [7, 7], anchor: () => [0, 1.75, 1.0] },
+  { text: 'Pick the one that fits your skin', tone: 'neutral', steps: [8, 8], anchor: () => [0, 2.6, 0.3] },
+  { text: 'Broad spectrum \u00b7 SPF 30+', tone: 'teal', steps: [9, 9], anchor: () => [-0.55, 2.6, 0.3] },
+  { text: 'Protected \u2014 and happy', tone: 'amber', steps: [9, 9], anchor: () => [0.95, 2.35, 0.2] },
+];
+const labelsLayer = document.getElementById('labels');
+for (const L of LABELS) {
+  const dot = document.createElement('div');
+  dot.className = 'dot ' + L.tone;
+  const chip = document.createElement('div');
+  chip.className = 'lbl ' + L.tone;
+  chip.textContent = L.text;
+  labelsLayer.appendChild(dot);
+  labelsLayer.appendChild(chip);
+  L.dot = dot; L.chip = chip;
+}
+const captionEl = document.getElementById('caption');
+const factEl = document.getElementById('fact');
+
+/* ================= CAMERA KEYS ================= */
+const CAM_AZ   = [[0, 0.12], [6, 0.22], [12, 0.30], [18, 0.38], [24, 0.30], [30, 0.25], [36, 0.30], [42, 0.28], [48, 0.12], [54, 0.18], [60, 0.28]];
+const CAM_DIST = [[0, 10.8], [6, 10.2], [12, 9.8], [18, 9.8], [24, 9.2], [30, 9.6], [36, 9.4], [42, 10.2], [48, 11.6], [54, 10.2], [60, 10.4]];
+const CAM_TY   = [[0, 1.4], [6, 1.3], [12, 1.2], [18, 1.2], [24, 0.7], [30, 0.7], [36, 1.1], [42, 1.2], [48, 1.1], [54, 1.1], [60, 1.2]];
+
+/* ================= renderAt(t): the ONLY thing that draws ================= */
+const projV = new THREE.Vector3();
+let lastStep = -1;
+let lastT = 0;
+
+function setGroup(g, p) {
+  g.visible = p > 0.01;
+  g.scale.setScalar(Math.max(0.001, p));
+}
+
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, 60);
+  lastT = t;
+  const step = Math.min(9, Math.floor(t / 6));
+
+  /* ---- camera: slow cinematic orbit, framed per step ---- */
+  const az = keyLerp(CAM_AZ, t), dist = keyLerp(CAM_DIST, t), ty = keyLerp(CAM_TY, t), el = 0.10;
+  camera.position.set(Math.sin(az) * dist * Math.cos(el), ty + Math.sin(el) * dist, Math.cos(az) * dist * Math.cos(el));
+  camera.lookAt(0, ty, 0);
+
+  /* ---- group presence ---- */
+  const skinP = Math.max(pres(t, 0, 24), pres(t, 42, 48));
+  const sunP = Math.max(pres(t, 0, 24), pres(t, 42, 48), pres(t, 54, 60));
+  setGroup(gSkin, skinP);
+  setGroup(gSun, sunP);
+  setGroup(gRays, pres(t, 0, 24));
+  setGroup(gFilm, pres(t, 12, 24));
+  setGroup(gHeat, pres(t, 18, 24));
+  setGroup(gFingers, pres(t, 24, 30));
+  setGroup(gBody, pres(t, 30, 36));
+  setGroup(gBottle, Math.max(pres(t, 36, 42), pres(t, 54, 60)));
+  setGroup(gReapply, pres(t, 42, 48));
+  setGroup(gCards, pres(t, 48, 54));
+  setGroup(gFace, pres(t, 54, 60));
+
+  /* ---- sun: gentle pulse ---- */
+  sunCore.scale.setScalar(1 + 0.03 * Math.sin(t * 2));
+  sunGlow.material.opacity = 0.85 * sunP;
+  sunPt.intensity = 2.2 * sunP;
+
+  /* ---- rays: stream down; blocked by the film in steps 3-4 ---- */
+  const raysEnv = env(t, 0, 0.5, 23.2, 24);
+  const blockF = ss((t - 12) / 1) * (1 - ss((t - 23.2) / 0.8)); /* 1 while the film blocks */
+  const rayPulse = 0.78 + 0.22 * Math.sin(t * 3);
+  uvaMat.opacity = 0.85 * raysEnv * rayPulse * (1 - 0.3 * blockF);
+  uvbMat.opacity = 0.9 * raysEnv * rayPulse;
+  for (let i = 0; i < uvaRays.length; i++) {
+    const r = uvaRays[i], x = uvaX[i];
+    const s = lerp(1, 0.633, blockF);
+    r.scale.y = s;
+    r.position.set(lerp(x - 0.175, x - 0.239, blockF), lerp(1.95, 2.81, blockF), 0.96);
+  }
+  for (const d of rayDots) {
+    const uu = ((t * 0.35 + d.off) % 1) * lerp(1, 0.633, blockF);
+    d.curve.getPointAt(uu, projV);
+    d.mesh.position.copy(projV);
+    d.mesh.visible = raysEnv > 0.01;
+  }
+
+  /* ---- step 2: wrinkles, burn glow, DNA nick (DNA only visible in step 2) ---- */
+  const dmgEnv = env(t, 6.5, 7.5, 11, 12);
+  wrinkleMat.opacity = 0.9 * dmgEnv;
+  dnaGroup.visible = dmgEnv > 0.01;
+  burnGlow.material.opacity = 0.7 * dmgEnv * (0.7 + 0.3 * Math.sin(t * 5));
+  burnPt.intensity = 2.0 * dmgEnv;
+  nickGlow.material.opacity = 0.85 * dmgEnv * (0.6 + 0.4 * Math.sin(t * 6));
+
+  /* ---- step 3: mineral film + mirrors + reflected rays ---- */
+  const filmEnv = env(t, 12, 13, 23, 24);
+  filmMat.opacity = 0.68 * filmEnv;
+  mirrorMat.opacity = 0.95 * filmEnv;
+  tealPt.intensity = 1.8 * filmEnv;
+  for (let i = 0; i < mirrors.length; i++) {
+    mirrors[i].rotation.z = hash(i + 40) * Math.PI + t * 0.3;
+  }
+  const reflEnv = env(t, 12.5, 13.5, 17, 18);
+  reflMat.opacity = 0.85 * reflEnv;
+  sparkMat.opacity = 0.9 * reflEnv;
+  for (let i = 0; i < sparks.length; i++) {
+    sparks[i].scale.setScalar(0.6 + 0.5 * Math.sin(t * 8 + i * 1.7));
+    sparks[i].visible = reflEnv > 0.01;
+  }
+
+  /* ---- step 4: chemical — rays soak in, heat rises, 15-min clock ---- */
+  const heatEnv = env(t, 18.5, 19.5, 23, 24);
+  heatMat.opacity = 0.55 * heatEnv;
+  for (let i = 0; i < heatPuffs.length; i++) {
+    const ph = (t * 0.30 + i * 0.13) % 1;
+    heatPuffs[i].position.set(
+      -2.2 + hash(i + 5) * 4.4,
+      1.3 + ph * 1.4,
+      0.2 + hash(i + 9) * 1.2);
+    heatPuffs[i].scale.setScalar(0.5 + ph);
+    heatPuffs[i].visible = heatEnv > 0.01;
+  }
+  const min15 = lerp(0, Math.PI / 2, ss((t - 18) / 5));
+  c15Min.rotation.z = -min15;
+  c15Hour.rotation.z = -min15 / 12;
+
+  /* ---- step 5: cream lines grow down the fingers, tube presses ---- */
+  const creamF = ss((t - 25) / 3.5);
+  for (const line of creamLines) line.scale.y = Math.max(0.001, 1.5 * creamF);
+  tubeGroup.position.y = 2.5 - 0.12 * ss((t - 25) / 1) * (1 - ss((t - 28) / 1));
+
+  /* ---- step 6: shot glass fills ---- */
+  const fillF = ss((t - 31) / 3.5);
+  shotCream.scale.y = Math.max(0.001, 0.85 * fillF);
+  shotCream.position.y = 0.03 + 0.42 * fillF;
+
+  /* ---- step 8: 2-hour clock + droplet bob + fresh film ---- */
+  const hour2 = lerp(0, Math.PI / 3, ss((t - 42.5) / 4.5));
+  c2Hour.rotation.z = -hour2;
+  c2Min.rotation.z = -hour2 * 12;
+  droplet.position.y = 2.75 + 0.08 * Math.sin(t * 2);
+  freshFilmMat.opacity = 0.5 * env(t, 44, 45, 47, 48);
+
+  /* ---- step 10: shield glow + happy face bob ---- */
+  shieldMat.opacity = 0.10 + 0.06 * Math.sin(t * 3);
+  shieldRingMat.opacity = 0.4 + 0.2 * Math.sin(t * 3);
+  shield.scale.setScalar(1 + 0.03 * Math.sin(t * 2));
+  faceHead.position.y = 1.05 + 0.05 * Math.sin(t * 2);
+
+  renderer.render(scene, camera);
+
+  /* ---- HTML overlays ---- */
+  if (step !== lastStep) {
+    captionEl.textContent = STEPS[step].caption;
+    factEl.innerHTML = STEPS[step].fact;
+    lastStep = step;
+  }
+  stage.classList.toggle('show-stats', t >= 56.5);
+  const rect = canvas.getBoundingClientRect();
+  for (const L of LABELS) {
+    const inStep = step >= L.steps[0] && step <= L.steps[1];
+    const fIn = ss((t - step * 6) / 0.4);
+    const fOut = 1 - ss((t - (step * 6 + 5.6)) / 0.4);
+    const op = inStep ? Math.min(fIn, fOut) : 0;
+    if (op <= 0.01) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const a = L.anchor();
+    projV.set(a[0], a[1], a[2]).project(camera);
+    if (projV.z > 1) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const px = (projV.x * 0.5 + 0.5) * rect.width;
+    const py = (-projV.y * 0.5 + 0.5) * rect.height;
+    L.dot.style.left = px + 'px'; L.dot.style.top = py + 'px'; L.dot.style.opacity = op;
+    L.chip.style.left = px + 'px'; L.chip.style.top = py + 'px'; L.chip.style.opacity = op;
+  }
+  const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
+  clockEl.textContent = mins + ':' + String(secs).padStart(2, '0') + ' / 1:00';
+};
+
+/* ================= UI: resize / scrub / preview / export ================= */
+const clockEl = document.getElementById('clock');
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+
+function fitOverlay() {
+  const w = stage.clientWidth;
+  stage.style.setProperty('--u', (w / 1080).toFixed(4));
+}
+window.addEventListener('resize', () => { fitOverlay(); renderAt(lastT); });
+fitOverlay();
+
+scrub.addEventListener('input', () => { stopPreview(); renderAt(parseFloat(scrub.value)); });
+
+let previewRAF = null;
+function stopPreview() {
+  if (previewRAF !== null) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+  btnPreview.innerHTML = '&#9654; Preview';
+}
+function startPreview() {
+  stopPreview();
+  btnPreview.innerHTML = '&#9209; Stop';
+  const t0 = performance.now();
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t >= 60) { renderAt(60); scrub.value = 60; stopPreview(); statusEl.textContent = 'Preview finished \u2014 60 s.'; return; }
+    renderAt(t);
+    scrub.value = t;
+    previewRAF = requestAnimationFrame(loop);
+  };
+  previewRAF = requestAnimationFrame(loop);
+}
+btnPreview.addEventListener('click', () => {
+  if (previewRAF !== null) { stopPreview(); statusEl.textContent = 'Preview stopped at ' + lastT.toFixed(1) + ' s.'; }
+  else startPreview();
+});
+
+/* export format, labelled honestly */
+const MP4_MIME = 'video/mp4;codecs="avc1.42E01E"';
+const WEBM_MIME = 'video/webm;codecs=vp9';
+let exportMime = null, exportExt = 'mp4';
+if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(MP4_MIME)) {
+  exportMime = MP4_MIME; exportExt = 'mp4';
+} else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(WEBM_MIME)) {
+  exportMime = WEBM_MIME; exportExt = 'webm';
+  btnExport.textContent = 'Export video (WebM \u2014 MP4 not supported here)';
+}
+let exporting = false;
+async function exportMP4() {
+  if (exporting) return;
+  if (!exportMime) { statusEl.textContent = 'This browser cannot record video (no supported MediaRecorder format).'; return; }
+  exporting = true;
+  stopPreview();
+  btnExport.disabled = true; btnPreview.disabled = true;
+  try {
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 14_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const FPS = 30, N = 60 * FPS;
+    for (let i = 0; i <= N; i++) {
+      renderAt(i / FPS);
+      track.requestFrame();
+      if (i % 30 === 0) {
+        statusEl.textContent = 'Exporting frame ' + i + ' / ' + N + ' (' + exportExt.toUpperCase() + ') \u2026';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: exportMime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sunscreen-how-it-works-60s.' + exportExt;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    statusEl.textContent = 'Export done \u2014 ' + (blob.size / 1_048_576).toFixed(1) + ' MB ' + exportExt.toUpperCase() +
+      ' (3D canvas only; HTML title, labels, captions and stats are preview overlays \u2014 add them in post).';
+  } catch (err) {
+    statusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : err);
+  } finally {
+    exporting = false;
+    btnExport.disabled = false; btnPreview.disabled = false;
+  }
+}
+btnExport.addEventListener('click', exportMP4);
+
+renderAt(0);
+</script>
+</body>
+</html>
