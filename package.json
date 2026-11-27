@@ -1,0 +1,1 @@
+{"dependencies":{"playwright-core":"1.63.0"},"description":"Parallel GitHub Actions render for deterministic three.js HTML explainers (window.renderAt(t))","name":"3d-explainer-render","private":true,"scripts":{"render-shard":"node render-shard.js"},"version":"1.0.0"}

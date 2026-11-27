@@ -1,0 +1,118 @@
+# Render a deterministic three.js HTML explainer on 20 parallel GitHub-hosted
+# runners, then stitch the shards into one silent video.
+#
+# Each project lives in projects/<name>/<name>.html and must expose
+# window.renderAt(t) + window.DURATION. Frames are split evenly across
+# 20 shards; renderAt is deterministic, so a shard's frames are identical
+# to the same frames rendered locally (verified: mean abs diff ~0.02/255).
+#
+# Trigger: Actions tab -> "Render 3D explainer (20 shards)" -> Run workflow.
+# Output: artifact "film-<project>-silent" (H.264, no audio, no burned-in
+# captions — VO/BGM/SFX/captions are mixed locally afterwards, as before).
+#
+# Cost (private repo, free plan): ~20 shards x ~4-6 min = ~80-120 min per run
+# out of 2,000 min/month. Public repo: unlimited minutes.
+name: Render 3D explainer (20 shards)
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder under projects/ (e.g. dispenser)"
+        required: true
+        default: "dispenser"
+      fps:
+        description: "Frames per second"
+        required: true
+        default: "30"
+      duration:
+        description: "Video duration in seconds"
+        required: true
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  render-shard:
+    name: shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      PROJECT: ${{ inputs.project }}
+      FPS: ${{ inputs.fps }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.63.0
+
+      - name: Install render deps + Chromium
+        run: |
+          npm install --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Render shard
+        run: |
+          TOTAL=$(( ${{ inputs.duration }} * ${{ inputs.fps }} ))
+          SHARDS=20
+          PER=$(( (TOTAL + SHARDS - 1) / SHARDS ))
+          START=$(( ${{ matrix.shard }} * PER ))
+          END=$(( START + PER ))
+          if [ "$END" -gt "$TOTAL" ]; then END=$TOTAL; fi
+          echo "project=$PROJECT total=$TOTAL shard ${{ matrix.shard }}: frames $START-$((END-1)) ($((END-START)) frames)"
+          SHARD_START=$START SHARD_END=$END OUT_DIR=out/shard node render-shard.js
+          ffmpeg -y -loglevel error -framerate "$FPS" -i out/shard/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -r "$FPS" "out/shard-${{ matrix.shard }}.mp4"
+          ffprobe -v error -show_entries stream=nb_frames,width,height -show_entries format=duration -of default=noprint_wrappers=1 "out/shard-${{ matrix.shard }}.mp4"
+
+      - name: Upload shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/shard-${{ matrix.shard }}.mp4
+          retention-days: 1
+
+  stitch:
+    name: stitch film
+    needs: render-shard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Download all shards
+        uses: actions/download-artifact@v4
+        with:
+          path: shards
+          merge-multiple: true
+
+      - name: Stitch + verify
+        run: |
+          cd shards
+          ls -la
+          for i in $(seq 0 19); do echo "file 'shard-$i.mp4'" >> shards.txt; done
+          ffmpeg -y -loglevel error -f concat -safe 0 -i shards.txt -c copy ../film-${{ inputs.project }}-silent.mp4
+          cd ..
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 film-${{ inputs.project }}-silent.mp4
+          ls -la film-${{ inputs.project }}-silent.mp4
+
+      - name: Upload film
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ inputs.project }}-silent
+          path: film-${{ inputs.project }}-silent.mp4
+          retention-days: 7
