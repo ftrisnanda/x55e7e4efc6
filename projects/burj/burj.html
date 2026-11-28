@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Burj Khalifa Was Built — 90 s</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#101216;color:#e8eaed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:18px 12px 36px;
+  }
+  .stage{
+    --u:.5;
+    position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;
+    background:#050b1e;border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block;width:100%;height:100%}
+  .title{position:absolute;top:calc(var(--u)*24px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;padding:0 calc(var(--u)*20px)}
+  .title h1{
+    display:inline-block;margin:0;background:rgba(255,255,255,.88);
+    color:#14202b;font-size:calc(var(--u)*33px);line-height:1.18;font-weight:850;
+    padding:calc(var(--u)*10px) calc(var(--u)*18px);border-radius:14px;
+    box-shadow:0 4px 16px rgba(20,32,43,.18);
+  }
+  .title p{
+    margin:calc(var(--u)*8px) auto 0;display:inline-block;background:rgba(20,32,43,.78);
+    color:#fff;font-size:calc(var(--u)*16px);font-weight:600;
+    padding:calc(var(--u)*6px) calc(var(--u)*12px);border-radius:999px;
+  }
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.95);color:#16202a;
+    border:1px solid rgba(20,32,43,.12);border-left:calc(var(--u)*5px) solid #5b6b78;
+    border-radius:10px;padding:calc(var(--u)*7px) calc(var(--u)*11px);
+    font-size:calc(var(--u)*16.5px);font-weight:650;line-height:1.25;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.20);opacity:0;
+  }
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:calc(var(--u)*-6px);
+    transform:translateX(-50%);border:calc(var(--u)*6px) solid transparent;
+    border-top-color:rgba(255,255,255,.95);border-bottom:0;
+  }
+  .lbl.blue{border-left-color:#1f8fff}
+  .lbl.red{border-left-color:#ff5a2a}
+  .lbl.amber{border-left-color:#ff9f1a}
+  .lbl.teal{border-left-color:#0e9b8a}
+  .lbl.green{border-left-color:#2ecc71}
+  .lbl.violet{border-left-color:#7c5cbf}
+  .dot{
+    position:absolute;left:0;top:0;width:calc(var(--u)*13px);height:calc(var(--u)*13px);
+    border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);opacity:0;background:#5b6b78;
+  }
+  .dot.blue{background:#1f8fff}
+  .dot.red{background:#ff5a2a}
+  .dot.amber{background:#ff9f1a}
+  .dot.teal{background:#0e9b8a}
+  .dot.green{background:#2ecc71}
+  .dot.violet{background:#7c5cbf}
+  .caption-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*22px);
+    text-align:center;pointer-events:none;z-index:5;transition:bottom .45s ease;
+    padding:0 calc(var(--u)*18px);
+  }
+  .fact{
+    display:inline-block;background:rgba(20,32,43,.86);color:#fff;
+    font-size:calc(var(--u)*16px);font-weight:650;line-height:1.3;
+    padding:calc(var(--u)*7px) calc(var(--u)*14px);border-radius:999px;margin-bottom:calc(var(--u)*10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .fact b{color:#7fd8c9}
+  .fact b.hot{color:#ffb59d}
+  .caption{
+    font-size:calc(var(--u)*29px);font-weight:800;line-height:1.2;color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.65);
+  }
+  .stats{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:rgba(16,22,28,.93);color:#fff;
+    padding:calc(var(--u)*12px) calc(var(--u)*14px) calc(var(--u)*16px);
+    transform:translateY(105%);transition:transform .45s ease;
+    display:flex;flex-wrap:wrap;gap:calc(var(--u)*7px);justify-content:center;
+  }
+  .stage.show-stats .stats{transform:translateY(0)}
+  .stage.show-stats .caption-wrap{bottom:calc(var(--u)*132px)}
+  .stat{
+    font-size:calc(var(--u)*15px);font-weight:600;line-height:1.3;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:calc(var(--u)*5px) calc(var(--u)*9px);white-space:nowrap;
+  }
+  .stat b{color:#7fd8c9}
+  .stat b.hot{color:#ffb59d}
+  .stats .note{width:100%;text-align:center;font-size:calc(var(--u)*12.5px);opacity:.72;margin-top:calc(var(--u)*2px)}
+  .controls{width:min(100vw - 24px,540px);display:flex;gap:10px;margin-top:14px}
+  .controls button{
+    flex:1;padding:13px 10px;border-radius:12px;border:1px solid #2a2f36;
+    background:#1e242b;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.primary{background:#0e9b8a;border-color:#0e9b8a}
+  .controls button:disabled{opacity:.5;cursor:default}
+  .scrub{width:min(100vw - 24px,540px);margin-top:14px;accent-color:#0e9b8a}
+  .scrub-row{width:min(100vw - 24px,540px);display:flex;justify-content:space-between;
+    font-size:12.5px;color:#9aa3ad;margin-top:4px}
+  .status{width:min(100vw - 24px,540px);font-size:13px;color:#9aa3ad;margin-top:10px;
+    text-align:center;min-height:18px;line-height:1.5}
+  .hint{font-size:12.5px;color:#7d8590;margin-top:10px;text-align:center;max-width:540px;line-height:1.55}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div class="title">
+      <h1>How the Burj Khalifa Was Built</h1><br>
+      <p>828 metres &middot; 163 floors &middot; six years</p>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="caption-wrap">
+      <div class="fact" id="fact"></div><br>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat">Height &middot; <b>828 m</b></span>
+      <span class="stat">Floors &middot; <b>163</b></span>
+      <span class="stat">Built &middot; <b>2004&ndash;2010</b></span>
+      <span class="stat">Cost &middot; <b class="hot">~$1.5 billion</b></span>
+      <span class="stat">Workers at peak &middot; <b>12,000+</b></span>
+      <span class="note">One flower, reaching for the sky.</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPreview" class="primary">&#9654; Preview</button>
+    <button id="btnExport">Export MP4</button>
+  </div>
+  <input type="range" class="scrub" id="scrub" min="0" max="90" step="0.05" value="0">
+  <div class="scrub-row"><span>0:00</span><span id="clock">0:00 / 1:30</span><span>1:30</span></div>
+  <div class="status" id="status">Drag the slider or press Preview to watch the 90-second animation.</div>
+  <div class="hint">Deterministic 3D scene &mdash; every frame is drawn by <code>window.renderAt(t)</code>.
+  Export records the 3D canvas only; the HTML title, labels, captions and stats strip are
+  preview overlays and are added in post, with the voice-over.</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 90;
+
+/* ---------------- helpers ---------------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+const env = (t, a, b, c, d) => ss((t - a) / (b - a)) * (1 - ss((t - c) / (d - c)));
+function keyLerp(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const f = ss((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+      return lerp(keys[i - 1][1], keys[i][1], f);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const pres = (t, a, b) => ss((t - a) / 0.8) * (1 - ss((t - (b - 0.8)) / 0.8));
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x79b5d8);
+
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 100);
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x8a6a4a, 0.85));
+const key = new THREE.DirectionalLight(0xfff2dd, 1.8);
+key.position.set(-5, 8, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -8; key.shadow.camera.right = 8;
+key.shadow.camera.top = 10; key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 1; key.shadow.camera.far = 30;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x9db8ff, 0.45);
+fill.position.set(6, 2, -4);
+scene.add(fill);
+/* warm work light for the night pour */
+const nightLight = new THREE.PointLight(0xffc860, 0, 14, 1.4);
+nightLight.position.set(2, 2.5, 3);
+scene.add(nightLight);
+
+/* ---------------- materials ---------------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = {
+  white:   std({ color: 0xffffff, roughness: 0.5 }),
+  dark:    std({ color: 0x2b2f36, roughness: 0.5, metalness: 0.3 }),
+  grey:    std({ color: 0x8a939c, roughness: 0.5 }),
+  red:     std({ color: 0xff5a2a, roughness: 0.4 }),
+  amber:   std({ color: 0xff9f1a, roughness: 0.4 }),
+  teal:    std({ color: 0x0e9b8a, roughness: 0.45 }),
+  green:   std({ color: 0x2ecc71, roughness: 0.5 }),
+  sand:    std({ color: 0xd9b380, roughness: 1 }),
+  sandDark:std({ color: 0xb98d55, roughness: 1 }),
+  sandCut: std({ color: 0xc49a68, roughness: 1 }),
+  road:    std({ color: 0x3a4048, roughness: 0.95 }),
+  glass:   std({ color: 0x9fc4dd, roughness: 0.18, metalness: 0.55 }),
+  glassDk: std({ color: 0x6f9cc0, roughness: 0.22, metalness: 0.5 }),
+  steel:   std({ color: 0xb9c2cc, roughness: 0.35, metalness: 0.6 }),
+  craneY:  std({ color: 0xf2b705, roughness: 0.5, metalness: 0.3 }),
+  concrete:std({ color: 0xb9b3a8, roughness: 0.95 }),
+  pile:    std({ color: 0x8f8578, roughness: 0.9 }),
+  ice:     std({ color: 0xcfeef5, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 }),
+  night:   std({ color: 0x1c2b4a, roughness: 0.9 }),
+  gold:    std({ color: 0xffd34d, roughness: 0.35, metalness: 0.5 }),
+  flower:  std({ color: 0xf5f0e6, roughness: 0.6 }),
+  flowerC: std({ color: 0xffc93c, roughness: 0.5 }),
+};
+
+/* ---------------- geometry helpers ---------------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent = scene, seg = 24, open = false) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function radialGlowTexture(inner, outer) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+function textTexture(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 4;
+  return tx;
+}
+function bigTextPlane(w, h, lines, pos, parent = scene) {
+  // lines: [{txt, size, color, y}]
+  const tex = textTexture(1024, Math.round(1024 * h / w), (g, cw, ch) => {
+    g.textAlign = 'center';
+    for (const L of lines) {
+      g.font = `bold ${L.size}px system-ui, sans-serif`;
+      g.fillStyle = L.color;
+      g.fillText(L.txt, cw / 2, L.y);
+    }
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.position.set(pos[0], pos[1], pos[2]);
+  parent.add(m);
+  return m;
+}
+
+/* ================= SHARED: desert ground + skyline ================= */
+const BASE_Y = -2.2;            // ground level in world units
+const TOWER_H = 8.28;           // 828 m at 0.01 units per metre
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(34, 20), M.sand);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0, BASE_Y, 0);
+ground.receiveShadow = true;
+scene.add(ground);
+/* dunes */
+const dunes = [];
+for (let i = 0; i < 7; i++) {
+  const d = new THREE.Mesh(new THREE.SphereGeometry(1.4 + hash(i + 30) * 1.6, 16, 12), M.sandDark);
+  d.scale.set(1, 0.16, 0.7);
+  d.position.set(-12 + i * 4 + hash(i + 40) * 2, BASE_Y - 0.05, -5.5 - hash(i + 50) * 3);
+  d.receiveShadow = true;
+  scene.add(d);
+  dunes.push(d);
+}
+/* distant Dubai skyline (low boxes, back) */
+const skyline = new THREE.Group(); scene.add(skyline);
+for (let i = 0; i < 12; i++) {
+  const h = 0.5 + hash(i + 100) * 1.8;
+  const b = box(0.7, h, 0.7, std({ color: 0x8a97a8, roughness: 0.85 }),
+    -9 + i * 1.65 + hash(i + 110) * 0.5, BASE_Y + h / 2, -6.5 - hash(i + 120) * 1.5, skyline);
+  b.castShadow = false;
+}
+/* sun */
+const gSun = new THREE.Group(); scene.add(gSun);
+const sunCore = new THREE.Mesh(new THREE.SphereGeometry(0.6, 32, 32),
+  std({ color: 0xffd34d, emissive: 0xff9f1a, emissiveIntensity: 1.6, roughness: 0.4 }));
+sunCore.position.set(-4.2, 4.6, -3.0);
+gSun.add(sunCore);
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialGlowTexture('rgba(255,190,70,0.9)', 'rgba(255,190,70,0)'),
+  transparent: true, opacity: 0.5, depthWrite: false }));
+sunGlow.position.copy(sunCore.position); sunGlow.scale.set(5.0, 5.0, 1);
+gSun.add(sunGlow);
+/* moon (night step) */
+const moonMat = new THREE.MeshBasicMaterial({ color: 0xf2ead0, transparent: true, opacity: 0 });
+const moon = new THREE.Mesh(new THREE.SphereGeometry(0.35, 24, 24), moonMat);
+moon.position.set(1.8, 4.6, -3.0);
+scene.add(moon);
+
+/* ================= THE TOWER (shared hero) ================= */
+// 9 tiers, each a hexagonal core + 3 wings; wings shrink and rotate
+// slightly per tier to read as the spiralling setbacks. Built with base
+// at y=0 inside gTowerInner, which sits at BASE_Y; scale.y grows the tower.
+const gTower = new THREE.Group(); scene.add(gTower);
+const gTowerInner = new THREE.Group(); gTowerInner.position.y = BASE_Y; gTower.add(gTowerInner);
+const TIER_H = TOWER_H / 9;
+const towerTiers = [];
+for (let i = 0; i < 9; i++) {
+  const f = 1 - i * 0.105;                    // taper
+  const r = 1.5 * f;                          // core radius
+  const tier = new THREE.Group();
+  tier.position.y = i * TIER_H;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r, TIER_H, 6),
+    i % 2 ? M.glass : M.glassDk);
+  core.position.y = TIER_H / 2;
+  core.castShadow = true; core.receiveShadow = true;
+  tier.add(core);
+  // slab between tiers
+  const slab = cyl(r * 1.02, r * 1.02, 0.06, M.steel, 0, TIER_H - 0.03, 0, tier, 6);
+  slab.castShadow = false;
+  // 3 wings, rotated a touch each tier for the spiral read
+  const wingLen = 1.7 * f, wingW = 0.62 * f;
+  for (let w = 0; w < 3; w++) {
+    const ang = w * Math.PI * 2 / 3 + i * 0.06;
+    const wing = box(wingLen, TIER_H * 0.96, wingW, i % 2 ? M.glassDk : M.glass,
+      Math.cos(ang) * (r * 0.55 + wingLen / 2), TIER_H / 2, Math.sin(ang) * (r * 0.55 + wingLen / 2), tier);
+    wing.rotation.y = -ang;
+  }
+  gTowerInner.add(tier);
+  towerTiers.push(tier);
+}
+// tower top cap
+cyl(0.16, 0.3, 0.3, M.steel, 0, TOWER_H + 0.12, 0, gTowerInner, 12);
+
+/* spire: separate group, jacked up in step 9 (index 8) */
+const gSpire = new THREE.Group(); scene.add(gSpire);
+const spireMat = M.steel;
+const spireShaft = cyl(0.10, 0.16, 2.4, spireMat, 0, 0, 0, gSpire, 12);
+const spireTip = cyl(0.0, 0.10, 0.5, M.gold, 0, 1.45, 0, gSpire, 12);
+// jack ring that rides the spire while it rises
+const jackRing = cyl(0.28, 0.28, 0.22, M.craneY, 0, -1.0, 0, gSpire, 16);
+const SPIRE_FINAL_Y = BASE_Y + TOWER_H + 1.05;   // spire centre when fully up
+const SPIRE_START_Y = BASE_Y + TOWER_H - 0.9;    // mostly hidden inside the tower
+
+/* ================= STEP 2 (idx 1): DESIGN — flower + Y footprint ================= */
+const gDesign = new THREE.Group(); scene.add(gDesign);
+{
+  const dg = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.sand);
+  dg.rotation.x = -Math.PI / 2; dg.position.set(0, BASE_Y, 0); dg.receiveShadow = true;
+  gDesign.add(dg);
+  // Y footprint: central hexagon + 3 wings (flat, top-down read)
+  const core = cyl(0.7, 0.7, 0.25, M.glassDk, 0, BASE_Y + 0.12, 0, gDesign, 6);
+  for (let w = 0; w < 3; w++) {
+    const ang = w * Math.PI * 2 / 3 + Math.PI / 6;
+    const wing = box(2.0, 0.22, 0.65, M.glass, Math.cos(ang) * 1.45, BASE_Y + 0.11, Math.sin(ang) * 1.45, gDesign);
+    wing.rotation.y = -ang;
+  }
+  // spider-lily petals around the footprint
+  const petals = [];
+  for (let p = 0; p < 6; p++) {
+    const ang = p * Math.PI / 3;
+    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 12), M.flower);
+    petal.scale.set(1.6, 0.12, 0.55);
+    petal.position.set(Math.cos(ang) * 2.7, BASE_Y + 0.1, Math.sin(ang) * 2.7);
+    petal.rotation.y = -ang;
+    petal.castShadow = true;
+    gDesign.add(petal);
+    petals.push(petal);
+  }
+  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), M.flowerC);
+  heart.scale.set(1, 0.3, 1); heart.position.set(0, BASE_Y + 0.28, 0);
+  gDesign.add(heart);
+  gDesign.userData.petals = petals;
+}
+
+/* ================= STEP 3 (idx 2): FOUNDATION — cross-section ================= */
+const gFound = new THREE.Group(); scene.add(gFound);
+{
+  // sand cross-section block
+  const block = box(7.5, 3.0, 3.2, M.sandCut, 0, BASE_Y - 1.5, -1.8, gFound);
+  box(7.5, 0.18, 3.2, M.sandDark, 0, BASE_Y - 0.09, -1.8, gFound); // surface crust
+  // raft slab
+  const raft = box(4.6, 0.35, 2.0, M.concrete, 0, BASE_Y + 0.17, -0.6, gFound);
+  // piles: 6 visible in the cut, driven down into the sand
+  const piles = [];
+  for (let i = 0; i < 6; i++) {
+    const p = cyl(0.16, 0.16, 2.6, M.pile, -2.2 + i * 0.88, BASE_Y - 1.3, 0.15, gFound, 12);
+    piles.push(p);
+  }
+  gFound.userData.piles = piles;
+  // tower stub on the raft
+  const stub = cyl(0.9, 1.1, 1.2, M.glassDk, 0, BASE_Y + 0.95, -0.6, gFound, 6);
+  // depth arrow + label
+  const depthPlane = bigTextPlane(1.8, 0.7,
+    [{ txt: '~50 m DEEP', size: 84, color: '#ff5a2a', y: 110 }],
+    [1.0, BASE_Y - 2.6, 0.8], gFound);
+  gFound.userData.depthPlane = depthPlane;
+  const weightPlane = bigTextPlane(3.4, 0.7,
+    [{ txt: '500,000 TONNES · HELD BY FRICTION', size: 46, color: '#14202b', y: 110 }],
+    [0, 0.4, 0.8], gFound);
+  gFound.userData.weightPlane = weightPlane;
+}
+
+/* ================= STEP 4 (idx 3): CONCRETE — night pour, ice, record pump ================= */
+const gConc = new THREE.Group(); scene.add(gConc);
+let concDots = [];
+{
+  const dg = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), M.night);
+  dg.rotation.x = -Math.PI / 2; dg.position.set(0, BASE_Y, 0); dg.receiveShadow = true;
+  gConc.add(dg);
+  // tower stub (4 tiers) being pumped
+  const stub = new THREE.Group(); stub.position.y = BASE_Y; gConc.add(stub);
+  for (let i = 0; i < 4; i++) {
+    const f = 1 - i * 0.105;
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(1.38 * f, 1.5 * f, TIER_H, 6), M.glassDk);
+    core.position.y = i * TIER_H + TIER_H / 2; core.castShadow = true;
+    stub.add(core);
+  }
+  gConc.userData.stubH = 4 * TIER_H;
+  // pump pipe: vertical riser beside the tower + boom from the mixer
+  const pipeMat = M.craneY;
+  cyl(0.09, 0.09, 4 * TIER_H, pipeMat, 1.7, BASE_Y + 2 * TIER_H, 0, gConc, 10);
+  const boom = box(1.9, 0.12, 0.12, pipeMat, 0.8, BASE_Y + 4 * TIER_H + 0.1, 0, gConc);
+  // mixer truck (box + drum)
+  box(1.3, 0.7, 0.7, M.white, 2.3, BASE_Y + 0.35, 0.6, gConc);
+  const drum = cyl(0.34, 0.34, 1.0, M.steel, 2.3, BASE_Y + 0.95, 0.6, gConc, 14);
+  drum.rotation.z = Math.PI / 2 - 0.4;
+  // concrete dots rising in the pipe
+  const dotMat = new THREE.MeshBasicMaterial({ color: 0xffd34d });
+  for (let i = 0; i < 10; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), dotMat);
+    gConc.add(d);
+    concDots.push({ mesh: d, k: i / 10 });
+  }
+  // ice cubes by the mixer
+  const iceCubes = [];
+  for (let i = 0; i < 5; i++) {
+    const c = box(0.22, 0.22, 0.22, M.ice, 1.3 + (i % 3) * 0.3, BASE_Y + 0.11 + Math.floor(i / 3) * 0.24, 1.3, gConc);
+    c.rotation.y = i * 0.7;
+    iceCubes.push(c);
+  }
+  gConc.userData.iceCubes = iceCubes;
+  const pumpPlane = bigTextPlane(3.2, 1.0,
+    [{ txt: '601 m', size: 140, color: '#ff9f1a', y: 140 },
+     { txt: 'WORLD-RECORD PUMP', size: 52, color: '#ffffff', y: 210 }],
+    [0, 3.6, 1.2], gConc);
+  gConc.userData.pumpPlane = pumpPlane;
+}
+
+/* ================= STEP 6 (idx 5): WIND — arrows + setback rings + sway ================= */
+const gWind = new THREE.Group(); scene.add(gWind);
+let windArrows = [];
+{
+  // horizontal wind streaks flowing past the tower
+  const arrowMat = new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.8, depthWrite: false });
+  for (let i = 0; i < 9; i++) {
+    const g = new THREE.Group();
+    const shaft = cyl(0.04, 0.04, 1.6, M.steel, 0, 0, 0, g, 6);
+    shaft.rotation.z = Math.PI / 2;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.5, 10), arrowMat);
+    head.rotation.z = -Math.PI / 2; head.position.x = 0.95;
+    g.add(head);
+    const y = -0.5 + (i % 3) * 2.6 + hash(i + 200) * 0.8;
+    const z = (i < 5 ? 1.2 : -0.8) + hash(i + 210) * 0.5;
+    g.position.set(-6, y, z);
+    gWind.add(g);
+    windArrows.push({ g, y, z, speed: 1.1 + hash(i + 220) * 0.7, off: hash(i + 230) * 12 });
+  }
+  // setback highlight rings at three tier boundaries
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xff9f1a, transparent: true, opacity: 0, depthWrite: false });
+  const rings = [];
+  for (const [tier, rad] of [[3, 1.05], [5, 0.82], [7, 0.6]]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.035, 8, 48), ringMat.clone());
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, BASE_Y + tier * TIER_H, 0);
+    gWind.add(ring);
+    rings.push(ring);
+  }
+  gWind.userData.rings = rings;
+}
+
+/* ================= STEP 7 (idx 6): CRANES — one crane climbing down ================= */
+const gCrane = new THREE.Group(); scene.add(gCrane);
+let craneHook, craneLoad, craneGroup;
+{
+  // tower stub (8 tiers) — cranes work above 700 m
+  const stub = new THREE.Group(); stub.position.y = BASE_Y; gCrane.add(stub);
+  for (let i = 0; i < 8; i++) {
+    const f = 1 - i * 0.105;
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(1.38 * f, 1.5 * f, TIER_H, 6), i % 2 ? M.glass : M.glassDk);
+    core.position.y = i * TIER_H + TIER_H / 2; core.castShadow = true;
+    stub.add(core);
+  }
+  // tower crane: mast + jib + counter-jib + hook
+  craneGroup = new THREE.Group();
+  craneGroup.position.set(2.2, BASE_Y, -0.4);
+  gCrane.add(craneGroup);
+  const mastH = 8.6;
+  box(0.28, mastH, 0.28, M.craneY, 0, mastH / 2, 0, craneGroup);
+  for (let i = 0; i < 9; i++) { // mast rungs
+    box(0.34, 0.05, 0.34, M.craneY, 0, 0.5 + i * 0.9, 0, craneGroup);
+  }
+  box(3.4, 0.16, 0.16, M.craneY, 0.9, mastH - 0.1, 0, craneGroup);       // jib
+  box(1.4, 0.16, 0.16, M.craneY, -1.3, mastH - 0.1, 0, craneGroup);      // counter-jib
+  box(0.5, 0.6, 0.4, M.dark, -1.7, mastH - 0.45, 0, craneGroup);          // counterweight
+  const cab = box(0.4, 0.4, 0.4, M.white, 0.25, mastH - 0.55, 0, craneGroup);
+  // hook cable + load (steel beams)
+  craneHook = cyl(0.02, 0.02, 1.0, M.dark, 1.6, mastH - 0.6, 0, craneGroup, 6);
+  craneLoad = box(1.1, 0.22, 0.3, M.steel, 1.6, mastH - 1.15, 0, craneGroup);
+}
+
+/* ================= STEP 8 (idx 7): GLASS — facade panel grid filling in ================= */
+const gGlass = new THREE.Group(); scene.add(gGlass);
+let glassPanes = [];
+{
+  // representative curtain-wall frame, panes light up row by row
+  const frame = box(2.6, 5.6, 0.14, M.dark, 0, BASE_Y + 2.8, -0.4, gGlass);
+  const paneMat = std({ color: 0x9fc4dd, roughness: 0.15, metalness: 0.55, transparent: true, opacity: 0.15 });
+  const ROWS = 12, COLS = 6;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const p = box(0.36, 0.4, 0.05, paneMat.clone(),
+        -1.05 + c * 0.42, BASE_Y + 0.35 + r * 0.43, -0.31, gGlass);
+      p.castShadow = false;
+      glassPanes.push({ mesh: p, row: r });
+    }
+  }
+  const glassPlane = bigTextPlane(3.4, 1.0,
+    [{ txt: '26,000', size: 140, color: '#1f8fff', y: 140 },
+     { txt: 'HAND-CUT GLASS PANELS', size: 52, color: '#14202b', y: 210 }],
+    [0, 4.6, 1.2], gGlass);
+  gGlass.userData.glassPlane = glassPlane;
+}
+
+/* ================= STEP 9 (idx 8): SPIRE + ELEVATOR ================= */
+const gElev = new THREE.Group(); scene.add(gElev);
+let elevCar;
+{
+  // elevator shaft beside the tower + car riding up
+  const shaft = box(0.5, TOWER_H, 0.3, M.steel, 1.9, BASE_Y + TOWER_H / 2, 0.4, gElev);
+  elevCar = box(0.34, 0.5, 0.34, M.gold, 1.9, BASE_Y + 0.6, 0.4, gElev);
+}
+
+/* ================= STEP 5 (idx 4) + STEP 10 (idx 9): tower helpers ================= */
+// floor counter for the rise step
+const risePlane = bigTextPlane(3.4, 1.1,
+  [{ txt: '1 FLOOR', size: 140, color: '#ff9f1a', y: 140 },
+   { txt: 'EVERY 3 DAYS', size: 56, color: '#14202b', y: 215 }],
+  [-3.0, 4.8, 1.6]);
+risePlane.material.opacity = 0; risePlane.visible = false;
+// worker dots at the base during the rise
+const workers = [];
+for (let i = 0; i < 14; i++) {
+  const w = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10),
+    std({ color: [0xff5a2a, 0x1f8fff, 0xff9f1a, 0x2ecc71][i % 4], roughness: 0.6 }));
+  w.position.set(-2.6 + hash(i + 300) * 5.2, BASE_Y + 0.09, 1.2 + hash(i + 310) * 0.8);
+  scene.add(w);
+  workers.push({ mesh: w, x0: w.position.x, ph: hash(i + 320) * 6 });
+}
+// dusk window lights for the end card
+const endLights = [];
+for (let i = 0; i < 40; i++) {
+  const lt = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13),
+    new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0 }));
+  const tier = Math.floor(hash(i + 400) * 9);
+  const ang = hash(i + 410) * Math.PI * 2;
+  const rad = 1.4 * (1 - tier * 0.105) + 0.35;
+  lt.position.set(Math.cos(ang) * rad, BASE_Y + tier * TIER_H + hash(i + 420) * TIER_H * 0.8, Math.sin(ang) * rad);
+  lt.lookAt(0, lt.position.y, 2);
+  scene.add(lt);
+  endLights.push(lt);
+}
+
+/* ================= STEP DATA / LABELS / CAPTIONS ================= */
+const STEPS = [
+  { caption: 'The tallest building ever built.', fact: '<b>828 m</b> &middot; 163 floors' },
+  { caption: 'It started as a flower.', fact: 'Y-shaped &middot; <b>buttressed core</b>' },
+  { caption: 'Dubai is sand, not rock.', fact: '<b>192 piles</b> &middot; ~50 m deep' },
+  { caption: 'Pumped six hundred metres up.', fact: '<b>330,000 m&sup3;</b> &middot; night + ice' },
+  { caption: 'A new floor every three days.', fact: '<b>12,000 workers</b> at the peak' },
+  { caption: 'Each setback confuses the wind.', fact: '<b>27 setbacks</b> &middot; sways ~2 m' },
+  { caption: 'Then came the hardest job.', fact: '<b>63,300 t</b> lifted above 700 m' },
+  { caption: 'Twenty-six thousand glass panels.', fact: 'Each hand-cut &middot; facade to <b>512 m</b>' },
+  { caption: 'Jacked up two hundred metres.', fact: 'Spire <b>4,000 t</b> steel &middot; lifts 10 m/s' },
+  { caption: 'One flower, reaching for the sky.', fact: 'Opened <b>4 Jan 2010</b> &middot; ~$1.5B' },
+];
+let curTowerH = TOWER_H;   // current tower height (grows in step 5)
+let curSpireY = SPIRE_FINAL_Y;
+const LABELS = [
+  { text: '828 metres — the tallest building ever', tone: 'amber', steps: [0, 0], anchor: () => [0, 6.2, 0.8] },
+  { text: 'Twice the Empire State Building', tone: 'blue', steps: [0, 0], anchor: () => [0, 1.2, 0.8] },
+  { text: 'Shaped like a desert spider lily', tone: 'green', steps: [1, 1], anchor: () => [0, BASE_Y + 0.4, 2.7] },
+  { text: 'Three wings, one central core', tone: 'blue', steps: [1, 1], anchor: () => [0, BASE_Y + 0.5, 0] },
+  { text: 'Each wing braces the others', tone: 'teal', steps: [1, 1], anchor: () => [-1.7, BASE_Y + 0.4, 1.2] },
+  { text: '192 piles, about 50 metres deep', tone: 'red', steps: [2, 2], anchor: () => [-1.2, BASE_Y - 1.6, -0.6] },
+  { text: 'A concrete raft, 3.7 m thick', tone: 'amber', steps: [2, 2], anchor: () => [0.6, BASE_Y + 0.5, -0.6] },
+  { text: 'Sand, not rock — held by friction', tone: 'neutral', steps: [2, 2], anchor: () => [-1.0, BASE_Y - 2.4, -0.6] },
+  { text: 'Pumped 601 m straight up', tone: 'amber', steps: [3, 3], anchor: () => [1.0, BASE_Y + 3.2, 0] },
+  { text: 'Poured at night, mixed with ice', tone: 'blue', steps: [3, 3], anchor: () => [1.0, BASE_Y + 0.6, 1.3] },
+  { text: '330,000 cubic metres of concrete', tone: 'neutral', steps: [3, 3], anchor: () => [0, BASE_Y + 4.4, 0] },
+  { text: 'The tower climbs', tone: 'amber', steps: [4, 4], anchor: () => [0, BASE_Y + curTowerH + 0.5, 0] },
+  { text: '12,000 workers at the peak', tone: 'green', steps: [4, 4], anchor: () => [-1.8, BASE_Y + 0.4, 1.5] },
+  { text: '27 setbacks spiral upward', tone: 'amber', steps: [5, 5], anchor: () => [0, BASE_Y + 5.6, 0] },
+  { text: 'The top sways about two metres', tone: 'red', steps: [5, 5], anchor: () => [0, BASE_Y + TOWER_H + 0.4, 0] },
+  { text: '40+ wind-tunnel tests', tone: 'teal', steps: [5, 5], anchor: () => [-3.2, 1.6, 1.0] },
+  { text: 'Three cranes, 25 tonnes each', tone: 'amber', steps: [6, 6], anchor: () => [2.2, BASE_Y + 8.2, -0.4] },
+  { text: 'The last crane climbed down itself', tone: 'red', steps: [6, 6], anchor: () => [2.2, BASE_Y + 4.2, -0.4] },
+  { text: 'No two panels the same', tone: 'blue', steps: [7, 7], anchor: () => [0, BASE_Y + 5.4, -0.3] },
+  { text: 'Highest facade: 512 m', tone: 'teal', steps: [7, 7], anchor: () => [0, BASE_Y + 2.2, -0.3] },
+  { text: 'Spire jacked up from inside', tone: 'amber', steps: [8, 8], anchor: () => [0, curSpireY + 1.0, 0] },
+  { text: 'Lifts at 10 metres a second', tone: 'green', steps: [8, 8], anchor: () => [1.9, BASE_Y + 4.2, 0.4] },
+  { text: 'Opened 4 January 2010', tone: 'green', steps: [9, 9], anchor: () => [0, BASE_Y + TOWER_H + 1.8, 0] },
+  { text: 'One flower, reaching for the sky', tone: 'violet', steps: [9, 9], anchor: () => [0, 0.8, 1.2] },
+];
+const labelsLayer = document.getElementById('labels');
+for (const L of LABELS) {
+  const dot = document.createElement('div');
+  dot.className = 'dot ' + L.tone;
+  const chip = document.createElement('div');
+  chip.className = 'lbl ' + L.tone;
+  chip.textContent = L.text;
+  labelsLayer.appendChild(dot);
+  labelsLayer.appendChild(chip);
+  L.dot = dot; L.chip = chip;
+}
+const captionEl = document.getElementById('caption');
+const factEl = document.getElementById('fact');
+
+/* ================= CAMERA KEYS ================= */
+const CAM_AZ   = [[0, 0.10], [9, 0.35], [18, 0.0], [27, 0.15], [36, 0.05], [45, 0.25], [54, 0.35], [63, 0.10], [72, 0.20], [81, 0.05], [90, 0.12]];
+const CAM_DIST = [[0, 16.0], [9, 17.0], [18, 10.0], [27, 10.5], [36, 12.0], [45, 11.5], [54, 13.5], [63, 9.5], [72, 11.5], [81, 14.0], [90, 15.0]];
+const CAM_TY   = [[0, 3.0], [9, -1.0], [18, -3.0], [27, 1.5], [36, 2.6], [45, 3.0], [54, 3.4], [63, 2.2], [72, 3.4], [81, 2.7], [90, 2.8]];
+const CAM_EL   = [[0, 0.10], [9, 0.92], [18, 0.05], [27, 0.12], [36, 0.08], [45, 0.10], [54, 0.12], [63, 0.05], [72, 0.12], [81, 0.08], [90, 0.10]];
+const CAM_TX   = [[0, 0], [50, 0], [54, 0.6], [63, 0], [90, 0]];
+/* sky: day -> night (concrete step) -> dusk (end card) */
+const SKY_DAY = new THREE.Color(0x79b5d8), SKY_NIGHT = new THREE.Color(0x0e1a33), SKY_DUSK = new THREE.Color(0xd98a6a);
+const skyCol = new THREE.Color();
+
+/* ================= renderAt(t): the ONLY thing that draws ================= */
+const projV = new THREE.Vector3();
+let lastStep = -1;
+let lastT = 0;
+
+function setGroup(g, p) {
+  g.visible = p > 0.01;
+  g.scale.setScalar(Math.max(0.001, p));
+}
+
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, 90);
+  lastT = t;
+  const step = Math.min(9, Math.floor(t / 9));
+
+  /* ---- camera ---- */
+  const az = keyLerp(CAM_AZ, t), dist = keyLerp(CAM_DIST, t);
+  const tx = keyLerp(CAM_TX, t), ty = keyLerp(CAM_TY, t), el = keyLerp(CAM_EL, t);
+  camera.position.set(tx + Math.sin(az) * dist * Math.cos(el), ty + Math.sin(el) * dist, Math.cos(az) * dist * Math.cos(el));
+  camera.lookAt(tx, ty, 0);
+
+  /* ---- ground is hidden for the foundation cutaway (step 3, idx 2) ---- */
+  const showGround = step !== 2;
+  ground.visible = showGround;
+  skyline.visible = showGround;
+  for (const d of dunes) d.visible = showGround;
+
+  /* ---- group presence ---- */
+  const towerP0 = t < 9 ? (1 - ss((t - 8.2) / 0.8)) : 0;
+  const towerP = Math.max(towerP0, pres(t, 36, 45), pres(t, 45, 54), pres(t, 72, 81), pres(t, 81, 90.8));
+  setGroup(gTower, towerP);
+  setGroup(gDesign, pres(t, 9, 18));
+  setGroup(gFound, pres(t, 18, 27));
+  setGroup(gConc, pres(t, 27, 36));
+  setGroup(gWind, pres(t, 45, 54));
+  setGroup(gCrane, pres(t, 54, 63));
+  setGroup(gGlass, pres(t, 63, 72));
+  setGroup(gElev, pres(t, 72, 81));
+
+  /* ---- sky / sun / moon ---- */
+  const nightF = env(t, 27, 28, 35, 36);
+  const duskF = ss((t - 81) / 7);
+  skyCol.copy(SKY_DAY).lerp(SKY_NIGHT, nightF).lerp(SKY_DUSK, duskF);
+  scene.background.copy(skyCol);
+  sunGlow.material.opacity = 0.5 * (1 - nightF) * (1 - duskF * 0.6);
+  sunCore.visible = nightF < 0.5;
+  moonMat.opacity = nightF;
+  moon.visible = nightF > 0.01;
+  key.intensity = 1.8 * (1 - nightF * 0.45) * (1 - duskF * 0.3);
+  nightLight.intensity = 2.6 * nightF;
+
+  /* ---- tower growth (step 5, idx 4) + sway (step 6, idx 5) ---- */
+  let gf = 1;
+  if (t >= 36 && t < 45) gf = Math.max(0.02, ss((t - 36) / 8) * 0.92);
+  gTowerInner.scale.y = gf;
+  curTowerH = TOWER_H * gf;
+  const swayF = env(t, 45, 46, 53, 54);
+  gTowerInner.rotation.z = 0.012 * Math.sin(t * 0.9) * swayF;
+
+  /* ---- spire: showcase (0) + wind (5) at final; jacked up in step 9 (idx 8) ---- */
+  let spireVisible = false, spireY = SPIRE_FINAL_Y;
+  if (t < 9 || (t >= 45 && t < 54)) { spireVisible = true; spireY = SPIRE_FINAL_Y; }
+  else if (t >= 72) {
+    spireVisible = true;
+    spireY = lerp(SPIRE_START_Y, SPIRE_FINAL_Y, ss((t - 72.5) / 7));
+  }
+  gSpire.visible = spireVisible;
+  gSpire.position.y = spireY;
+  curSpireY = spireY;
+  jackRing.visible = spireVisible && t >= 72 && t < 81;
+
+  /* ---- design step: petals breathe ---- */
+  if (gDesign.visible) {
+    for (let i = 0; i < gDesign.userData.petals.length; i++) {
+      const p = gDesign.userData.petals[i];
+      p.position.y = BASE_Y + 0.1 + 0.05 * Math.sin(t * 1.2 + i);
+    }
+  }
+
+  /* ---- foundation step: piles drive down, staggered ---- */
+  if (gFound.visible) {
+    for (let i = 0; i < gFound.userData.piles.length; i++) {
+      const f = ss((t - 18.5 - i * 0.6) / 2.5);
+      const p = gFound.userData.piles[i];
+      p.scale.y = Math.max(0.01, f);
+      p.position.y = BASE_Y - 1.3 * f;
+    }
+    gFound.userData.depthPlane.material.opacity = ss((t - 20) / 1.5);
+    gFound.userData.weightPlane.material.opacity = ss((t - 21) / 1.5);
+  }
+
+  /* ---- concrete step: dots rise in the pipe, ice glints ---- */
+  if (gConc.visible) {
+    const stubH = gConc.userData.stubH;
+    for (const d of concDots) {
+      const y = BASE_Y + ((t * 1.8 + d.k * stubH) % stubH);
+      d.mesh.position.set(1.7, y, 0);
+      d.mesh.visible = true;
+    }
+    for (let i = 0; i < gConc.userData.iceCubes.length; i++) {
+      const c = gConc.userData.iceCubes[i];
+      c.rotation.y = i * 0.7 + t * 0.15;
+    }
+    gConc.userData.pumpPlane.material.opacity = ss((t - 29) / 1.5);
+  } else {
+    for (const d of concDots) d.mesh.visible = false;
+  }
+
+  /* ---- rise step: floor counter + workers bob ---- */
+  const riseF = env(t, 37, 38, 44, 45);
+  risePlane.material.opacity = riseF;
+  risePlane.visible = riseF > 0.01;
+  for (const w of workers) {
+    w.mesh.visible = step === 4;
+    if (step === 4) w.mesh.position.y = BASE_Y + 0.09 + 0.03 * Math.abs(Math.sin(t * 2 + w.ph));
+  }
+
+  /* ---- wind step: arrows stream past, setback rings pulse ---- */
+  if (gWind.visible) {
+    for (const a of windArrows) {
+      const x = -6 + ((t * a.speed + a.off) % 13);
+      a.g.position.x = x;
+      a.g.position.y = a.y + 0.15 * Math.sin(t * 1.5 + a.off);
+    }
+    for (let i = 0; i < gWind.userData.rings.length; i++) {
+      const r = gWind.userData.rings[i];
+      r.material.opacity = 0.75 * (0.55 + 0.45 * Math.sin(t * 2 + i * 1.3));
+    }
+  }
+
+  /* ---- crane step: crane climbs down, hook lowers the load ---- */
+  if (gCrane.visible) {
+    const downF = ss((t - 55) / 7);
+    craneGroup.position.y = BASE_Y - 0.9 * downF;
+    const ext = ss((t - 55.5) / 5) * 1.6;      // cable extension
+    const cableLen = 1.0 + ext;
+    craneHook.scale.y = cableLen;
+    craneHook.position.y = 8.6 - 0.1 - cableLen / 2;
+    craneLoad.position.y = 8.6 - 0.1 - cableLen - 0.11;
+  }
+
+  /* ---- glass step: panes fill in row by row ---- */
+  if (gGlass.visible) {
+    for (const p of glassPanes) {
+      const f = ss((t - 63.5 - p.row * 0.42) / 0.6);
+      p.mesh.material.opacity = 0.15 + 0.85 * f;
+      p.mesh.scale.setScalar(0.85 + 0.15 * f);
+    }
+    gGlass.userData.glassPlane.material.opacity = ss((t - 65) / 1.5);
+  }
+
+  /* ---- spire step: elevator car rides up ---- */
+  if (gElev.visible) {
+    const ef = ss((t - 73) / 6);
+    elevCar.position.y = BASE_Y + 0.6 + (TOWER_H - 1.1) * ef;
+  }
+
+  /* ---- end step: window lights come on ---- */
+  const lightF = ss((t - 82) / 3);
+  for (let i = 0; i < endLights.length; i++) {
+    const lt = endLights[i];
+    lt.material.opacity = 0.9 * lightF * (0.7 + 0.3 * Math.sin(t * 2 + i));
+    lt.visible = lightF > 0.01;
+  }
+
+  renderer.render(scene, camera);
+
+  /* ---- HTML overlays ---- */
+  if (step !== lastStep) {
+    captionEl.textContent = STEPS[step].caption;
+    factEl.innerHTML = STEPS[step].fact;
+    lastStep = step;
+  }
+  stage.classList.toggle('show-stats', t >= 86.5);
+  const rect = canvas.getBoundingClientRect();
+  for (const L of LABELS) {
+    const inStep = step >= L.steps[0] && step <= L.steps[1];
+    const fIn = ss((t - step * 9) / 0.4);
+    const fOut = 1 - ss((t - (step * 9 + 8.6)) / 0.4);
+    const op = inStep ? Math.min(fIn, fOut) : 0;
+    if (op <= 0.01) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const a = L.anchor();
+    projV.set(a[0], a[1], a[2]).project(camera);
+    if (projV.z > 1) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const px = (projV.x * 0.5 + 0.5) * rect.width;
+    const py = (-projV.y * 0.5 + 0.5) * rect.height;
+    L.dot.style.left = px + 'px'; L.dot.style.top = py + 'px'; L.dot.style.opacity = op;
+    L.chip.style.left = px + 'px'; L.chip.style.top = py + 'px'; L.chip.style.opacity = op;
+  }
+  const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
+  clockEl.textContent = mins + ':' + String(secs).padStart(2, '0') + ' / 1:30';
+};
+
+/* ================= UI: resize / scrub / preview / export ================= */
+const clockEl = document.getElementById('clock');
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+
+function fitOverlay() {
+  const w = stage.clientWidth;
+  stage.style.setProperty('--u', (w / 1080).toFixed(4));
+}
+window.addEventListener('resize', () => { fitOverlay(); renderAt(lastT); });
+fitOverlay();
+
+scrub.addEventListener('input', () => { stopPreview(); renderAt(parseFloat(scrub.value)); });
+
+let previewRAF = null;
+function stopPreview() {
+  if (previewRAF !== null) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+  btnPreview.innerHTML = '&#9654; Preview';
+}
+function startPreview() {
+  stopPreview();
+  btnPreview.innerHTML = '&#9209; Stop';
+  const t0 = performance.now();
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t >= 90) { renderAt(90); scrub.value = 90; stopPreview(); statusEl.textContent = 'Preview finished \u2014 90 s.'; return; }
+    renderAt(t);
+    scrub.value = t;
+    previewRAF = requestAnimationFrame(loop);
+  };
+  previewRAF = requestAnimationFrame(loop);
+}
+btnPreview.addEventListener('click', () => {
+  if (previewRAF !== null) { stopPreview(); statusEl.textContent = 'Preview stopped at ' + lastT.toFixed(1) + ' s.'; }
+  else startPreview();
+});
+
+const MP4_MIME = 'video/mp4;codecs="avc1.42E01E"';
+const WEBM_MIME = 'video/webm;codecs=vp9';
+let exportMime = null, exportExt = 'mp4';
+if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(MP4_MIME)) {
+  exportMime = MP4_MIME; exportExt = 'mp4';
+} else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(WEBM_MIME)) {
+  exportMime = WEBM_MIME; exportExt = 'webm';
+  btnExport.textContent = 'Export video (WebM \u2014 MP4 not supported here)';
+}
+let exporting = false;
+async function exportMP4() {
+  if (exporting) return;
+  if (!exportMime) { statusEl.textContent = 'This browser cannot record video (no supported MediaRecorder format).'; return; }
+  exporting = true;
+  stopPreview();
+  btnExport.disabled = true; btnPreview.disabled = true;
+  try {
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 14_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const FPS = 30, N = 90 * FPS;
+    for (let i = 0; i <= N; i++) {
+      renderAt(i / FPS);
+      track.requestFrame();
+      if (i % 30 === 0) {
+        statusEl.textContent = 'Exporting frame ' + i + ' / ' + N + ' (' + exportExt.toUpperCase() + ') \u2026';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: exportMime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'burj-khalifa.' + exportExt;
+    a.click();
+    statusEl.textContent = 'Exported burj-khalifa.' + exportExt + ' (' + (blob.size / 1048576).toFixed(1) + ' MB).';
+  } catch (e) {
+    statusEl.textContent = 'Export failed: ' + e.message;
+  } finally {
+    exporting = false;
+    btnExport.disabled = false; btnPreview.disabled = false;
+  }
+}
+btnExport.addEventListener('click', exportMP4);
+
+renderAt(0);
+</script>
+</body>
+</html>
