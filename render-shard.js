@@ -78,7 +78,10 @@ function serve() {
         (r) => r.fulfill({ path: VENDOR, contentType: 'text/javascript' }));
     }
     await page.goto(`http://127.0.0.1:${PORT}/${HTML}`, { waitUntil: 'load', timeout: 60000 });
-    await page.waitForFunction(() => typeof window.renderAt === 'function', null, { timeout: 30000 });
+    // The module runs PMREM + a first full frame on SwiftShader before
+    // window.renderAt exists; the stapler scene (200-instance strip, lofted
+    // cover, soft shadows) needs more than 30 s for that on a cold runner.
+    await page.waitForFunction(() => typeof window.renderAt === 'function', null, { timeout: 180000 });
     console.log('loaded', HTML, 'DURATION =', await page.evaluate(() => window.DURATION));
     await page.addStyleTag({ content: OVERRIDES });
     await page.evaluate(() => { window.dispatchEvent(new Event('resize')); window.renderAt(0); });
