@@ -26,7 +26,7 @@ const INK = '#f1efe9', INK60 = 'rgba(241,239,233,0.6)', ACCENT = '#ff6b3d';
 const HL = '#ffd21e';
 
 const QS = new URLSearchParams(location.search);
-const TEST = true; // GH 5 s TEST ONLY — revert before the full run
+const TEST = QS.get('test') === '1';
 
 // ---------------------------------------------------------------- geometry helpers (loft, after STYLE.md §10)
 function rrect(w, d, r, segN = 6) {
