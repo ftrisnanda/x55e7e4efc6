@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Press, Two Bends — How a Stapler Works</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    background: #0d0e10;
+    font-family: system-ui, sans-serif;
+  }
+  #stage {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 42%, #34363a 0%, #1a1b1e 55%, #0d0e10 100%);
+  }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #marks { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="marks"></canvas>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
