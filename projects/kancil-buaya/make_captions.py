@@ -36,14 +36,21 @@ def fmt(t):
     return f"{h}:{m:02d}:{r // 100:02d}.{cs % 100:02d}"
 
 lines = []
-for g in groups:
+for gi, g in enumerate(groups):
     texts = []
     for w in g:
         txt = w["word"].strip()
         texts.append(txt[0].upper() + txt[1:] if txt and texts == [] else txt)
     for j, w in enumerate(g):
         start = w["start"]
-        end = g[j + 1]["start"] if j + 1 < len(g) else w["end"] + 0.25
+        if j + 1 < len(g):
+            end = g[j + 1]["start"]
+        else:
+            # last word of the group: end at the next word's start if it
+            # follows immediately (same line), else hold +0.25 s — never
+            # overlap the next group's first word
+            nxt = groups[gi + 1][0] if gi + 1 < len(groups) else None
+            end = nxt["start"] if (nxt is not None and nxt["start"] - w["end"] < 0.6) else w["end"] + 0.25
         parts = []
         for k, t in enumerate(texts):
             parts.append(f"{HL}{t}{HL_OFF}" if k == j else t)

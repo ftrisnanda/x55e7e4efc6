@@ -9,10 +9,10 @@ from faster_whisper import WhisperModel
 
 PROJ = "/home/hatch/workspace/3d-explainer-render/projects/kancil-buaya"
 story = open(f"{PROJ}/src/story.js").read()
-# VO = [ ['v01', 0.6, '...'], ... ] — parse id + start
-vo = re.findall(r"\['(\w+)',\s*([\d.]+),", story)
+# VO = [ ['v01', 0.6, '...'], ... ] — ids are vNN / nN only (not the BUB 'kancil' rows)
+vo = re.findall(r"\['((?:v|n)\d+)',\s*([\d.]+),", story)
 lines = {lid: float(t) for lid, t in vo}
-texts = dict(re.findall(r"\['(\w+)',\s*[\d.]+,\s*'([^']+)'", story))
+texts = dict(re.findall(r"\['((?:v|n)\d+)',\s*[\d.]+,\s*'([^']+)'", story))
 
 m = WhisperModel("small", device="cpu", compute_type="int8")
 out = []
