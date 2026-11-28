@@ -29,6 +29,14 @@ on:
         description: "Video duration in seconds"
         required: true
         default: "60"
+      orientation:
+        description: "Stage orientation: portrait (1080x1920) or landscape (1920x1080)"
+        required: true
+        default: "portrait"
+        type: choice
+        options:
+          - portrait
+          - landscape
 
 permissions:
   contents: read
@@ -44,6 +52,7 @@ jobs:
     env:
       PROJECT: ${{ inputs.project }}
       FPS: ${{ inputs.fps }}
+      LANDSCAPE: ${{ inputs.orientation == 'landscape' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
 

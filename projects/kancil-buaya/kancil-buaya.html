@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kancil dan Buaya — Paper Pop-up Book (60 s, landscape)</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    background: #0d0e10;
+    font-family: system-ui, sans-serif;
+  }
+  /* #stage must be exactly 1920x1080 in LANDSCAPE mode: render-shard.js
+     (LANDSCAPE=1) checks its bounding box and screenshots clip
+     x=12,y=0,w=1920,h=1080 (viewport 1944x1104, stage centred => left
+     edge at 12). The dark gradient lives on #stage itself, NOT on body:
+     render-shard.js injects body{background:#eef1f4 !important}. */
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 42%, #34363a 0%, #1a1b1e 55%, #0d0e10 100%);
+  }
+  #stage canvas { position: absolute; left: 0; top: 0; display: block; }
+  #ov { pointer-events: none; z-index: 2; } /* above the WebGL canvas (appended later) */
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+  <div class="stage" id="stage"><canvas id="ov" width="1920" height="1080"></canvas></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

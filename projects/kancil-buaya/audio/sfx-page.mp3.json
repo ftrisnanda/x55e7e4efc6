@@ -1,0 +1,12 @@
+{
+  "kind": "sfx",
+  "query": "page turn",
+  "source": "pixabay",
+  "title": "Page",
+  "artist": "Sumaga Samaranayaka",
+  "audio_url": "https://cdn.pixabay.com/audio/2026/06/26/audio_157d0bbee4.mp3",
+  "page_url": "https://pixabay.com/music/instrumental-page-557813/",
+  "duration_seconds": 2.0,
+  "license": "Pixabay Content License (free, commercial OK, no attribution required)",
+  "attribution": "Music by Sumaga Samaranayaka from Pixabay"
+}

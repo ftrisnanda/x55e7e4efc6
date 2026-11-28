@@ -2,7 +2,8 @@
 // The HTML must expose window.renderAt(t) and window.DURATION (see projects/*/).
 // Env: PROJECT (default "dispenser"), SHARD_START, SHARD_END (end exclusive),
 //      FPS (default 30), OUT_DIR (default "out/shard"), PORT (default 8765),
-//      CHROMIUM_PATH (optional override, used for local testing).
+//      CHROMIUM_PATH (optional override, used for local testing),
+//      LANDSCAPE=1 for a 1920x1080 stage (default is the 1080x1920 portrait stage).
 // Frames are written as OUT_DIR/f0000.png ... (sequential within the shard),
 // so the caller can encode them with:
 //   ffmpeg -y -framerate <FPS> -i <OUT_DIR>/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -r <FPS> shard.mp4
@@ -28,11 +29,15 @@ const PORT = parseInt(process.env.PORT || '8765', 10);
 const HTML = `projects/${PROJECT}/${PROJECT}.html`;
 const VENDOR = path.join(ROOT, 'projects', PROJECT, 'vendor', 'three.module.min.js');
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const LANDSCAPE = process.env.LANDSCAPE === '1';
+const STAGE_W = LANDSCAPE ? 1920 : 1080, STAGE_H = LANDSCAPE ? 1080 : 1920;
+const VIEW_W = STAGE_W + 24, VIEW_H = STAGE_H + 180;
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 const OVERRIDES = `
   body{padding:0 !important;background:#eef1f4 !important}
-  .stage{width:1080px !important;max-width:none !important;border-radius:0 !important;box-shadow:none !important}
+  .stage{width:${STAGE_W}px !important;height:${STAGE_H}px !important;max-width:none !important;border-radius:0 !important;box-shadow:none !important}
   .controls,.scrub,.scrub-row,.status,.hint{display:none !important}
   #caption{display:none !important}
   #toolbar,#progress{display:none !important}
@@ -69,7 +74,7 @@ function serve() {
   if (process.env.CHROMIUM_PATH) launchOpts.executablePath = process.env.CHROMIUM_PATH;
   const browser = await chromium.launch(launchOpts);
   try {
-    const page = await browser.newPage({ viewport: { width: 1104, height: 2100 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: VIEW_W, height: VIEW_H }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => console.log('[pageerror]', e.message));
     // Serve three.js from the local vendor copy (same 0.160.0 build as the CDN
     // importmap) so rendering never depends on CDN reachability.
@@ -86,15 +91,18 @@ function serve() {
     await page.addStyleTag({ content: OVERRIDES });
     await page.evaluate(() => { window.dispatchEvent(new Event('resize')); window.renderAt(0); });
     const box = await page.locator('#stage').boundingBox();
-    if (!box || box.width !== 1080 || box.height !== 1920) {
-      throw new Error('stage not 1080x1920: ' + JSON.stringify(box));
+    if (!box || box.width !== STAGE_W || box.height !== STAGE_H) {
+      throw new Error(`stage not ${STAGE_W}x${STAGE_H}: ` + JSON.stringify(box));
     }
-    console.log(`page ready, stage 1080x1920, shard frames ${START}-${END - 1} (${END - START} frames)`);
+    console.log(`page ready, stage ${STAGE_W}x${STAGE_H}, shard frames ${START}-${END - 1} (${END - START} frames)`);
     const t0 = Date.now();
     for (let i = START, n = 0; i < END; i++, n++) {
       const p = path.join(OUT_DIR, `f${String(n).padStart(4, '0')}.png`);
       await page.evaluate((t) => window.renderAt(t), i / FPS);
-      await page.screenshot({ path: p, clip: { x: 12, y: 0, width: 1080, height: 1920 } });
+      // Screenshot needs a long timeout: a heavy SwiftShader frame can keep
+      // the compositor busy well past Playwright's 30 s default (the font
+      // wait is where the timeout surfaces).
+      await page.screenshot({ path: p, clip: { x: 12, y: 0, width: STAGE_W, height: STAGE_H }, timeout: 180000 });
       if ((n + 1) % 30 === 0 || i === END - 1) {
         const el = (Date.now() - t0) / 1000;
         console.log(`frame ${n + 1}/${END - START} (global ${i}) elapsed=${el.toFixed(0)}s eta=${(el / (n + 1) * (END - START - n - 1)).toFixed(0)}s`);
