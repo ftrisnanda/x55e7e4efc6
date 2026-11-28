@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a Paper Stapler Works — 60 s</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#101216;color:#e8eaed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:18px 12px 36px;
+  }
+  .stage{
+    --u:.5;
+    position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;
+    background:#eef1f4;border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block;width:100%;height:100%}
+  .title{position:absolute;top:calc(var(--u)*24px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;padding:0 calc(var(--u)*20px)}
+  .title h1{
+    display:inline-block;margin:0;background:rgba(255,255,255,.88);
+    color:#14202b;font-size:calc(var(--u)*33px);line-height:1.18;font-weight:850;
+    padding:calc(var(--u)*10px) calc(var(--u)*18px);border-radius:14px;
+    box-shadow:0 4px 16px rgba(20,32,43,.18);
+  }
+  .title p{
+    margin:calc(var(--u)*8px) auto 0;display:inline-block;background:rgba(20,32,43,.78);
+    color:#fff;font-size:calc(var(--u)*16px);font-weight:600;
+    padding:calc(var(--u)*6px) calc(var(--u)*12px);border-radius:999px;
+  }
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.95);color:#16202a;
+    border:1px solid rgba(20,32,43,.12);border-left:calc(var(--u)*5px) solid #5b6b78;
+    border-radius:10px;padding:calc(var(--u)*7px) calc(var(--u)*11px);
+    font-size:calc(var(--u)*16.5px);font-weight:650;line-height:1.25;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.20);opacity:0;
+  }
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:calc(var(--u)*-6px);
+    transform:translateX(-50%);border:calc(var(--u)*6px) solid transparent;
+    border-top-color:rgba(255,255,255,.95);border-bottom:0;
+  }
+  .lbl.blue{border-left-color:#1f8fff}
+  .lbl.red{border-left-color:#d8232a}
+  .dot{
+    position:absolute;left:0;top:0;width:calc(var(--u)*13px);height:calc(var(--u)*13px);
+    border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);opacity:0;background:#5b6b78;
+  }
+  .dot.blue{background:#1f8fff}
+  .dot.red{background:#d8232a}
+  .caption-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*22px);
+    text-align:center;pointer-events:none;z-index:5;transition:bottom .45s ease;
+    padding:0 calc(var(--u)*18px);
+  }
+  .fact{
+    display:inline-block;background:rgba(20,32,43,.86);color:#fff;
+    font-size:calc(var(--u)*16px);font-weight:650;line-height:1.3;
+    padding:calc(var(--u)*7px) calc(var(--u)*14px);border-radius:999px;margin-bottom:calc(var(--u)*10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .fact b{color:#ffc9cc}
+  .caption{
+    font-size:calc(var(--u)*29px);font-weight:800;line-height:1.2;color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.65);
+  }
+  .stats{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:rgba(16,22,28,.93);color:#fff;
+    padding:calc(var(--u)*12px) calc(var(--u)*14px) calc(var(--u)*16px);
+    transform:translateY(105%);transition:transform .45s ease;
+    display:flex;flex-wrap:wrap;gap:calc(var(--u)*7px);justify-content:center;
+  }
+  .stage.show-stats .stats{transform:translateY(0)}
+  .stage.show-stats .caption-wrap{bottom:calc(var(--u)*132px)}
+  .stat{
+    font-size:calc(var(--u)*15px);font-weight:600;line-height:1.3;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:calc(var(--u)*5px) calc(var(--u)*9px);white-space:nowrap;
+  }
+  .stat b{color:#ffc9cc}
+  .stats .note{width:100%;text-align:center;font-size:calc(var(--u)*12.5px);opacity:.72;margin-top:calc(var(--u)*2px)}
+  .controls{width:min(100vw - 24px,540px);display:flex;gap:10px;margin-top:14px}
+  .controls button{
+    flex:1;padding:13px 10px;border-radius:12px;border:1px solid #2a2f36;
+    background:#1e242b;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.primary{background:#d8232a;border-color:#d8232a}
+  .controls button:disabled{opacity:.5;cursor:default}
+  .scrub{width:min(100vw - 24px,540px);margin-top:14px;accent-color:#d8232a}
+  .scrub-row{width:min(100vw - 24px,540px);display:flex;justify-content:space-between;
+    font-size:12.5px;color:#9aa3ad;margin-top:4px}
+  .status{width:min(100vw - 24px,540px);font-size:13px;color:#9aa3ad;margin-top:10px;
+    text-align:center;min-height:18px;line-height:1.5}
+  .hint{font-size:12.5px;color:#7d8590;margin-top:10px;text-align:center;max-width:540px;line-height:1.55}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div class="title">
+      <h1>How a Paper Stapler Works</h1><br>
+      <p>One push. Six parts. A mechanical lock.</p>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="caption-wrap">
+      <div class="fact" id="fact"></div><br>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat">Staple &middot; <b>26/6</b> &mdash; 26-gauge wire, 6 mm legs</span>
+      <span class="stat">Strip &middot; <b>210 staples</b></span>
+      <span class="stat">Capacity &middot; <b>about 20 sheets</b></span>
+      <span class="stat">First success &middot; <b>1879 &mdash; McGill press</b></span>
+      <span class="stat">Clinch &middot; <b>legs bend inward</b> &mdash; or outward to pin</span>
+      <span class="note">1879: McGill&rsquo;s Single-Stroke Staple Press, the first commercially successful stapler.</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPreview" class="primary">&#9654; Preview</button>
+    <button id="btnExport">Export MP4</button>
+  </div>
+  <input type="range" class="scrub" id="scrub" min="0" max="60" step="0.05" value="0">
+  <div class="scrub-row"><span>0:00</span><span id="clock">0:00 / 1:00</span><span>1:00</span></div>
+  <div class="status" id="status">Drag the slider or press Preview to watch the 60-second animation.</div>
+  <div class="hint">Deterministic 3D scene &mdash; every frame is drawn by <code>window.renderAt(t)</code>.
+  Export records the 3D canvas only; the HTML title, labels, captions and stats strip are
+  preview overlays and are added in post, with the voice-over.</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 60;
+
+/* ---------------- helpers ---------------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+/* trapezoid envelope: 0 before a, 1 between b..c, 0 after d */
+const env = (t, a, b, c, d) => ss((t - a) / (b - a)) * (1 - ss((t - c) / (d - c)));
+/* smooth keyframe lerp: keys = [[t, v], ...] */
+function keyLerp(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const f = ss((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+      return lerp(keys[i - 1][1], keys[i][1], f);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/* deterministic pseudo-random from an index */
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f4);
+scene.fog = new THREE.Fog(0xeef1f4, 16, 30);
+
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 100);
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8b98a3, 0.85));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(5, 9, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+key.shadow.camera.top = 6; key.shadow.camera.bottom = -3;
+key.shadow.camera.near = 1; key.shadow.camera.far = 25;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe9ff, 0.55);
+fill.position.set(-6, 4, -5);
+scene.add(fill);
+const piercePt = new THREE.PointLight(0xff7a1a, 0, 3, 1.8);
+piercePt.position.set(0, 0.55, 1.04); scene.add(piercePt);
+
+/* ---------------- materials ---------------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = {
+  shellRed: std({ color: 0xd8232a, roughness: 0.35, metalness: 0.08, transparent: true, opacity: 1 }),
+  redDark:  std({ color: 0x9e141d, roughness: 0.45, metalness: 0.08 }),
+  steel:   std({ color: 0xd7dde2, roughness: 0.28, metalness: 0.85 }),
+  steelDark: std({ color: 0x8a939c, roughness: 0.4,  metalness: 0.7 }),
+  dark:    std({ color: 0x3a4148, roughness: 0.5,  metalness: 0.4 }),
+  iron:    std({ color: 0x2f3236, roughness: 0.5,  metalness: 0.6, transparent: true, opacity: 1 }),
+  paper:   std({ color: 0xffffff, roughness: 0.9 }),
+  paper2:  std({ color: 0xffffff, roughness: 0.9 }),
+  paperEdge: std({ color: 0xf2efe4, roughness: 0.9 }),
+  skin:    std({ color: 0xe8b98a, roughness: 0.65, transparent: true, opacity: 1 }),
+  wood:    std({ color: 0xe8c890, roughness: 0.7 }),
+  pencilYellow: std({ color: 0xf2c230, roughness: 0.5 }),
+  pink:    std({ color: 0xe89aa8, roughness: 0.6 }),
+  graphite: std({ color: 0x333333, roughness: 0.4, metalness: 0.3 }),
+};
+const stapleMat = std({ color: 0xdde1e6, roughness: 0.3, metalness: 0.55 });
+const stapleMatGhost = std({ color: 0xdde1e6, roughness: 0.3, metalness: 0.55, transparent: true, opacity: 1 });
+const tipGlowMat = std({ color: 0xdde1e6, roughness: 0.3, metalness: 0.55, emissive: 0xff7a1a, emissiveIntensity: 0 });
+
+/* ---------------- desk + props ---------------- */
+const desk = new THREE.Mesh(
+  new THREE.CircleGeometry(9, 48),
+  std({ color: 0xddd5c6, roughness: 0.95 })
+);
+desk.rotation.x = -Math.PI / 2;
+desk.receiveShadow = true;
+scene.add(desk);
+
+/* ---------------- geometry helpers ---------------- */
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent = scene, seg = 32) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function tube(points, r, mat, parent = scene) {
+  const curve = new THREE.CatmullRomCurve3(points, false);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, r, 8, false), mat);
+  m.castShadow = true;
+  parent.add(m);
+  return { mesh: m, curve };
+}
+function helixZPoints(z0, z1, r, turns, phase = 0, n = 120) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n, a = phase + f * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, z0 + (z1 - z0) * f));
+  }
+  return pts;
+}
+function helixYPoints(y0, y1, r, turns, phase = 0, n = 80) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n, a = phase + f * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, y0 + (y1 - y0) * f, Math.sin(a) * r));
+  }
+  return pts;
+}
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* pencil + loose sheets + paperclip (desk life) */
+const pencil = new THREE.Group(); pencil.position.set(0.7, 0.045, -0.4); pencil.rotation.y = 0.9; scene.add(pencil);
+const pencilBody = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 6), M.pencilYellow);
+pencilBody.rotation.z = Math.PI / 2; pencilBody.castShadow = true; pencil.add(pencilBody);
+const pencilWood = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 12), M.wood);
+pencilWood.rotation.z = -Math.PI / 2; pencilWood.position.x = 0.42; pencil.add(pencilWood);
+const pencilLead = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.06, 8), M.graphite);
+pencilLead.rotation.z = -Math.PI / 2; pencilLead.position.x = 0.5; pencil.add(pencilLead);
+const pencilEraser = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.09, 12), M.pink);
+pencilEraser.rotation.z = Math.PI / 2; pencilEraser.position.x = -0.38; pencil.add(pencilEraser);
+box(0.9, 0.005, 1.3, M.paper2, 0.95, 0.008, 1.45).rotation.y = 0.3;
+box(0.9, 0.005, 1.3, M.paper2, 1.1, 0.014, 1.6).rotation.y = 0.55;
+const clip = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 8, 24), M.steel);
+clip.rotation.x = -Math.PI / 2; clip.rotation.z = 0.4;
+clip.position.set(1.25, 0.02, 0.7); clip.castShadow = true; scene.add(clip);
+
+/* ================= STAPLER ================= */
+/* Long axis along z: hinge at z=-1.15, nose/blade at z~+1.05, anvil + paper at z=1.04.
+   Arm pivot (0, 0.42, -1.15). Rest angle -0.09 (nose up), pressed -0.01 (crown on paper top). */
+
+/* ---- base ---- */
+const stapler = new THREE.Group();
+scene.add(stapler);
+function sbox(w, h, d, mat, x, y, z) { return box(w, h, d, mat, x, y, z, stapler); }
+function scyl(rt, rb, h, mat, x, y, z, seg) { return cyl(rt, rb, h, mat, x, y, z, stapler, seg); }
+
+sbox(0.72, 0.16, 2.6, M.steel, 0, 0.08, 0);                 // base body
+sbox(0.74, 0.04, 2.62, M.dark, 0, 0.02, 0);                 // base bottom trim
+sbox(0.68, 0.02, 2.5, M.steelDark, 0, 0.17, 0);             // base top plate
+/* hinge pin at the back */
+const hinge = scyl(0.09, 0.09, 0.72, M.steelDark, 0, 0.42, -1.15, 24);
+hinge.rotation.z = Math.PI / 2;
+const hingeCapL = scyl(0.11, 0.11, 0.03, M.dark, -0.37, 0.42, -1.15, 20);
+hingeCapL.rotation.z = Math.PI / 2;
+const hingeCapR = scyl(0.11, 0.11, 0.03, M.dark, 0.37, 0.42, -1.15, 20);
+hingeCapR.rotation.z = Math.PI / 2;
+
+/* ---- anvil (clinch plate, rotates to the second setting) ---- */
+const anvilGroup = new THREE.Group();
+anvilGroup.position.set(0, 0.18, 1.04);
+stapler.add(anvilGroup);
+const anvilPlate = box(0.5, 0.04, 0.42, M.steel, 0, 0, 0, anvilGroup);
+const grooveMat = std({ color: 0x4a5158, roughness: 0.4, metalness: 0.7 });
+for (const sx of [-1, 1]) {
+  const groove = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 8, 20, Math.PI), grooveMat);
+  groove.rotation.x = -Math.PI / 2;
+  groove.rotation.z = sx > 0 ? Math.PI : 0;   // arcs curve inward, toward the centre
+  groove.position.set(sx * 0.11, 0.022, 0);
+  groove.castShadow = true;
+  anvilGroup.add(groove);
+}
+const anvilDot = box(0.05, 0.012, 0.05, M.redDark, 0.2, 0.024, 0.16, anvilGroup);
+/* click flash ring for the anvil flip */
+const clickRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+const clickRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.018, 8, 40), clickRingMat);
+clickRing.rotation.x = -Math.PI / 2;
+clickRing.position.set(0, 0.22, 1.04);
+scene.add(clickRing);
+
+/* ---- return spring at the hinge (stretches as the arm lifts) ---- */
+const returnSpring = tube(helixYPoints(0.17, 0.43, 0.07, 4), 0.016, M.steelDark);
+returnSpring.mesh.position.set(0, 0, -1.0);
+
+/* ---- staple geometry ----
+   Articulated staple: crown + two legs; each leg has a straight upper segment
+   and a tip segment on its own pivot, so the tip can curl (clinch) or flare
+   (temporary pin). Leg total 0.12: upper 0.08 + tip 0.04. */
+function makeStaple(mat, tipMat) {
+  const g = new THREE.Group();
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.02, 0.04), mat);
+  crown.castShadow = true; g.add(crown);
+  const legs = [];
+  for (const sx of [-1, 1]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(sx * 0.11, -0.01, 0);
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.08, 0.04), mat);
+    upper.position.y = -0.04; upper.castShadow = true; pivot.add(upper);
+    const tipPivot = new THREE.Group();
+    tipPivot.position.y = -0.08;
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.04, 0.04), tipMat || mat);
+    tip.position.y = -0.02; tip.castShadow = true; tipPivot.add(tip);
+    pivot.add(tipPivot);
+    g.add(pivot);
+    legs.push({ pivot, tipPivot, sx });
+  }
+  return { group: g, legs };
+}
+/* simple staple for strips (no articulation): crown + 2 leg boxes */
+function makeSimpleStaple(mat) {
+  const g = new THREE.Group();
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.02, 0.04), mat);
+  crown.castShadow = true; g.add(crown);
+  for (const sx of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.04), mat);
+    leg.position.set(sx * 0.11, -0.07, 0); leg.castShadow = true; g.add(leg);
+  }
+  return g;
+}
+
+/* ---- top arm (pivots at the hinge) ---- */
+const armGroup = new THREE.Group();
+armGroup.position.set(0, 0.42, -1.15);
+stapler.add(armGroup);
+function abox(w, h, d, mat, x, y, z) { return box(w, h, d, mat, x, y, z, armGroup); }
+const armShell = abox(0.66, 0.26, 2.5, M.shellRed, 0, 0.13, 1.25);   // red shell (ghosts in step 2)
+abox(0.5, 0.06, 2.2, M.shellRed, 0, 0.29, 1.2);                      // top ridge
+abox(0.68, 0.30, 0.3, M.shellRed, 0, 0.12, 2.38);                    // nose cap
+abox(0.02, 0.08, 2.0, M.redDark, -0.34, 0.13, 1.25);                 // side stripes
+abox(0.02, 0.08, 2.0, M.redDark, 0.34, 0.13, 1.25);
+/* magazine: open-bottom U-channel + centre rail */
+abox(0.5, 0.03, 2.1, M.steel, 0, 0.06, 1.15);                        // channel top
+abox(0.03, 0.16, 2.1, M.steel, -0.235, -0.02, 1.15);                 // channel walls
+abox(0.03, 0.16, 2.1, M.steel, 0.235, -0.02, 1.15);
+abox(0.06, 0.10, 2.0, M.steelDark, 0, -0.01, 1.15);                  // rail the strip straddles
+/* staple strip: 12 simple staples inside the magazine */
+const stripGroup = new THREE.Group();
+armGroup.add(stripGroup);
+for (let i = 0; i < 12; i++) {
+  const s = makeSimpleStaple(stapleMat);
+  s.position.set(0, -0.12, 1.45 + i * 0.055);
+  stripGroup.add(s);
+}
+/* follower block + spring behind the strip */
+const follower = abox(0.44, 0.12, 0.12, M.steelDark, 0, -0.02, 1.35);
+const feedSpring = tube(helixZPoints(0, 1.0, 0.09, 7), 0.018, M.steelDark, armGroup);
+feedSpring.mesh.position.set(0, -0.02, 0.35);
+/* driver blade: 0.045 thick (z) — exactly one staple thick */
+const blade = abox(0.3, 0.34, 0.045, M.steel, 0, 0.04, 2.17);
+/* driven staple #1 (front staple, detaches and is driven down) */
+const drivenStaple = makeStaple(stapleMat, tipGlowMat);
+armGroup.add(drivenStaple.group);
+/* second staple (front of the strip after it advances; used in step 8) */
+const secondStaple = makeStaple(stapleMatGhost, stapleMatGhost);
+armGroup.add(secondStaple.group);
+
+/* (No hand mesh: the low-poly hand read as a tan blob in every still, so it was
+   dropped — the force arrow + "Hand pushes in the middle" label carry the push.) */
+
+/* ---- force arrow: hand's push point -> nose (step 3) ---- */
+const arrowMat = std({ color: 0xff5a2a, emissive: 0xff5a2a, emissiveIntensity: 0.8, transparent: true, opacity: 0 });
+const arrowGroup = new THREE.Group();
+arrowGroup.position.set(0, 0.52, 1.7);
+armGroup.add(arrowGroup);
+const arrowShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.7, 12), arrowMat);
+arrowShaft.rotation.x = Math.PI / 2; arrowGroup.add(arrowShaft);
+const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.18, 16), arrowMat);
+arrowHead.rotation.x = Math.PI / 2; arrowHead.position.z = 0.44; arrowGroup.add(arrowHead);
+
+/* ---- pierce flash ring (paper surface, ~24.5 s) ---- */
+const flashMat = new THREE.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: 0 });
+const flashRing = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.02, 8, 32), flashMat);
+flashRing.rotation.x = -Math.PI / 2;
+flashRing.position.set(0, 0.33, 1.04);
+scene.add(flashRing);
+
+/* ================= PAPER STACKS ================= */
+function makePaperStack(mat) {
+  const g = new THREE.Group();
+  g.position.set(0, 0.20, 1.04);
+  for (let i = 0; i < 20; i++) {
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.006, 1.3), mat);
+    sheet.position.set((hash(i) - 0.5) * 0.03, i * 0.006 + 0.003, (hash(i + 40) - 0.5) * 0.03);
+    sheet.rotation.y = (hash(i + 80) - 0.5) * 0.02;
+    sheet.castShadow = true; sheet.receiveShadow = true;
+    g.add(sheet);
+  }
+  return g;
+}
+/* stack 1: slides in, gets stapled, lifts to prove the lock, slides away */
+const stack1 = makePaperStack(M.paper);
+scene.add(stack1);
+/* clenched staple #1: rides with stack 1 from t=36 (legs pre-curled inward) */
+const clenchedStaple = makeStaple(stapleMat, stapleMat);
+for (const L of clenchedStaple.legs) L.tipPivot.rotation.z = -L.sx * 1.5;
+clenchedStaple.group.position.set(0, 0.12, 0);
+clenchedStaple.group.visible = false;
+stack1.add(clenchedStaple.group);
+/* stack 2: slides in for the anvil-flip demo (step 8) */
+const stack2 = makePaperStack(M.paper2);
+scene.add(stack2);
+
+/* ---- long strip for the numbers step (24 staples, appear one by one) ---- */
+const longStrip = new THREE.Group();
+longStrip.position.set(1.1, 0.13, 0.5);
+longStrip.rotation.y = 0.25;
+scene.add(longStrip);
+const longStaples = [];
+for (let i = 0; i < 24; i++) {
+  const s = makeSimpleStaple(stapleMat);
+  s.position.set(0, 0, -0.62 + i * 0.055);
+  s.visible = false;
+  longStrip.add(s);
+  longStaples.push(s);
+}
+
+/* ---- growing stack for the numbers step (20 sheets, one by one) ---- */
+const growStack = new THREE.Group();
+growStack.position.set(-0.9, 0, 0.1);
+scene.add(growStack);
+const growSheets = [];
+for (let i = 0; i < 20; i++) {
+  const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.006, 1.3), M.paper2);
+  sheet.position.set(0, i * 0.006 + 0.003, 0);
+  sheet.castShadow = true; sheet.receiveShadow = true;
+  sheet.visible = false;
+  growStack.add(sheet);
+  growSheets.push(sheet);
+}
+
+/* ---- 1879 patent press (dark silhouette, steps 10) ---- */
+const pressGroup = new THREE.Group();
+pressGroup.position.set(-1.6, 0, 0.9);
+scene.add(pressGroup);
+function pbox(w, h, d, x, y, z) { return box(w, h, d, M.iron, x, y, z, pressGroup); }
+pbox(0.9, 0.18, 0.7, 0, 0.09, 0);                    // heavy base
+pbox(0.12, 0.9, 0.12, -0.35, 0.63, 0);               // columns
+pbox(0.12, 0.9, 0.12, 0.35, 0.63, 0);
+pbox(0.9, 0.12, 0.2, 0, 1.12, 0);                    // top beam
+const pressScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 16), M.iron);
+pressScrew.position.set(0, 0.85, 0); pressScrew.castShadow = true; pressGroup.add(pressScrew);
+pbox(0.3, 0.06, 0.3, 0, 0.32, 0);                    // press plate
+const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 10, 32), M.iron);
+wheel.rotation.x = Math.PI / 2; wheel.position.set(0, 1.25, 0);
+wheel.castShadow = true; pressGroup.add(wheel);
+for (let i = 0; i < 4; i++) {
+  const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.025), M.iron);
+  spoke.position.set(0, 1.25, 0); spoke.rotation.y = i * Math.PI / 4;
+  pressGroup.add(spoke);
+}
+
+/* ================= STEP DATA / LABELS / CAPTIONS ================= */
+const STEPS = [
+  { caption: 'One push — six parts move.', fact: 'One push. Six parts.' },
+  { caption: 'A strip of staples waits inside.', fact: '26/6 staple · steel wire, bent into a U' },
+  { caption: 'The top arm is a lever.', fact: 'Hinge = pivot · hand pushes in the middle' },
+  { caption: 'The blade snaps one staple off.', fact: 'Blade = exactly one staple thick' },
+  { caption: 'Two sharp tips punch through.', fact: 'All the push lands on two tiny tips' },
+  { caption: 'The anvil curls the legs inward.', fact: 'That\u2019s clinching' },
+  { caption: 'No glue, no heat — a lock.', fact: 'Bent legs can\u2019t pull back through' },
+  { caption: 'Flip it — and it pins instead.', fact: 'Outward = temporary pin' },
+  { caption: 'Size twenty-six six.', fact: '210 per strip · about 20 sheets' },
+  { caption: 'Eighteen seventy-nine — and still the same trick.', fact: '1879 — McGill\u2019s Single-Stroke Staple Press' },
+];
+/* anchor() returns a world [x, y, z] */
+const tmpV = new THREE.Vector3();
+const wp = (obj, dx = 0, dy = 0, dz = 0) => {
+  obj.getWorldPosition(tmpV);
+  return [tmpV.x + dx, tmpV.y + dy, tmpV.z + dz];
+};
+const LABELS = [
+  { text: 'Top arm — the lever', tone: 'red', steps: [0, 0], anchor: () => wp(armShell, 0, 0.24, 0) },
+  { text: 'Base + anvil', tone: 'neutral', steps: [0, 0], anchor: () => [0.45, 0.24, 1.04] },
+  { text: 'Paper — about 20 sheets', tone: 'neutral', steps: [0, 0], anchor: () => wp(stack1, 0.48, 0.36, 0) },
+  { text: 'Staple strip — 26/6', tone: 'red', steps: [1, 1], anchor: () => wp(stripGroup, 0, 0.18, 0.3) },
+  { text: 'Follower + spring', tone: 'neutral', steps: [1, 1], anchor: () => wp(follower, 0, 0.16, -0.1) },
+  { text: 'Hinge = pivot', tone: 'neutral', steps: [2, 2], anchor: () => [-0.37, 0.48, -1.15] },
+  { text: 'Hand pushes in the middle', tone: 'red', steps: [2, 2], anchor: () => [0, 0.95, -0.1] },
+  { text: 'Driver blade — one staple thick', tone: 'red', steps: [3, 3], anchor: () => wp(blade, 0, 0.26, 0) },
+  { text: 'Snaps the front staple off', tone: 'neutral', steps: [3, 3], anchor: () => wp(drivenStaple.group, 0, -0.04, 0.1) },
+  { text: 'Two sharp tips — all the push lands here', tone: 'red', steps: [4, 4], anchor: () => wp(drivenStaple.group, 0, -0.22, 0) },
+  { text: 'Anvil grooves curl the legs', tone: 'red', steps: [5, 5], anchor: () => [0, 0.34, 1.04] },
+  { text: 'That\u2019s clinching', tone: 'neutral', steps: [5, 5], anchor: () => wp(drivenStaple.group, 0.32, -0.1, 0.15) },
+  { text: 'Bent legs can\u2019t pull back', tone: 'red', steps: [6, 6], anchor: () => wp(stack1, 0, 0.02, 0.45) },
+  { text: 'No glue, no heat', tone: 'neutral', steps: [6, 6], anchor: () => wp(stack1, 0, 0.14, 0.3) },
+  { text: 'Anvil flipped — second setting', tone: 'red', steps: [7, 7], anchor: () => [0, 0.36, 1.04] },
+  { text: 'Legs bend outward', tone: 'neutral', steps: [7, 7], anchor: () => wp(secondStaple.group, 0, -0.14, 0.1) },
+  { text: '210 staples per strip', tone: 'red', steps: [8, 8], anchor: () => wp(longStrip, 0, 0.28, 0) },
+  { text: 'About 20 sheets', tone: 'neutral', steps: [8, 8], anchor: () => wp(growStack, 0, 0.26, 0) },
+  { text: '1879 — McGill\u2019s Single-Stroke Staple Press', tone: 'neutral', steps: [9, 9], win: [54, 57.5], anchor: () => wp(pressGroup, 0, 1.45, 0) },
+  { text: 'Still the same trick', tone: 'red', steps: [9, 9], win: [57, 60], anchor: () => wp(armShell, 0, 0.26, 0.5) },
+];
+const labelsLayer = document.getElementById('labels');
+for (const L of LABELS) {
+  const dot = document.createElement('div');
+  dot.className = 'dot ' + L.tone;
+  const chip = document.createElement('div');
+  chip.className = 'lbl ' + L.tone;
+  chip.textContent = L.text;
+  labelsLayer.appendChild(dot);
+  labelsLayer.appendChild(chip);
+  L.dot = dot; L.chip = chip;
+}
+const captionEl = document.getElementById('caption');
+const factEl = document.getElementById('fact');
+
+/* ================= CAMERA KEYS ================= */
+const CAM_AZ   = [[0, 0.55], [6, 0.8], [12, 0.6], [18, 0.55], [24, 0.42], [30, 0.4], [36, 0.6], [42, 0.55], [48, 0.35], [54, 0.35], [60, 0.3]];
+const CAM_DIST = [[0, 7.4], [6, 6.4], [12, 6.8], [18, 4.9], [24, 4.6], [30, 4.5], [36, 5.6], [42, 5.0], [48, 8.6], [54, 8.6], [60, 8.2]];
+const CAM_TX   = [[0, 0], [6, 0], [12, 0], [18, 0], [24, -0.1], [30, -0.1], [36, 0], [42, 0], [48, 0.1], [54, 0.0], [60, -0.2]];
+const CAM_TY   = [[0, 0.55], [6, 0.6], [12, 0.55], [18, 0.45], [24, 0.35], [30, 0.3], [36, 0.75], [42, 0.4], [48, 0.45], [54, 0.5], [60, 0.5]];
+const CAM_TZ   = [[0, 0.2], [6, 0.45], [12, 0.35], [18, 0.9], [24, 0.95], [30, 0.95], [36, 0.7], [42, 0.95], [48, 0.2], [54, 0.3], [60, 0.2]];
+const CAM_EL   = [[0, 0.20], [6, 0.38], [12, 0.22], [18, 0.18], [24, 0.14], [30, 0.10], [36, 0.20], [42, 0.16], [48, 0.24], [54, 0.24], [60, 0.20]];
+
+/* ---- motion keys ---- */
+const ARM_ANGLE = [[0, -0.09], [12.5, -0.09], [17, -0.01], [36, -0.01], [38, -0.09], [43, -0.09], [44.5, -0.01], [46.5, -0.01], [48, -0.09], [56.5, -0.09], [57.5, -0.01], [59, -0.01], [59.8, -0.09], [60, -0.09]];
+const BLADE_OFF = [[0, 0], [18, 0], [19.5, -0.03], [24, 0], [43, 0], [44, -0.03], [45.5, 0], [60, 0]];
+const DETACH    = [[0, 0], [19, 0], [20, 0.03], [60, 0.03]];
+const ADVANCE   = [[0, 0], [20, 0], [24, 0.055], [45, 0.055], [47, 0.11], [60, 0.11]];
+const STACK1_X  = [[0, 3.4], [1, 3.4], [3, 0], [41, 0], [42.5, -2.2], [60, -2.2]];
+const STACK1_Y  = [[0, 0], [37, 0], [39, 0.45], [40.5, 0.45], [41.5, 0], [60, 0]];
+const STACK2_X  = [[0, 3.4], [42, 3.4], [43, 0], [60, 0]];
+
+/* ================= renderAt(t): the ONLY thing that draws ================= */
+const projV = new THREE.Vector3();
+let lastStep = -1;
+let lastT = 0;
+
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, 60);
+  lastT = t;
+  const step = Math.min(9, Math.floor(t / 6));
+
+  /* ---- camera: slow cinematic orbit, framed per step ---- */
+  const az = keyLerp(CAM_AZ, t), dist = keyLerp(CAM_DIST, t), el = keyLerp(CAM_EL, t);
+  const tx = keyLerp(CAM_TX, t), ty = keyLerp(CAM_TY, t), tz = keyLerp(CAM_TZ, t);
+  camera.position.set(
+    tx + Math.sin(az) * dist * Math.cos(el),
+    ty + Math.sin(el) * dist,
+    tz + Math.cos(az) * dist * Math.cos(el));
+  camera.lookAt(tx, ty, tz);
+
+  /* ---- arm + blade + staples ---- */
+  const armAngle = keyLerp(ARM_ANGLE, t);
+  armGroup.rotation.x = armAngle;
+  const bOff = keyLerp(BLADE_OFF, t);
+  const advance = keyLerp(ADVANCE, t);
+  blade.position.y = 0.04 + bOff;
+  stripGroup.position.z = advance;
+  follower.position.z = 1.35 + advance;
+  feedSpring.mesh.scale.z = 1 + advance;
+  /* return spring stretches as the arm lifts */
+  const liftF = clamp01((armAngle + 0.01) / -0.08);
+  returnSpring.mesh.scale.y = 0.956 + 0.044 * liftF;
+
+  /* driven staple #1: detaches at 19-20 s, drives down, legs clinch 30-35 s */
+  drivenStaple.group.position.set(0, -0.12 + bOff, 2.17 + keyLerp(DETACH, t));
+  drivenStaple.group.visible = t < 36;
+  const curlIn = ss((t - 30) / 5);
+  for (const L of drivenStaple.legs) L.tipPivot.rotation.z = -L.sx * 1.5 * curlIn;
+  tipGlowMat.emissiveIntensity = 2.5 * env(t, 24, 24.5, 29, 30);
+  piercePt.intensity = 2.0 * env(t, 24, 24.5, 29, 30);
+  /* pierce flash ring at ~24.5 s */
+  const flash = Math.exp(-Math.pow(t - 24.5, 2) / 0.08);
+  flashMat.opacity = 0.9 * flash;
+  flashRing.scale.setScalar(1 + 3 * ss((t - 24.3) / 0.8));
+
+  /* clenched staple #1 takes over at t=36 (same pose, rides with stack 1) */
+  clenchedStaple.group.visible = t >= 36;
+
+  /* second staple: front of the strip; driven in step 8, legs flare outward, pulls out */
+  const secondOn = t >= 42.5 && t < 48.5;
+  secondStaple.group.position.set(0, -0.12 + bOff + 0.7 * ss((t - 47) / 1.5), 2.11 + advance);
+  secondStaple.group.visible = secondOn;
+  const curlOut = ss((t - 45.5) / 1.5);
+  for (const L of secondStaple.legs) L.tipPivot.rotation.z = L.sx * 1.2 * curlOut;
+  stapleMatGhost.opacity = 1 - ss((t - 47.8) / 0.7);
+
+  /* ---- arm shell ghosts open for the magazine cutaway (step 2) ---- */
+  M.shellRed.opacity = 1 - 0.85 * env(t, 6, 7, 11, 12);
+
+  /* ---- force arrow: hand's push point -> nose (step 3) ---- */
+  arrowMat.opacity = env(t, 12.5, 13, 16.5, 17.5) * (0.6 + 0.4 * Math.sin(t * 6));
+  arrowGroup.visible = arrowMat.opacity > 0.01;
+
+  /* ---- anvil flips to the second setting (step 8; starts at 41 s while the base is exposed) ---- */
+  anvilGroup.rotation.y = (Math.PI / 2) * ss((t - 41) / 1.5);
+  const click = Math.exp(-Math.pow(t - 42.2, 2) / 0.05);
+  clickRingMat.opacity = 0.9 * click;
+  clickRing.scale.setScalar(1 + 2.5 * click);
+
+  /* ---- paper stack 1: slides in, lifts to prove the lock, slides away ---- */
+  stack1.position.x = keyLerp(STACK1_X, t);
+  stack1.position.y = 0.20 + keyLerp(STACK1_Y, t);
+  stack1.rotation.z = 0.06 * Math.sin((t - 39) * 8) * env(t, 39, 39.3, 40.5, 41);
+  stack1.rotation.x = -0.04 * env(t, 37, 38, 41, 41.5);
+
+  /* ---- paper stack 2: slides in for the anvil-flip demo ---- */
+  stack2.position.x = keyLerp(STACK2_X, t);
+
+  /* ---- numbers step: long strip appears staple by staple, stack grows sheet by sheet ---- */
+  for (let i = 0; i < longStaples.length; i++) {
+    const s = longStaples[i];
+    const f = ss((t - (48 + i * 0.15)) / 0.2);
+    s.visible = f > 0.01;
+    s.scale.setScalar(Math.max(0.001, f));
+  }
+  for (let i = 0; i < growSheets.length; i++) {
+    const sh = growSheets[i];
+    const ta = 48.5 + i * 0.28;
+    const f = ss((t - ta) / 0.25);
+    sh.visible = f > 0.01;
+    sh.position.y = i * 0.006 + 0.003 + (1 - f) * 0.25;
+  }
+
+  /* ---- 1879 patent press: fades in, then slides toward the stapler and fades ---- */
+  const pressIn = ss((t - 54) / 1.5);
+  const pressOut = 1 - ss((t - 57) / 1.5);
+  pressGroup.visible = t > 53.8 && t < 58.5;
+  M.iron.opacity = pressIn * pressOut;
+  pressGroup.scale.setScalar(0.85 + 0.15 * pressIn);
+  pressGroup.position.x = -1.6 + 0.7 * ss((t - 56) / 2);
+
+  renderer.render(scene, camera);
+
+  /* ---- HTML overlays ---- */
+  if (step !== lastStep) {
+    captionEl.textContent = STEPS[step].caption;
+    factEl.innerHTML = STEPS[step].fact;
+    lastStep = step;
+  }
+  stage.classList.toggle('show-stats', t >= 56.5);
+  const rect = canvas.getBoundingClientRect();
+  for (const L of LABELS) {
+    const inStep = step >= L.steps[0] && step <= L.steps[1];
+    const inWin = !L.win || (t >= L.win[0] && t <= L.win[1]);
+    let fIn, fOut;
+    if (L.win) { fIn = ss((t - L.win[0]) / 0.4); fOut = 1 - ss((t - (L.win[1] - 0.4)) / 0.4); }
+    else { fIn = ss((t - step * 6) / 0.4); fOut = 1 - ss((t - (step * 6 + 5.6)) / 0.4); }
+    const op = (inStep && inWin) ? Math.min(fIn, fOut) : 0;
+    if (op <= 0.01) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const a = L.anchor();
+    projV.set(a[0], a[1], a[2]).project(camera);
+    if (projV.z > 1) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const px = (projV.x * 0.5 + 0.5) * rect.width;
+    const py = (-projV.y * 0.5 + 0.5) * rect.height;
+    L.dot.style.left = px + 'px'; L.dot.style.top = py + 'px'; L.dot.style.opacity = op;
+    L.chip.style.left = px + 'px'; L.chip.style.top = py + 'px'; L.chip.style.opacity = op;
+  }
+  const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
+  clockEl.textContent = mins + ':' + String(secs).padStart(2, '0') + ' / 1:00';
+};
+
+/* ================= UI: resize / scrub / preview / export ================= */
+const clockEl = document.getElementById('clock');
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+
+function fitOverlay() {
+  const w = stage.clientWidth;
+  stage.style.setProperty('--u', (w / 1080).toFixed(4));
+}
+window.addEventListener('resize', () => { fitOverlay(); renderAt(lastT); });
+fitOverlay();
+
+scrub.addEventListener('input', () => { stopPreview(); renderAt(parseFloat(scrub.value)); });
+
+let previewRAF = null;
+function stopPreview() {
+  if (previewRAF !== null) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+  btnPreview.innerHTML = '&#9654; Preview';
+}
+function startPreview() {
+  stopPreview();
+  btnPreview.innerHTML = '&#9209; Stop';
+  const t0 = performance.now();
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t >= 60) { renderAt(60); scrub.value = 60; stopPreview(); statusEl.textContent = 'Preview finished \u2014 60 s.'; return; }
+    renderAt(t);
+    scrub.value = t;
+    previewRAF = requestAnimationFrame(loop);
+  };
+  previewRAF = requestAnimationFrame(loop);
+}
+btnPreview.addEventListener('click', () => {
+  if (previewRAF !== null) { stopPreview(); statusEl.textContent = 'Preview stopped at ' + lastT.toFixed(1) + ' s.'; }
+  else startPreview();
+});
+
+/* export format, labelled honestly */
+const MP4_MIME = 'video/mp4;codecs="avc1.42E01E"';
+const WEBM_MIME = 'video/webm;codecs=vp9';
+let exportMime = null, exportExt = 'mp4';
+if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(MP4_MIME)) {
+  exportMime = MP4_MIME; exportExt = 'mp4';
+} else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(WEBM_MIME)) {
+  exportMime = WEBM_MIME; exportExt = 'webm';
+  btnExport.textContent = 'Export video (WebM \u2014 MP4 not supported here)';
+}
+let exporting = false;
+async function exportMP4() {
+  if (exporting) return;
+  if (!exportMime) { statusEl.textContent = 'This browser cannot record video (no supported MediaRecorder format).'; return; }
+  exporting = true;
+  stopPreview();
+  btnExport.disabled = true; btnPreview.disabled = true;
+  try {
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 14_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const FPS = 30, N = 60 * FPS;
+    for (let i = 0; i <= N; i++) {
+      renderAt(i / FPS);
+      track.requestFrame();
+      if (i % 30 === 0) {
+        statusEl.textContent = 'Exporting frame ' + i + ' / ' + N + ' (' + exportExt.toUpperCase() + ') \u2026';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: exportMime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'stapler-how-it-works-60s.' + exportExt;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    statusEl.textContent = 'Export done \u2014 ' + (blob.size / 1_048_576).toFixed(1) + ' MB ' + exportExt.toUpperCase() +
+      ' (3D canvas only; HTML title, labels, captions and stats are preview overlays \u2014 add them in post).';
+  } catch (err) {
+    statusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : err);
+  } finally {
+    exporting = false;
+    btnExport.disabled = false; btnPreview.disabled = false;
+  }
+}
+btnExport.addEventListener('click', exportMP4);
+
+renderAt(0);
+</script>
+</body>
+</html>
