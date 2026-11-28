@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cara Kerja Pompa Air — 30 s</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:#101216;color:#e8eaed;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;
+    min-height:100vh;padding:18px 12px 36px;
+  }
+  .stage{
+    --u:.5;
+    position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;
+    background:#eef1f4;border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block;width:100%;height:100%}
+  .title{position:absolute;top:calc(var(--u)*24px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;padding:0 calc(var(--u)*20px)}
+  .title h1{
+    display:inline-block;margin:0;background:rgba(255,255,255,.88);
+    color:#14202b;font-size:calc(var(--u)*33px);line-height:1.18;font-weight:850;
+    padding:calc(var(--u)*10px) calc(var(--u)*18px);border-radius:14px;
+    box-shadow:0 4px 16px rgba(20,32,43,.18);
+  }
+  .title p{
+    margin:calc(var(--u)*8px) auto 0;display:inline-block;background:rgba(20,32,43,.78);
+    color:#fff;font-size:calc(var(--u)*16px);font-weight:600;
+    padding:calc(var(--u)*6px) calc(var(--u)*12px);border-radius:999px;
+  }
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lbl{
+    position:absolute;left:0;top:0;transform:translate(-50%,-140%);
+    background:rgba(255,255,255,.95);color:#16202a;
+    border:1px solid rgba(20,32,43,.12);border-left:calc(var(--u)*5px) solid #5b6b78;
+    border-radius:10px;padding:calc(var(--u)*7px) calc(var(--u)*11px);
+    font-size:calc(var(--u)*16.5px);font-weight:650;line-height:1.25;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.20);opacity:0;
+  }
+  .lbl::after{
+    content:'';position:absolute;left:50%;bottom:calc(var(--u)*-6px);
+    transform:translateX(-50%);border:calc(var(--u)*6px) solid transparent;
+    border-top-color:rgba(255,255,255,.95);border-bottom:0;
+  }
+  .lbl.blue{border-left-color:#1f8fff}
+  .lbl.orange{border-left-color:#ff7a2a}
+  .dot{
+    position:absolute;left:0;top:0;width:calc(var(--u)*13px);height:calc(var(--u)*13px);
+    border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);opacity:0;background:#5b6b78;
+  }
+  .dot.blue{background:#1f8fff}
+  .dot.orange{background:#ff7a2a}
+  .caption-wrap{
+    position:absolute;left:0;right:0;bottom:calc(var(--u)*22px);
+    text-align:center;pointer-events:none;z-index:5;transition:bottom .45s ease;
+    padding:0 calc(var(--u)*18px);
+  }
+  .fact{
+    display:inline-block;background:rgba(20,32,43,.86);color:#fff;
+    font-size:calc(var(--u)*16px);font-weight:650;line-height:1.3;
+    padding:calc(var(--u)*7px) calc(var(--u)*14px);border-radius:999px;margin-bottom:calc(var(--u)*10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .fact b{color:#9fd0ff}
+  .caption{
+    font-size:calc(var(--u)*29px);font-weight:800;line-height:1.2;color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.65);
+  }
+  .stats{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:rgba(16,22,28,.93);color:#fff;
+    padding:calc(var(--u)*12px) calc(var(--u)*14px) calc(var(--u)*16px);
+    transform:translateY(105%);transition:transform .45s ease;
+    display:flex;flex-wrap:wrap;gap:calc(var(--u)*7px);justify-content:center;
+  }
+  .stage.show-stats .stats{transform:translateY(0)}
+  .stage.show-stats .caption-wrap{bottom:calc(var(--u)*132px)}
+  .stat{
+    font-size:calc(var(--u)*15px);font-weight:600;line-height:1.3;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:calc(var(--u)*5px) calc(var(--u)*9px);white-space:nowrap;
+  }
+  .stat b{color:#9fd0ff}
+  .stats .note{width:100%;text-align:center;font-size:calc(var(--u)*12.5px);opacity:.72;margin-top:calc(var(--u)*2px)}
+  .controls{width:min(100vw - 24px,540px);display:flex;gap:10px;margin-top:14px}
+  .controls button{
+    flex:1;padding:13px 10px;border-radius:12px;border:1px solid #2a2f36;
+    background:#1e242b;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.primary{background:#1f8fff;border-color:#1f8fff}
+  .controls button:disabled{opacity:.5;cursor:default}
+  .scrub{width:min(100vw - 24px,540px);margin-top:14px;accent-color:#1f8fff}
+  .scrub-row{width:min(100vw - 24px,540px);display:flex;justify-content:space-between;
+    font-size:12.5px;color:#9aa3ad;margin-top:4px}
+  .status{width:min(100vw - 24px,540px);font-size:13px;color:#9aa3ad;margin-top:10px;
+    text-align:center;min-height:18px;line-height:1.5}
+  .hint{font-size:12.5px;color:#7d8590;margin-top:10px;text-align:center;max-width:540px;line-height:1.55}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div class="title">
+      <h1>Cara Kerja Pompa Air</h1><br>
+      <p>Pompa sentrifugal sumur dangkal</p>
+    </div>
+    <div class="labels" id="labels"></div>
+    <div class="caption-wrap">
+      <div class="fact" id="fact"></div><br>
+      <div class="caption" id="caption"></div>
+    </div>
+    <div class="stats" id="stats">
+      <span class="stat">Daya hisap &middot; <b>7&ndash;9 m</b></span>
+      <span class="stat">Daya &middot; <b>125&ndash;250 W</b></span>
+      <span class="stat"><b>Wajib dipancing</b></span>
+      <span class="note">Pompa permukaan sentrifugal untuk sumur dangkal &mdash; angka umum rumah tangga.</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPreview" class="primary">&#9654; Preview</button>
+    <button id="btnExport">Export MP4</button>
+  </div>
+  <input type="range" class="scrub" id="scrub" min="0" max="30" step="0.05" value="0">
+  <div class="scrub-row"><span>0:00</span><span id="clock">0:00 / 0:30</span><span>0:30</span></div>
+  <div class="status" id="status">Drag the slider or press Preview to watch the 30-second animation.</div>
+  <div class="hint">Deterministic 3D scene &mdash; every frame is drawn by <code>window.renderAt(t)</code>.
+  Export records the 3D canvas only; the HTML title, labels, captions and stats strip are
+  preview overlays and are added in post, with the voice-over.</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+window.DURATION = 30;
+
+/* ---------------- helpers ---------------- */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+/* trapezoid envelope: 0 before a, 1 between b..c, 0 after d */
+const env = (t, a, b, c, d) => ss((t - a) / (b - a)) * (1 - ss((t - c) / (d - c)));
+/* smooth keyframe lerp: keys = [[t, v], ...] */
+function keyLerp(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const f = ss((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+      return lerp(keys[i - 1][1], keys[i][1], f);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+/* deterministic pseudo-random from an index */
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = document.getElementById('c');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(1080, 1920, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f4);
+scene.fog = new THREE.Fog(0xeef1f4, 18, 34);
+
+const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 100);
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8b98a3, 0.85));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(5, 9, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -2;
+key.shadow.camera.near = 1; key.shadow.camera.far = 25;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe9ff, 0.55);
+fill.position.set(-6, 4, -5);
+scene.add(fill);
+const bluePt = new THREE.PointLight(0x2f8fff, 0, 5, 1.6);
+bluePt.position.set(0, 1.2, 1.6); scene.add(bluePt);
+
+/* ---------------- materials ---------------- */
+const std = o => new THREE.MeshStandardMaterial(o);
+const M = {
+  white:  std({ color: 0xffffff, roughness: 0.55, metalness: 0.02 }),
+  casing: std({ color: 0xe8ebee, roughness: 0.4,  metalness: 0.3 }),
+  steel:  std({ color: 0xd7dde2, roughness: 0.28, metalness: 0.85 }),
+  dark:   std({ color: 0x3a4148, roughness: 0.5,  metalness: 0.4 }),
+  pipe:   std({ color: 0x9aa4ad, roughness: 0.35, metalness: 0.8 }),
+  copper: std({ color: 0xb87333, roughness: 0.35, metalness: 0.9 }),
+  brass:  std({ color: 0xc9a227, roughness: 0.35, metalness: 0.9 }),
+  orange: std({ color: 0xff7a2a, roughness: 0.45, metalness: 0.15 }),
+  impeller: std({ color: 0x1e6fc4, roughness: 0.35, metalness: 0.4 }),
+  waterBlue: std({ color: 0x2f7fd0, transparent: true, opacity: 0.72, roughness: 0.15 }),
+  waterDeep: std({ color: 0x0b4a7a, transparent: true, opacity: 0.85, roughness: 0.2 }),
+  blue:   std({ color: 0x1f8fff, roughness: 0.4 }),
+  roof:   std({ color: 0xd96f4e, roughness: 0.6,  metalness: 0.05 }),
+  stone:  std({ color: 0xb9b3a8, roughness: 0.9,  metalness: 0.0 }),
+  pad:    std({ color: 0xc9ced4, roughness: 0.9,  metalness: 0.0 }),
+  leaf:   std({ color: 0x6fae5f, roughness: 0.8,  metalness: 0.0 }),
+  glassBlue: std({ color: 0x9ecfec, roughness: 0.15, metalness: 0.1 }),
+  ghost:  std({ color: 0xffffff, transparent: true, opacity: 0.15, roughness: 0.2, side: THREE.DoubleSide }),
+  tankShell: std({ color: 0xd6e8f5, transparent: true, opacity: 0.38, roughness: 0.15, side: THREE.DoubleSide }),
+  cloud:  std({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92 }),
+};
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------------- floor ---------------- */
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(9, 48),
+  std({ color: 0xdde3e8, roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ---------------- geometry helpers ---------------- */
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function cyl(rt, rb, h, mat, x, y, z, parent = scene, seg = 32, open = false, th0 = 0, thLen = Math.PI * 2) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open, th0, thLen), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function tube(points, r, mat, closed = false) {
+  const curve = new THREE.CatmullRomCurve3(points, closed);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, r, 8, closed), mat);
+  m.castShadow = true;
+  scene.add(m);
+  return { mesh: m, curve };
+}
+
+/* ================= HOUSE + ROOFTOP TANK ================= */
+const house = new THREE.Group();
+house.position.set(2.0, 0, -0.9);
+scene.add(house);
+function hbox(w, h, d, mat, x, y, z) { return box(w, h, d, mat, x, y, z, house); }
+function hcyl(rt, rb, h, mat, x, y, z, seg) { return cyl(rt, rb, h, mat, x, y, z, house, seg); }
+
+hbox(1.7, 1.5, 1.3, M.white, 0, 0.75, 0);                       // walls
+/* gable triangle */
+const tri = new THREE.Shape();
+tri.moveTo(-0.85, 0); tri.lineTo(0.85, 0); tri.lineTo(0, 0.72); tri.closePath();
+const gable = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.3, bevelEnabled: false }), M.white);
+gable.position.set(0, 1.5, -0.65);
+gable.castShadow = true; gable.receiveShadow = true;
+house.add(gable);
+/* roof panels */
+const roofL = hbox(1.2, 0.07, 1.5, M.roof, -0.44, 1.87, 0); roofL.rotation.z = 0.70;
+const roofR = hbox(1.2, 0.07, 1.5, M.roof, 0.44, 1.87, 0); roofR.rotation.z = -0.70;
+hbox(0.14, 0.08, 1.52, M.dark, 0, 2.24, 0);                     // ridge beam
+hbox(0.42, 0.85, 0.06, M.dark, -0.35, 0.425, 0.66);             // door
+hbox(0.45, 0.45, 0.06, M.glassBlue, 0.42, 1.0, 0.66);           // window
+/* tank legs */
+for (const sx of [-0.32, 0.32]) for (const sz of [-0.32, 0.32])
+  hcyl(0.035, 0.035, 0.35, M.dark, sx, 2.36, sz, 10);
+/* tank shell (translucent) + water inside + lid */
+const tankShell = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.85, 32, 1, true), M.tankShell);
+tankShell.position.set(0, 2.96, 0); tankShell.castShadow = true; house.add(tankShell);
+const tankBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 32), M.blue);
+tankBottom.position.set(0, 2.55, 0); house.add(tankBottom);
+const tankWaterGeo = new THREE.CylinderGeometry(0.43, 0.43, 0.8, 32);
+tankWaterGeo.translate(0, 0.4, 0);
+const tankWater = new THREE.Mesh(tankWaterGeo, M.waterBlue);
+tankWater.position.set(0, 2.56, 0); house.add(tankWater);
+hcyl(0.50, 0.50, 0.07, M.blue, 0, 3.42, 0, 32);                 // lid
+
+/* ================= WELL + FOOT VALVE ================= */
+const well = new THREE.Group();
+well.position.set(-1.7, 0, 0.35);
+scene.add(well);
+function wcyl(rt, rb, h, mat, x, y, z, seg) { return cyl(rt, rb, h, mat, x, y, z, well, seg); }
+wcyl(0.58, 0.62, 0.5, M.stone, 0, 0.25, 0, 40);                 // stone ring
+const wellDeep = wcyl(0.5, 0.5, 0.06, M.waterDeep, 0, 0.36, 0, 32);
+const wellWater = wcyl(0.5, 0.5, 0.05, M.waterBlue, 0, 0.42, 0, 32);
+const wellRim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.05, 10, 40), M.stone);
+wellRim.rotation.x = Math.PI / 2; wellRim.position.set(0, 0.5, 0);
+wellRim.castShadow = true; well.add(wellRim);
+/* foot valve (tusen klep): brass body + flap that closes in beat 4 */
+const footValve = new THREE.Group();
+footValve.position.set(-1.7, 0.30, 0.35);
+scene.add(footValve);
+const fvBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 20), M.brass);
+fvBody.castShadow = true; footValve.add(fvBody);
+const fvStrainer = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.08, 20), M.dark);
+fvStrainer.position.y = -0.13; footValve.add(fvStrainer);
+const flapPivot = new THREE.Group();
+flapPivot.position.set(0, -0.19, 0);
+footValve.add(flapPivot);
+const flap = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.02, 20), M.brass);
+flapPivot.add(flap);
+
+/* ================= PUMP UNIT ================= */
+box(2.7, 0.14, 1.15, M.pad, -0.35, 0.07, 0);                    // concrete pad
+box(0.34, 0.22, 0.34, M.dark, 0, 0.25, 0);                      // casing support
+
+/* volute casing: cylinder axis along z, ghost front cover so impeller shows */
+const casing = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.36, 40), M.casing);
+casing.rotation.x = Math.PI / 2;
+casing.position.set(0, 0.78, 0);
+casing.castShadow = true; casing.receiveShadow = true;
+scene.add(casing);
+const casingFront = new THREE.Mesh(new THREE.CircleGeometry(0.58, 40), M.ghost);
+casingFront.position.set(0, 0.78, 0.185);
+scene.add(casingFront);
+const casingRim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.045, 10, 48), M.steel);
+casingRim.position.set(0, 0.78, 0.185);
+casingRim.castShadow = true;
+scene.add(casingRim);
+cyl(0.10, 0.12, 0.25, M.pipe, 0, 1.38, 0);                      // outlet neck
+/* water inside the casing: appears when primed (beat 4) */
+const casingWaterMat = std({ color: 0x2f7fd0, transparent: true, opacity: 0, roughness: 0.15 });
+const casingWater = new THREE.Mesh(new THREE.CircleGeometry(0.52, 32), casingWaterMat);
+casingWater.position.set(0, 0.78, 0.02);
+scene.add(casingWater);
+
+/* impeller: blue disc + 6 curved vanes + hub + dark eye */
+const impeller = new THREE.Group();
+impeller.position.set(0, 0.78, 0.10);
+scene.add(impeller);
+const impDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 40), M.impeller);
+impDisc.rotation.x = Math.PI / 2; impDisc.castShadow = true; impeller.add(impDisc);
+const impHub = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 20), M.steel);
+impHub.rotation.x = Math.PI / 2; impHub.position.z = 0.03; impeller.add(impHub);
+for (let i = 0; i < 6; i++) {
+  const vane = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.05, 8, 16, 1.25), M.impeller);
+  vane.position.z = 0.045;
+  vane.rotation.z = i * Math.PI / 3;
+  vane.castShadow = true;
+  impeller.add(vane);
+}
+const impEye = new THREE.Mesh(new THREE.CircleGeometry(0.13, 24), M.dark);
+impEye.position.z = 0.09; impeller.add(impEye);
+/* low-pressure glow at the impeller eye (beat 3) */
+const glowMat = new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0 });
+const lowGlow = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), glowMat);
+lowGlow.position.set(0, 0.78, 0.13);
+scene.add(lowGlow);
+
+/* motor: orange cylinder + fins + end cap + terminal box + feet + shaft */
+const motor = new THREE.Group();
+motor.position.set(-1.05, 0.78, 0);
+scene.add(motor);
+const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.0, 32), M.orange);
+motorBody.rotation.z = Math.PI / 2; motorBody.castShadow = true; motor.add(motorBody);
+for (let i = 0; i < 10; i++) {
+  const a = i * Math.PI / 5;
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.09), M.orange);
+  fin.position.set(0, Math.cos(a) * 0.36, Math.sin(a) * 0.36);
+  fin.rotation.x = -a;
+  fin.castShadow = true;
+  motor.add(fin);
+}
+const motorCap = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.14, 28), M.dark);
+motorCap.rotation.z = Math.PI / 2; motorCap.position.x = -0.56; motor.add(motorCap);
+box(0.3, 0.14, 0.22, M.dark, -1.05, 1.16, 0);                   // terminal box
+box(0.18, 0.3, 0.3, M.dark, -1.35, 0.29, 0);                    // feet
+box(0.18, 0.3, 0.3, M.dark, -0.75, 0.29, 0);
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.55, 16), M.steel);
+shaft.rotation.z = Math.PI / 2; shaft.position.set(-0.32, 0.78, 0); scene.add(shaft);
+
+/* pressure switch on top of the casing + indicator lamp */
+box(0.10, 0.08, 0.10, M.dark, 0.28, 1.39, 0);
+const switchBox = box(0.24, 0.18, 0.18, M.steel, 0.28, 1.50, 0);
+const leverPivot = new THREE.Group();
+leverPivot.position.set(0.28, 1.60, 0.10);
+scene.add(leverPivot);
+const lever = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.20, 0.04), M.orange);
+lever.position.y = 0.08; lever.castShadow = true; leverPivot.add(lever);
+const lampMat = std({ color: 0xff3b30, emissive: 0xff3b30, emissiveIntensity: 2.5 });
+const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), lampMat);
+lamp.position.set(0.28, 1.50, 0.11); scene.add(lamp);
+
+/* priming funnel on the casing top + jug that pours in beat 4 */
+const funnel = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 24, 1, true), M.brass);
+funnel.material = M.brass.clone(); funnel.material.side = THREE.DoubleSide;
+funnel.rotation.x = Math.PI; funnel.position.set(-0.30, 1.44, 0.10);
+funnel.castShadow = true; scene.add(funnel);
+const jug = new THREE.Group();
+jug.position.set(-0.52, 2.05, 0.15);
+jug.rotation.z = -0.5;
+scene.add(jug);
+const jugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.30, 20), M.blue);
+jugBody.castShadow = true; jug.add(jugBody);
+const jugSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.22, 12), M.blue);
+jugSpout.rotation.z = 1.1; jugSpout.position.set(0.16, 0.08, 0); jug.add(jugSpout);
+const streamMat = std({ color: 0x2f7fd0, transparent: true, opacity: 0, roughness: 0.1 });
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 12), streamMat);
+stream.position.set(-0.38, 1.68, 0.12);
+scene.add(stream);
+
+/* ================= PIPES ================= */
+/* suction: well -> behind the pump -> back of casing */
+const suction = tube([
+  V(-1.7, 0.28, 0.35), V(-1.7, 1.2, 0.35), V(-1.65, 1.7, 0.1),
+  V(-1.2, 1.85, -0.3), V(-0.5, 1.5, -0.45), V(-0.15, 1.05, -0.3),
+  V(0, 0.78, -0.2)
+], 0.08, M.pipe);
+/* discharge: casing top -> up -> rooftop tank */
+const discharge = tube([
+  V(0, 1.28, 0), V(0, 2.2, -0.05), V(0, 3.05, -0.2),
+  V(0.7, 3.32, -0.5), V(1.4, 3.3, -0.7), V(1.75, 3.18, -0.85)
+], 0.09, M.pipe);
+/* water rising inside the vertical discharge run (beat 1) */
+const discFillGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.8, 16);
+discFillGeo.translate(0, 0.9, 0);
+const discFill = new THREE.Mesh(discFillGeo, M.waterBlue);
+discFill.position.set(0, 1.3, 0);
+scene.add(discFill);
+
+/* ================= PARTICLES ================= */
+/* water flung from the impeller centre to the rim (beat 3) */
+const flingMat = new THREE.MeshBasicMaterial({ color: 0x2f8fff, transparent: true, opacity: 0 });
+const fling = [];
+for (let i = 0; i < 24; i++) {
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), flingMat);
+  scene.add(p); fling.push(p);
+}
+/* flow dots along the pipes */
+const flowDots = [];
+function addFlow(curve, count, speed, color) {
+  for (let i = 0; i < count; i++) {
+    const mat = new THREE.MeshBasicMaterial({ color });
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), mat);
+    scene.add(d);
+    flowDots.push({ curve, off: i / count, speed, mesh: d });
+  }
+}
+addFlow(discharge.curve, 5, 0.28, 0x2f8fff);
+addFlow(suction.curve, 4, 0.30, 0x2f8fff);
+/* priming bubbles (beat 4) */
+const bubbleMat = std({ color: 0xbfe0f5, transparent: true, opacity: 0, roughness: 0.1 });
+const bubbles = [];
+for (let i = 0; i < 8; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), bubbleMat);
+  scene.add(b); bubbles.push(b);
+}
+
+/* ================= DRESSING: bush + clouds ================= */
+const bush1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), M.leaf);
+bush1.position.set(1.35, 0.18, 0.95); bush1.castShadow = true; scene.add(bush1);
+const bush2 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), M.leaf);
+bush2.position.set(1.62, 0.13, 0.78); bush2.castShadow = true; scene.add(bush2);
+function cloud(x, y, z, s) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z); g.scale.setScalar(s);
+  for (const [dx, dy, r] of [[0, 0, 0.32], [0.34, -0.05, 0.24], [-0.32, -0.06, 0.22]]) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 14), M.cloud);
+    m.position.set(dx, dy, 0); m.scale.y = 0.55; g.add(m);
+  }
+  scene.add(g);
+}
+cloud(-1.4, 5.2, -3.5, 1.0);
+cloud(1.9, 5.6, -4.0, 1.2);
+cloud(0.2, 4.9, -4.6, 0.8);
+
+/* ================= STEP DATA / LABELS / CAPTIONS ================= */
+const STEPS = [
+  { caption: 'Air sumur naik sendiri ke tangki.', fact: 'Pompa sentrifugal sumur dangkal' },
+  { caption: 'Motor memutar impeller.', fact: 'Impeller = kipas bersirip' },
+  { caption: 'Air terhisap masuk.', fact: 'Tekanan atmosfer mendorong air' },
+  { caption: 'Dipancing dulu, katup menahan air.', fact: 'Udara terlalu ringan untuk dilempar' },
+  { caption: 'Sederhana, tapi pintar.', fact: 'Pompa mati otomatis saat penuh' },
+];
+/* anchor() returns a world [x, y, z]; steps = [firstBeat, lastBeat] inclusive */
+const LABELS = [
+  { text: 'Tangki air', tone: 'blue', steps: [0, 0], anchor: () => [2.0, 3.62, -0.9] },
+  { text: 'Motor listrik', tone: 'orange', steps: [1, 1], anchor: () => [-1.05, 1.28, 0.1] },
+  { text: 'Impeller', tone: 'blue', steps: [1, 1], anchor: () => [0.38, 0.42, 0.2] },
+  { text: 'Tekanan rendah', tone: 'blue', steps: [2, 2], anchor: () => [0, 0.78, 0.3] },
+  { text: 'Pipa hisap', tone: 'blue', steps: [2, 2], anchor: () => [-0.95, 1.72, -0.35] },
+  { text: 'Air pancingan', tone: 'blue', steps: [3, 3], anchor: () => [-0.30, 1.62, 0.10] },
+  { text: 'Katup kaki (tusen klep)', tone: 'blue', steps: [3, 3], anchor: () => [-1.7, 0.48, 0.35] },
+  { text: 'Saklar tekanan', tone: 'orange', steps: [4, 4], anchor: () => [0.28, 1.72, 0] },
+];
+const labelsLayer = document.getElementById('labels');
+for (const L of LABELS) {
+  const dot = document.createElement('div');
+  dot.className = 'dot ' + L.tone;
+  const chip = document.createElement('div');
+  chip.className = 'lbl ' + L.tone;
+  chip.textContent = L.text;
+  labelsLayer.appendChild(dot);
+  labelsLayer.appendChild(chip);
+  L.dot = dot; L.chip = chip;
+}
+const captionEl = document.getElementById('caption');
+const factEl = document.getElementById('fact');
+
+/* ================= CAMERA KEYS ================= */
+const CAM_AZ   = [[0, 0.10], [4, 0.10], [6, 0.35], [12, 0.38], [18, 0.25], [24, 0.10], [30, 0.10]];
+const CAM_DIST = [[0, 12.5], [4, 12.5], [6, 6.4],  [12, 6.4],  [18, 8.2],  [24, 12.5], [30, 12.5]];
+const CAM_TX   = [[0, 0.35], [4, 0.35], [6, -0.35], [12, -0.35],[18, -0.75], [24, 0.35], [30, 0.35]];
+const CAM_TY   = [[0, 2.0],  [4, 2.0],  [6, 0.95],  [12, 0.95], [18, 1.0],  [24, 2.0],  [30, 2.0]];
+
+/* impeller spin angle: ramp-in 6-7 s, constant ~26 rad/s, ramp-out 26.5-28 s, then stopped */
+function spinAngle(t) {
+  const R = 26;
+  const ssInt = x => x * x * x - 0.5 * x * x * x * x; /* integral of smoothstep 0..x */
+  let a = 0;
+  if (t > 6) a += ssInt(Math.min((t - 6) / 1, 1));
+  a += Math.max(0, Math.min(t, 26.5) - 7);
+  if (t > 26.5) {
+    const x = Math.min((t - 26.5) / 1.5, 1);
+    a += 1.5 * (x - ssInt(x));
+  }
+  return R * a;
+}
+
+/* ================= renderAt(t): the ONLY thing that draws ================= */
+const projV = new THREE.Vector3();
+let lastStep = -1;
+let lastT = 0;
+
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, 30);
+  lastT = t;
+  const beat = Math.min(4, Math.floor(t / 6));
+
+  /* ---- camera: slow cinematic moves, framed per beat ---- */
+  const az = keyLerp(CAM_AZ, t), dist = keyLerp(CAM_DIST, t);
+  const tx = keyLerp(CAM_TX, t), ty = keyLerp(CAM_TY, t), el = 0.10;
+  camera.position.set(
+    tx + Math.sin(az) * dist * Math.cos(el),
+    ty + Math.sin(el) * dist,
+    Math.cos(az) * dist * Math.cos(el));
+  camera.lookAt(tx, ty, 0);
+
+  /* ---- impeller spin (runs beats 2-4, stops after the switch clicks) ---- */
+  impeller.rotation.z = -spinAngle(t);
+
+  /* ---- tank fills in beat 5 ---- */
+  const tankFill = 0.3 + 0.7 * ss((t - 24) / 4);
+  tankWater.scale.y = Math.max(0.001, tankFill);
+
+  /* ---- water rising in the discharge pipe (beat 1), stays full after ---- */
+  discFill.scale.y = Math.max(0.001, ss((t - 0.3) / 4.5));
+
+  /* ---- well water gently bobs ---- */
+  wellWater.position.y = 0.42 + 0.008 * Math.sin(t * 1.4);
+
+  /* ---- flow dots: discharge flows beats 1, 3, 5; suction flows beats 3-5 ---- */
+  const flowD = Math.max(env(t, 0, 0.4, 5.6, 6.2), env(t, 12, 12.3, 17.7, 18.2), env(t, 24, 24.3, 29.5, 30));
+  const flowS = env(t, 12, 12.3, 29.5, 30);
+  for (let i = 0; i < flowDots.length; i++) {
+    const d = flowDots[i];
+    const isDischarge = d.curve === discharge.curve;
+    const vis = isDischarge ? flowD : flowS;
+    const uu = ((t * d.speed) + d.off) % 1;
+    d.curve.getPointAt(uu, projV);
+    d.mesh.position.copy(projV);
+    d.mesh.visible = vis > 0.02;
+  }
+
+  /* ---- beat 3: water flung from the impeller centre to the rim ---- */
+  const flingEnv = env(t, 12, 12.3, 17.7, 18);
+  flingMat.opacity = 0.95 * flingEnv;
+  for (let i = 0; i < fling.length; i++) {
+    const ph = (t * 1.4 + i / fling.length) % 1;
+    const ang = i * 0.9 + t * 2.0;
+    const r = 0.10 + ph * 0.34;
+    fling[i].position.set(Math.cos(ang) * r, 0.78 + Math.sin(ang) * r, 0.16);
+    fling[i].visible = flingEnv > 0.01;
+  }
+  /* low-pressure glow at the impeller eye */
+  glowMat.opacity = 0.55 * flingEnv * (0.75 + 0.25 * Math.sin(t * 6));
+  lowGlow.scale.setScalar(1 + 0.15 * Math.sin(t * 6));
+  bluePt.intensity = 1.4 * flingEnv;
+
+  /* ---- beat 4: priming — jug pours, bubbles escape, casing fills, flap closes ---- */
+  const jugEnv = env(t, 18, 18.4, 22.6, 23.4);
+  jug.scale.setScalar(Math.max(0.001, jugEnv));
+  streamMat.opacity = 0.85 * env(t, 18.4, 18.8, 22.2, 23);
+  bubbleMat.opacity = 0.9 * env(t, 18.6, 19, 23, 24);
+  for (let i = 0; i < bubbles.length; i++) {
+    const ph = (t * 0.5 + hash(i) * 1.2) % 1.2;
+    bubbles[i].position.set(
+      -0.30 + 0.18 * Math.sin(i * 3.1 + t * 1.3),
+      1.45 + ph * 0.7,
+      0.10 + 0.08 * Math.cos(i * 2.3 + t));
+    bubbles[i].visible = bubbleMat.opacity > 0.01;
+  }
+  casingWaterMat.opacity = 0.65 * ss((t - 18) / 4);
+  flapPivot.rotation.x = lerp(1.35, 0, ss((t - 19) / 2.5));
+
+  /* ---- beat 5: pressure switch clicks at ~27 s, lamp goes out ---- */
+  leverPivot.rotation.x = -1.1 * ss((t - 27) / 0.5);
+  lampMat.emissiveIntensity = t < 27 ? 2.5 : 0.15;
+
+  renderer.render(scene, camera);
+
+  /* ---- HTML overlays ---- */
+  if (beat !== lastStep) {
+    captionEl.textContent = STEPS[beat].caption;
+    factEl.innerHTML = STEPS[beat].fact;
+    lastStep = beat;
+  }
+  stage.classList.toggle('show-stats', t >= 27);
+  const rect = canvas.getBoundingClientRect();
+  for (const L of LABELS) {
+    const inStep = beat >= L.steps[0] && beat <= L.steps[1];
+    const fIn = ss((t - beat * 6) / 0.4);
+    const fOut = 1 - ss((t - (beat * 6 + 5.6)) / 0.4);
+    const op = inStep ? Math.min(fIn, fOut) : 0;
+    if (op <= 0.01) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const a = L.anchor();
+    projV.set(a[0], a[1], a[2]).project(camera);
+    if (projV.z > 1) { L.dot.style.opacity = 0; L.chip.style.opacity = 0; continue; }
+    const px = (projV.x * 0.5 + 0.5) * rect.width;
+    const py = (-projV.y * 0.5 + 0.5) * rect.height;
+    L.dot.style.left = px + 'px'; L.dot.style.top = py + 'px'; L.dot.style.opacity = op;
+    L.chip.style.left = px + 'px'; L.chip.style.top = py + 'px'; L.chip.style.opacity = op;
+  }
+  const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
+  clockEl.textContent = mins + ':' + String(secs).padStart(2, '0') + ' / 0:30';
+};
+
+/* ================= UI: resize / scrub / preview / export ================= */
+const clockEl = document.getElementById('clock');
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnExport = document.getElementById('btnExport');
+
+function fitOverlay() {
+  const w = stage.clientWidth;
+  stage.style.setProperty('--u', (w / 1080).toFixed(4));
+}
+window.addEventListener('resize', () => { fitOverlay(); renderAt(lastT); });
+fitOverlay();
+
+scrub.addEventListener('input', () => { stopPreview(); renderAt(parseFloat(scrub.value)); });
+
+let previewRAF = null;
+function stopPreview() {
+  if (previewRAF !== null) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+  btnPreview.innerHTML = '&#9654; Preview';
+}
+function startPreview() {
+  stopPreview();
+  btnPreview.innerHTML = '&#9209; Stop';
+  const t0 = performance.now();
+  const loop = now => {
+    const t = (now - t0) / 1000;
+    if (t >= 30) { renderAt(30); scrub.value = 30; stopPreview(); statusEl.textContent = 'Preview finished \u2014 30 s.'; return; }
+    renderAt(t);
+    scrub.value = t;
+    previewRAF = requestAnimationFrame(loop);
+  };
+  previewRAF = requestAnimationFrame(loop);
+}
+btnPreview.addEventListener('click', () => {
+  if (previewRAF !== null) { stopPreview(); statusEl.textContent = 'Preview stopped at ' + lastT.toFixed(1) + ' s.'; }
+  else startPreview();
+});
+
+/* export format, labelled honestly */
+const MP4_MIME = 'video/mp4;codecs="avc1.42E01E"';
+const WEBM_MIME = 'video/webm;codecs=vp9';
+let exportMime = null, exportExt = 'mp4';
+if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(MP4_MIME)) {
+  exportMime = MP4_MIME; exportExt = 'mp4';
+} else if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(WEBM_MIME)) {
+  exportMime = WEBM_MIME; exportExt = 'webm';
+  btnExport.textContent = 'Export video (WebM \u2014 MP4 not supported here)';
+}
+let exporting = false;
+async function exportMP4() {
+  if (exporting) return;
+  if (!exportMime) { statusEl.textContent = 'This browser cannot record video (no supported MediaRecorder format).'; return; }
+  exporting = true;
+  stopPreview();
+  btnExport.disabled = true; btnPreview.disabled = true;
+  try {
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 14_000_000 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => { rec.onstop = res; });
+    rec.start(250);
+    const FPS = 30, N = 30 * FPS;
+    for (let i = 0; i <= N; i++) {
+      renderAt(i / FPS);
+      track.requestFrame();
+      if (i % 30 === 0) {
+        statusEl.textContent = 'Exporting frame ' + i + ' / ' + N + ' (' + exportExt.toUpperCase() + ') \u2026';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    rec.stop();
+    await stopped;
+    const blob = new Blob(chunks, { type: exportMime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pompa-air-30s.' + exportExt;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    statusEl.textContent = 'Export done \u2014 ' + (blob.size / 1_048_576).toFixed(1) + ' MB ' + exportExt.toUpperCase() +
+      ' (3D canvas only; HTML title, labels, captions and stats are preview overlays \u2014 add them in post).';
+  } catch (err) {
+    statusEl.textContent = 'Export failed: ' + (err && err.message ? err.message : err);
+  } finally {
+    exporting = false;
+    btnExport.disabled = false; btnPreview.disabled = false;
+  }
+}
+btnExport.addEventListener('click', exportMP4);
+
+renderAt(0);
+</script>
+</body>
+</html>
