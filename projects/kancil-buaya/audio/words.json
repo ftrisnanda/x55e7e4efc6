@@ -1,0 +1,404 @@
+[
+ {
+  "word": "Di",
+  "start": 0.6,
+  "end": 0.752,
+  "line": "v01"
+ },
+ {
+  "word": "tepi",
+  "start": 0.752,
+  "end": 1.055,
+  "line": "v01"
+ },
+ {
+  "word": "sungai",
+  "start": 1.055,
+  "end": 1.51,
+  "line": "v01"
+ },
+ {
+  "word": "yang",
+  "start": 1.51,
+  "end": 1.814,
+  "line": "v01"
+ },
+ {
+  "word": "lebar,",
+  "start": 1.814,
+  "end": 2.269,
+  "line": "v01"
+ },
+ {
+  "word": "hiduplah",
+  "start": 2.269,
+  "end": 2.875,
+  "line": "v01"
+ },
+ {
+  "word": "seekor",
+  "start": 2.875,
+  "end": 3.331,
+  "line": "v01"
+ },
+ {
+  "word": "kancil",
+  "start": 3.331,
+  "end": 3.786,
+  "line": "v01"
+ },
+ {
+  "word": "yang",
+  "start": 3.786,
+  "end": 4.089,
+  "line": "v01"
+ },
+ {
+  "word": "cerdik.",
+  "start": 4.089,
+  "end": 4.62,
+  "line": "v01"
+ },
+ {
+  "word": "Suatu",
+  "start": 9.0,
+  "end": 9.26,
+  "line": "v02"
+ },
+ {
+  "word": "pagi,",
+  "start": 9.26,
+  "end": 10.0,
+  "line": "v02"
+ },
+ {
+  "word": "Kancil",
+  "start": 10.16,
+  "end": 10.6,
+  "line": "v02"
+ },
+ {
+  "word": "melihat",
+  "start": 10.6,
+  "end": 11.02,
+  "line": "v02"
+ },
+ {
+  "word": "timun",
+  "start": 11.02,
+  "end": 11.44,
+  "line": "v02"
+ },
+ {
+  "word": "segar",
+  "start": 11.44,
+  "end": 11.82,
+  "line": "v02"
+ },
+ {
+  "word": "di",
+  "start": 11.82,
+  "end": 11.96,
+  "line": "v02"
+ },
+ {
+  "word": "seberang",
+  "start": 11.96,
+  "end": 12.4,
+  "line": "v02"
+ },
+ {
+  "word": "sungai.",
+  "start": 12.4,
+  "end": 12.86,
+  "line": "v02"
+ },
+ {
+  "word": "Tapi",
+  "start": 14.0,
+  "end": 14.24,
+  "line": "v03"
+ },
+ {
+  "word": "sungainya",
+  "start": 14.24,
+  "end": 14.68,
+  "line": "v03"
+ },
+ {
+  "word": "dalam,",
+  "start": 14.68,
+  "end": 15.24,
+  "line": "v03"
+ },
+ {
+  "word": "dan",
+  "start": 15.56,
+  "end": 16.02,
+  "line": "v03"
+ },
+ {
+  "word": "di",
+  "start": 16.02,
+  "end": 16.44,
+  "line": "v03"
+ },
+ {
+  "word": "dalamnya",
+  "start": 16.44,
+  "end": 16.92,
+  "line": "v03"
+ },
+ {
+  "word": "tinggal",
+  "start": 16.92,
+  "end": 17.28,
+  "line": "v03"
+ },
+ {
+  "word": "buaya-buaya",
+  "start": 17.28,
+  "end": 17.66,
+  "line": "v03"
+ },
+ {
+  "word": "besar.",
+  "start": 17.66,
+  "end": 18.22,
+  "line": "v03"
+ },
+ {
+  "word": "Lalu",
+  "start": 19.0,
+  "end": 19.324,
+  "line": "v04"
+ },
+ {
+  "word": "Kancil",
+  "start": 19.324,
+  "end": 19.809,
+  "line": "v04"
+ },
+ {
+  "word": "mendapat",
+  "start": 19.809,
+  "end": 20.456,
+  "line": "v04"
+ },
+ {
+  "word": "akal,",
+  "start": 20.456,
+  "end": 20.86,
+  "line": "v04"
+ },
+ {
+  "word": "dan",
+  "start": 20.86,
+  "end": 21.103,
+  "line": "v04"
+ },
+ {
+  "word": "memanggil",
+  "start": 21.103,
+  "end": 21.831,
+  "line": "v04"
+ },
+ {
+  "word": "para",
+  "start": 21.831,
+  "end": 22.155,
+  "line": "v04"
+ },
+ {
+  "word": "buaya.",
+  "start": 22.155,
+  "end": 22.64,
+  "line": "v04"
+ },
+ {
+  "word": "Berbarislah!",
+  "start": 28.0,
+  "end": 28.97,
+  "line": "v05"
+ },
+ {
+  "word": "Aku",
+  "start": 28.97,
+  "end": 29.212,
+  "line": "v05"
+ },
+ {
+  "word": "akan",
+  "start": 29.212,
+  "end": 29.535,
+  "line": "v05"
+ },
+ {
+  "word": "menghitung",
+  "start": 29.535,
+  "end": 30.343,
+  "line": "v05"
+ },
+ {
+  "word": "kalian",
+  "start": 30.343,
+  "end": 30.828,
+  "line": "v05"
+ },
+ {
+  "word": "untuk",
+  "start": 30.828,
+  "end": 31.232,
+  "line": "v05"
+ },
+ {
+  "word": "Raja",
+  "start": 31.232,
+  "end": 31.555,
+  "line": "v05"
+ },
+ {
+  "word": "Hutan.",
+  "start": 31.555,
+  "end": 32.04,
+  "line": "v05"
+ },
+ {
+  "word": "Satu!",
+  "start": 33.0,
+  "end": 33.56,
+  "line": "n1"
+ },
+ {
+  "word": "Dua!",
+  "start": 35.2,
+  "end": 35.64,
+  "line": "n2"
+ },
+ {
+  "word": "Tiga!",
+  "start": 37.4,
+  "end": 37.78,
+  "line": "n3"
+ },
+ {
+  "word": "Empat!",
+  "start": 39.6,
+  "end": 40.06,
+  "line": "n4"
+ },
+ {
+  "word": "Lima!",
+  "start": 41.8,
+  "end": 42.12,
+  "line": "n5"
+ },
+ {
+  "word": "Enam!",
+  "start": 44.0,
+  "end": 44.42,
+  "line": "n6"
+ },
+ {
+  "word": "Sampai",
+  "start": 46.5,
+  "end": 46.98,
+  "line": "v07"
+ },
+ {
+  "word": "di",
+  "start": 46.98,
+  "end": 47.08,
+  "line": "v07"
+ },
+ {
+  "word": "seberang,",
+  "start": 47.08,
+  "end": 47.58,
+  "line": "v07"
+ },
+ {
+  "word": "Kancil",
+  "start": 47.78,
+  "end": 48.2,
+  "line": "v07"
+ },
+ {
+  "word": "menggigit",
+  "start": 48.2,
+  "end": 48.7,
+  "line": "v07"
+ },
+ {
+  "word": "timunnya.",
+  "start": 48.7,
+  "end": 49.28,
+  "line": "v07"
+ },
+ {
+  "word": "Krek!",
+  "start": 49.68,
+  "end": 50.12,
+  "line": "v07"
+ },
+ {
+  "word": "Para",
+  "start": 51.0,
+  "end": 51.22,
+  "line": "v08"
+ },
+ {
+  "word": "buaya",
+  "start": 51.22,
+  "end": 51.62,
+  "line": "v08"
+ },
+ {
+  "word": "baru",
+  "start": 51.62,
+  "end": 51.98,
+  "line": "v08"
+ },
+ {
+  "word": "sadar:",
+  "start": 51.98,
+  "end": 52.44,
+  "line": "v08"
+ },
+ {
+  "word": "mereka",
+  "start": 52.8,
+  "end": 53.2,
+  "line": "v08"
+ },
+ {
+  "word": "sudah",
+  "start": 53.2,
+  "end": 53.46,
+  "line": "v08"
+ },
+ {
+  "word": "ditipu!",
+  "start": 53.46,
+  "end": 54.16,
+  "line": "v08"
+ },
+ {
+  "word": "Akal",
+  "start": 56.2,
+  "end": 56.62,
+  "line": "v09"
+ },
+ {
+  "word": "mengalahkan",
+  "start": 56.62,
+  "end": 57.0,
+  "line": "v09"
+ },
+ {
+  "word": "kekuatan.",
+  "start": 57.0,
+  "end": 57.66,
+  "line": "v09"
+ }
+]

@@ -1,0 +1,81 @@
+[Script Info]
+Title: Kancil dan Buaya captions
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,DejaVu Sans,54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,40,40,120,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.60,0:00:01.04,Caption,,0,0,0,,{\c&H1ED2FF&}Di{\c&HFFFFFF&} tepi sungai
+Dialogue: 0,0:00:01.04,0:00:01.30,Caption,,0,0,0,,Di {\c&H1ED2FF&}tepi{\c&HFFFFFF&} sungai
+Dialogue: 0,0:00:01.30,0:00:01.68,Caption,,0,0,0,,Di tepi {\c&H1ED2FF&}sungai{\c&HFFFFFF&}
+Dialogue: 0,0:00:01.68,0:00:01.78,Caption,,0,0,0,,{\c&H1ED2FF&}Yang{\c&HFFFFFF&} lebar, hiduplah
+Dialogue: 0,0:00:01.78,0:00:02.56,Caption,,0,0,0,,Yang {\c&H1ED2FF&}lebar,{\c&HFFFFFF&} hiduplah
+Dialogue: 0,0:00:02.56,0:00:03.06,Caption,,0,0,0,,Yang lebar, {\c&H1ED2FF&}hiduplah{\c&HFFFFFF&}
+Dialogue: 0,0:00:03.06,0:00:03.54,Caption,,0,0,0,,{\c&H1ED2FF&}Seekor{\c&HFFFFFF&} kancil yang
+Dialogue: 0,0:00:03.54,0:00:03.94,Caption,,0,0,0,,Seekor {\c&H1ED2FF&}kancil{\c&HFFFFFF&} yang
+Dialogue: 0,0:00:03.94,0:00:04.14,Caption,,0,0,0,,Seekor kancil {\c&H1ED2FF&}yang{\c&HFFFFFF&}
+Dialogue: 0,0:00:04.14,0:00:04.89,Caption,,0,0,0,,{\c&H1ED2FF&}Cerdik.{\c&HFFFFFF&}
+Dialogue: 0,0:00:09.00,0:00:09.64,Caption,,0,0,0,,{\c&H1ED2FF&}Suatu{\c&HFFFFFF&} pagi, Kancil
+Dialogue: 0,0:00:09.64,0:00:10.52,Caption,,0,0,0,,Suatu {\c&H1ED2FF&}pagi,{\c&HFFFFFF&} Kancil
+Dialogue: 0,0:00:10.52,0:00:11.00,Caption,,0,0,0,,Suatu pagi, {\c&H1ED2FF&}Kancil{\c&HFFFFFF&}
+Dialogue: 0,0:00:11.00,0:00:11.52,Caption,,0,0,0,,{\c&H1ED2FF&}Melihat{\c&HFFFFFF&} timun segar
+Dialogue: 0,0:00:11.52,0:00:11.86,Caption,,0,0,0,,Melihat {\c&H1ED2FF&}timun{\c&HFFFFFF&} segar
+Dialogue: 0,0:00:11.86,0:00:12.32,Caption,,0,0,0,,Melihat timun {\c&H1ED2FF&}segar{\c&HFFFFFF&}
+Dialogue: 0,0:00:12.32,0:00:12.68,Caption,,0,0,0,,{\c&H1ED2FF&}Di{\c&HFFFFFF&} seberang sungai.
+Dialogue: 0,0:00:12.68,0:00:13.10,Caption,,0,0,0,,Di {\c&H1ED2FF&}seberang{\c&HFFFFFF&} sungai.
+Dialogue: 0,0:00:13.10,0:00:14.00,Caption,,0,0,0,,Di seberang {\c&H1ED2FF&}sungai.{\c&HFFFFFF&}
+Dialogue: 0,0:00:14.00,0:00:14.68,Caption,,0,0,0,,{\c&H1ED2FF&}Tapi{\c&HFFFFFF&} sungainya dalam,
+Dialogue: 0,0:00:14.68,0:00:15.44,Caption,,0,0,0,,Tapi {\c&H1ED2FF&}sungainya{\c&HFFFFFF&} dalam,
+Dialogue: 0,0:00:15.44,0:00:16.20,Caption,,0,0,0,,Tapi sungainya {\c&H1ED2FF&}dalam,{\c&HFFFFFF&}
+Dialogue: 0,0:00:16.20,0:00:16.48,Caption,,0,0,0,,{\c&H1ED2FF&}Dan{\c&HFFFFFF&} di dalamnya
+Dialogue: 0,0:00:16.48,0:00:17.24,Caption,,0,0,0,,Dan {\c&H1ED2FF&}di{\c&HFFFFFF&} dalamnya
+Dialogue: 0,0:00:17.24,0:00:17.86,Caption,,0,0,0,,Dan di {\c&H1ED2FF&}dalamnya{\c&HFFFFFF&}
+Dialogue: 0,0:00:17.86,0:00:18.18,Caption,,0,0,0,,{\c&H1ED2FF&}Tinggal{\c&HFFFFFF&} buaya-buaya besar.
+Dialogue: 0,0:00:18.18,0:00:18.50,Caption,,0,0,0,,Tinggal {\c&H1ED2FF&}buaya-buaya{\c&HFFFFFF&} besar.
+Dialogue: 0,0:00:18.50,0:00:19.00,Caption,,0,0,0,,Tinggal buaya-buaya {\c&H1ED2FF&}besar.{\c&HFFFFFF&}
+Dialogue: 0,0:00:19.00,0:00:19.80,Caption,,0,0,0,,{\c&H1ED2FF&}Lalu{\c&HFFFFFF&} Kancil mendapat
+Dialogue: 0,0:00:19.80,0:00:20.48,Caption,,0,0,0,,Lalu {\c&H1ED2FF&}Kancil{\c&HFFFFFF&} mendapat
+Dialogue: 0,0:00:20.48,0:00:20.90,Caption,,0,0,0,,Lalu Kancil {\c&H1ED2FF&}mendapat{\c&HFFFFFF&}
+Dialogue: 0,0:00:20.90,0:00:21.56,Caption,,0,0,0,,{\c&H1ED2FF&}Akal,{\c&HFFFFFF&} dan memanggil
+Dialogue: 0,0:00:21.56,0:00:22.02,Caption,,0,0,0,,Akal, {\c&H1ED2FF&}dan{\c&HFFFFFF&} memanggil
+Dialogue: 0,0:00:22.02,0:00:22.74,Caption,,0,0,0,,Akal, dan {\c&H1ED2FF&}memanggil{\c&HFFFFFF&}
+Dialogue: 0,0:00:22.74,0:00:23.04,Caption,,0,0,0,,{\c&H1ED2FF&}Para{\c&HFFFFFF&} buaya.
+Dialogue: 0,0:00:23.04,0:00:23.69,Caption,,0,0,0,,Para {\c&H1ED2FF&}buaya.{\c&HFFFFFF&}
+Dialogue: 0,0:00:28.00,0:00:29.64,Caption,,0,0,0,,{\c&H1ED2FF&}Berbarislah!{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.64,0:00:29.90,Caption,,0,0,0,,{\c&H1ED2FF&}Aku{\c&HFFFFFF&} akan menghitung
+Dialogue: 0,0:00:29.90,0:00:30.16,Caption,,0,0,0,,Aku {\c&H1ED2FF&}akan{\c&HFFFFFF&} menghitung
+Dialogue: 0,0:00:30.16,0:00:30.66,Caption,,0,0,0,,Aku akan {\c&H1ED2FF&}menghitung{\c&HFFFFFF&}
+Dialogue: 0,0:00:30.66,0:00:31.04,Caption,,0,0,0,,{\c&H1ED2FF&}Kalian{\c&HFFFFFF&} untuk Raja
+Dialogue: 0,0:00:31.04,0:00:31.66,Caption,,0,0,0,,Kalian {\c&H1ED2FF&}untuk{\c&HFFFFFF&} Raja
+Dialogue: 0,0:00:31.66,0:00:32.22,Caption,,0,0,0,,Kalian untuk {\c&H1ED2FF&}Raja{\c&HFFFFFF&}
+Dialogue: 0,0:00:32.22,0:00:33.00,Caption,,0,0,0,,{\c&H1ED2FF&}Hutan.{\c&HFFFFFF&}
+Dialogue: 0,0:00:33.00,0:00:34.41,Caption,,0,0,0,,{\c&H1ED2FF&}Satu!{\c&HFFFFFF&}
+Dialogue: 0,0:00:35.20,0:00:36.27,Caption,,0,0,0,,{\c&H1ED2FF&}Dua!{\c&HFFFFFF&}
+Dialogue: 0,0:00:37.40,0:00:38.61,Caption,,0,0,0,,{\c&H1ED2FF&}Tiga!{\c&HFFFFFF&}
+Dialogue: 0,0:00:39.60,0:00:40.73,Caption,,0,0,0,,{\c&H1ED2FF&}Empat!{\c&HFFFFFF&}
+Dialogue: 0,0:00:41.80,0:00:42.51,Caption,,0,0,0,,{\c&H1ED2FF&}Lima!{\c&HFFFFFF&}
+Dialogue: 0,0:00:44.00,0:00:45.13,Caption,,0,0,0,,{\c&H1ED2FF&}Enam!{\c&HFFFFFF&}
+Dialogue: 0,0:00:46.50,0:00:47.30,Caption,,0,0,0,,{\c&H1ED2FF&}Sampai{\c&HFFFFFF&} di seberang,
+Dialogue: 0,0:00:47.30,0:00:47.42,Caption,,0,0,0,,Sampai {\c&H1ED2FF&}di{\c&HFFFFFF&} seberang,
+Dialogue: 0,0:00:47.42,0:00:48.16,Caption,,0,0,0,,Sampai di {\c&H1ED2FF&}seberang,{\c&HFFFFFF&}
+Dialogue: 0,0:00:48.16,0:00:48.74,Caption,,0,0,0,,{\c&H1ED2FF&}Kancil{\c&HFFFFFF&} menggigit timunnya.
+Dialogue: 0,0:00:48.74,0:00:49.38,Caption,,0,0,0,,Kancil {\c&H1ED2FF&}menggigit{\c&HFFFFFF&} timunnya.
+Dialogue: 0,0:00:49.38,0:00:50.28,Caption,,0,0,0,,Kancil menggigit {\c&H1ED2FF&}timunnya.{\c&HFFFFFF&}
+Dialogue: 0,0:00:50.28,0:00:51.00,Caption,,0,0,0,,{\c&H1ED2FF&}Krek!{\c&HFFFFFF&}
+Dialogue: 0,0:00:51.00,0:00:51.44,Caption,,0,0,0,,{\c&H1ED2FF&}Para{\c&HFFFFFF&} buaya baru
+Dialogue: 0,0:00:51.44,0:00:51.92,Caption,,0,0,0,,Para {\c&H1ED2FF&}buaya{\c&HFFFFFF&} baru
+Dialogue: 0,0:00:51.92,0:00:52.18,Caption,,0,0,0,,Para buaya {\c&H1ED2FF&}baru{\c&HFFFFFF&}
+Dialogue: 0,0:00:52.18,0:00:53.18,Caption,,0,0,0,,{\c&H1ED2FF&}Sadar:{\c&HFFFFFF&} mereka sudah
+Dialogue: 0,0:00:53.18,0:00:53.38,Caption,,0,0,0,,Sadar: {\c&H1ED2FF&}mereka{\c&HFFFFFF&} sudah
+Dialogue: 0,0:00:53.38,0:00:54.02,Caption,,0,0,0,,Sadar: mereka {\c&H1ED2FF&}sudah{\c&HFFFFFF&}
+Dialogue: 0,0:00:54.02,0:00:54.99,Caption,,0,0,0,,{\c&H1ED2FF&}Ditipu!{\c&HFFFFFF&}
+Dialogue: 0,0:00:56.20,0:00:56.94,Caption,,0,0,0,,{\c&H1ED2FF&}Akal{\c&HFFFFFF&} mengalahkan kekuatan.
+Dialogue: 0,0:00:56.94,0:00:57.78,Caption,,0,0,0,,Akal {\c&H1ED2FF&}mengalahkan{\c&HFFFFFF&} kekuatan.
+Dialogue: 0,0:00:57.78,0:00:58.57,Caption,,0,0,0,,Akal mengalahkan {\c&H1ED2FF&}kekuatan.{\c&HFFFFFF&}

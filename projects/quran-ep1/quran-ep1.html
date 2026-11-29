@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayat Buat Kamu yang Lagi Stres — QS Ar-Ra'd 13:28 (60 s)</title>
+<style>
+  @font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;src:url('fonts/NotoNaskhArabic-Regular.ttf') format('truetype')}
+  @font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:700;src:url('fonts/NotoNaskhArabic-Bold.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#101216;color:#e8eaed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:18px 12px 36px}
+  .stage{position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;background:#22379a;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .stage canvas{display:block;width:100%;height:100%}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:14px;width:min(100vw - 24px,540px)}
+  .controls button{padding:10px 18px;font-size:16px;border-radius:10px;border:0;background:#c99a3e;color:#1a1405;font-weight:700;cursor:pointer}
+  .scrub{flex:1;accent-color:#c99a3e}
+  .status{font-size:13px;opacity:.75}
+  .hint{font-size:13px;opacity:.6;margin-top:8px;max-width:540px;text-align:center}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+<div class="controls"><button id="playBtn">▶ Putar</button><input id="scrub" class="scrub" type="range" min="0" max="60" step="0.1" value="0"><span class="status" id="status">0.0 s / 60 s</span></div>
+<div class="hint">Gilded Illumination — satu lukisan: malam ultramarine, emas yang menyala, hati yang tenang. Deterministik via <code>window.renderAt(t)</code>.</div>
+<script>
+'use strict';
+/* ============ Gilded Illumination — Ep.1 "Lagi Stres / Cemas", QS Ar-Ra'd 13:28 ============
+   Canvas2D, deterministic renderAt(t). Palette & rules from STYLE.md:
+   flat pigments, firm ink outline, gold = leaf squares (never flat yellow),
+   night = deep ultramarine (never black/grey, never brightened to "day"),
+   light only on gold. Text lives inside the picture (panel + plaque).
+   VO subtitles are NOT drawn here — they are burned in post (one layer only).
+   ===================================================================================== */
+const W = 1080, H = 1920, DURATION = 60;
+window.DURATION = DURATION;
+const cv = document.getElementById('cv');
+const g = cv.getContext('2d');
+
+// ---------- palette (STYLE.md §3) ----------
+const ULTRA = '#22379a', ULTRA_DARK = '#16245e', ULTRA_DEEP = '#101c4a';
+const GOLD_MID = '#c99a3e', GOLD_LIT = '#e8c96a', GOLD_DIM = '#8a6a25';
+const VERMILION = '#c8321f', VERDIGRIS = '#3f8f7a', ROSE = '#d97a8a';
+const INK = '#2a1a10', VELLUM = '#efe2c4', WHITELEAD = '#f4ead2';
+const NIGHT_BLUE = '#1d2f7d';
+
+// ---------- deterministic helpers ----------
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const ss = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const easeIO = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ---------- gold leaf texture (leaf squares + seams + specks) ----------
+const leafCv = document.createElement('canvas'); leafCv.width = 96; leafCv.height = 96;
+{
+  const c = leafCv.getContext('2d');
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const v = rnd(x * 7 + y * 13);
+    const tone = ['#b98d33', '#c99a3e', '#d4a94e', '#bd9138'][Math.floor(v * 4)];
+    c.fillStyle = tone; c.fillRect(x * 24, y * 24, 24, 24);
+    c.fillStyle = 'rgba(255,235,170,.20)'; c.fillRect(x * 24, y * 24, 24, 2);
+    c.fillStyle = 'rgba(90,55,5,.55)'; c.fillRect(x * 24, y * 24 + 22, 24, 2); c.fillRect(x * 24 + 22, y * 24, 2, 24);
+    for (let d = 0; d < 3; d++) { c.fillStyle = 'rgba(120,70,10,.5)'; c.fillRect(x * 24 + 4 + rnd(x * 31 + y * 17 + d * 5) * 16, y * 24 + 4 + rnd(x * 11 + y * 23 + d * 9) * 16, 1.6, 1.6); }
+  }
+}
+const goldPat = g.createPattern(leafCv, 'repeat');
+function goldFill(pathFn, lw) {
+  g.save(); pathFn(); g.fillStyle = goldPat; g.fill();
+  g.strokeStyle = INK; g.lineWidth = lw || 4; g.lineJoin = 'round'; g.stroke(); g.restore();
+}
+function inkStroke(pathFn, lw, col) {
+  g.save(); pathFn(); g.strokeStyle = col || INK; g.lineWidth = lw || 4; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); g.restore();
+}
+// white-lead dots: triads / pearls (STYLE.md §1)
+function pearls(cx, cy, r, n, size) {
+  g.save(); g.fillStyle = WHITELEAD;
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU; g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, size || 3, 0, TAU); g.fill(); }
+  g.restore();
+}
+function dotTriad(x, y, s) {
+  g.save(); g.fillStyle = WHITELEAD;
+  [[0, 0], [-s, s * .8], [s, s * .8]].forEach(p => { g.beginPath(); g.arc(x + p[0], y + p[1], 2.6, 0, TAU); g.fill(); });
+  g.restore();
+}
+
+// ---------- static scenery pieces ----------
+const STARS = [];
+for (let i = 0; i < 90; i++) STARS.push({ x: 30 + rnd(i * 3 + 1) * 1020, y: 40 + rnd(i * 3 + 2) * 980, r: 1.5 + rnd(i * 3 + 3) * 3.2, p: rnd(i * 3 + 4) * TAU });
+function drawStars(t, lit) {
+  for (const s of STARS) {
+    const tw = .55 + .45 * Math.sin(t * 1.4 + s.p);
+    const a = clamp(.25 + lit * .75, 0, 1) * tw;
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = GOLD_LIT;
+    g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill();
+    // 4-point star sparkle on the brightest ones
+    if (s.r > 3.4) { g.strokeStyle = GOLD_LIT; g.lineWidth = 1.6; g.beginPath(); g.moveTo(s.x - s.r * 2.2, s.y); g.lineTo(s.x + s.r * 2.2, s.y); g.moveTo(s.x, s.y - s.r * 2.2); g.lineTo(s.x, s.y + s.r * 2.2); g.stroke(); }
+    g.restore();
+  }
+}
+function scallopCloud(cx, cy, w, col) {
+  g.save(); g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 4; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(cx - w / 2, cy);
+  const n = 6;
+  for (let i = 0; i < n; i++) { const x0 = cx - w / 2 + (i / n) * w, x1 = cx - w / 2 + ((i + 1) / n) * w; g.quadraticCurveTo((x0 + x1) / 2, cy - 34, x1, cy); }
+  g.lineTo(cx + w / 2, cy + 26); g.lineTo(cx - w / 2, cy + 26); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+}
+function spire(x, baseY, h, w, lean, col) {
+  g.save();
+  g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 5; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(x - w / 2, baseY);
+  g.lineTo(x - w / 2 + 6, baseY - h * .42); g.lineTo(x - w * .16, baseY - h * .42);
+  g.lineTo(x - w * .18, baseY - h * .62); g.lineTo(x - w * .07, baseY - h * .62);
+  g.lineTo(x + lean, baseY - h);
+  g.lineTo(x + w * .12, baseY - h * .6); g.lineTo(x + w * .2, baseY - h * .6);
+  g.lineTo(x + w * .18, baseY - h * .4); g.lineTo(x + w / 2, baseY - h * .4);
+  g.lineTo(x + w / 2, baseY); g.closePath(); g.fill(); g.stroke();
+  // rim shade: darker band just inside the outline
+  g.strokeStyle = 'rgba(20,16,60,.45)'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(x - w / 2 + 8, baseY - 6); g.lineTo(x - w / 2 + 8, baseY - h * .45); g.stroke();
+  dotTriad(x - w * .18, baseY - h * .3, 9); dotTriad(x + w * .2, baseY - h * .18, 8);
+  g.restore();
+}
+function drawMountains() {
+  // far range, paler + smaller; near range, darker + taller (no atmosphere, size/overlap only)
+  const far = '#2c4a9e', near = '#1b2f6e';
+  [[120, 300, 150], [330, 380, 120], [560, 320, 170], [790, 400, 130], [990, 300, 140]].forEach((m, i) => spire(m[0], 1330, m[1], m[2], (rnd(i + 40) - .5) * 60, far));
+  [[80, 430, 210], [300, 520, 190], [540, 470, 220], [780, 540, 200], [1010, 430, 190]].forEach((m, i) => spire(m[0], 1420, m[1], m[2], (rnd(i + 80) - .5) * 70, near));
+}
+
+// ---------- the figure: same person, hunched -> upright ----------
+function drawFigure(t, posture, heartGlow) {
+  // posture 0 = membungkuk berat, 1 = duduk tegak tenang
+  const cx = 540, gy = 1650;
+  const headY = lerp(1330, 1280, posture);
+  const shoulderY = lerp(1420, 1390, posture);
+  g.save();
+  // ground shadow (flat, no soft gradient)
+  g.fillStyle = 'rgba(10,14,50,.55)';
+  g.beginPath(); g.ellipse(cx, gy + 18, 230, 26, 0, 0, TAU); g.fill();
+  // robe: vermilion body, darker rim, white-lead hem dots
+  g.fillStyle = VERMILION; g.strokeStyle = INK; g.lineWidth = 6; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(cx - 150, gy); g.lineTo(cx - 185, gy + 6);
+  g.quadraticCurveTo(cx - 170, shoulderY + 130, cx - 95, shoulderY + 30);
+  g.quadraticCurveTo(cx - 60, shoulderY - 12, cx, shoulderY - 12);
+  g.quadraticCurveTo(cx + 60, shoulderY - 12, cx + 95, shoulderY + 30);
+  g.quadraticCurveTo(cx + 170, shoulderY + 130, cx + 185, gy + 6);
+  g.lineTo(cx + 150, gy); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(90,10,5,.5)'; g.lineWidth = 8;
+  g.beginPath(); g.moveTo(cx - 150, gy - 8); g.quadraticCurveTo(cx - 165, shoulderY + 120, cx - 92, shoulderY + 34); g.stroke();
+  for (let i = -2; i <= 2; i++) dotTriad(cx + i * 62, gy - 26, 7);
+  // arms resting on knees (verdigris sleeves)
+  g.fillStyle = VERDIGRIS; g.strokeStyle = INK; g.lineWidth = 5;
+  [[-1, 1], [1, 1]].forEach(s => {
+    g.beginPath();
+    g.moveTo(cx + s[0] * 78, shoulderY + 18);
+    g.quadraticCurveTo(cx + s[0] * 150, shoulderY + 120, cx + s[0] * 128, gy - 60);
+    g.quadraticCurveTo(cx + s[0] * 96, gy - 30, cx + s[0] * 62, shoulderY + 60);
+    g.closePath(); g.fill(); g.stroke();
+  });
+  // head: skin flat, hair dark visible (never a hood), face calm
+  const skin = '#e8b98d';
+  g.fillStyle = skin; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath(); g.arc(cx, headY, 62, 0, TAU); g.fill(); g.stroke();
+  // hair: dark cap + side fall
+  g.fillStyle = '#241a12';
+  g.beginPath(); g.arc(cx, headY - 8, 62, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(cx - 56, headY + 22, 14, 34, .25, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(cx + 56, headY + 22, 14, 34, -.25, 0, TAU); g.fill();
+  // closed eyes (tenang) / worried brow early
+  g.strokeStyle = INK; g.lineWidth = 4; g.lineCap = 'round';
+  const brow = lerp(6, 0, posture); // alis terangkat cemas -> datar
+  g.beginPath(); g.moveTo(cx - 34, headY + 2 - brow); g.quadraticCurveTo(cx - 20, headY + 8, cx - 8, headY + 2); g.stroke();
+  g.beginPath(); g.moveTo(cx + 8, headY + 2); g.quadraticCurveTo(cx + 20, headY + 8, cx + 34, headY + 2 - brow); g.stroke();
+  // small calm mouth
+  g.beginPath(); g.moveTo(cx - 12, headY + 34); g.quadraticCurveTo(cx, headY + 38, cx + 12, headY + 34); g.stroke();
+  // heart in the chest: dark at first, gold from within as the ayah is read
+  const hx = cx, hy = shoulderY + 92;
+  const heartPath = () => {
+    g.beginPath();
+    g.moveTo(hx, hy + 34);
+    g.bezierCurveTo(hx - 52, hy - 6, hx - 34, hy - 44, hx, hy - 16);
+    g.bezierCurveTo(hx + 34, hy - 44, hx + 52, hy - 6, hx, hy + 34);
+    g.closePath();
+  };
+  g.save(); heartPath();
+  g.fillStyle = heartGlow > .02 ? GOLD_MID : '#5a1f24'; g.fill();
+  g.strokeStyle = INK; g.lineWidth = 4; g.stroke(); g.restore();
+  if (heartGlow > .02) {
+    g.save(); g.globalAlpha = clamp(heartGlow, 0, 1);
+    g.fillStyle = GOLD_LIT; heartPath(); g.globalAlpha = clamp(heartGlow * .55, 0, .55); g.fill(); g.restore();
+    // gold rings spreading from the heart (the touch, restrained)
+    const ringT = (t - 21) % 4;
+    if (t > 21 && ringT < 2.2) {
+      g.save(); g.globalAlpha = .8 * (1 - ringT / 2.2);
+      g.strokeStyle = GOLD_LIT; g.lineWidth = 3;
+      g.beginPath(); g.arc(hx, hy, 50 + ringT * 55, 0, TAU); g.stroke(); g.restore();
+    }
+  }
+  g.restore();
+}
+
+// ---------- tangled threads above the head ----------
+function drawThreads(t, tangle, goldK) {
+  const hx = 540, hy = 1252;
+  g.save(); g.lineCap = 'round';
+  // as the tangle unravels the threads shrink and fade into the hair
+  g.globalAlpha = .3 + .65 * tangle;
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI / 2 + (i - 4) * .32;
+    const sway = Math.sin(t * .9 + i * 1.7) * 14 * tangle;
+    const len = lerp(150, 34, 1 - tangle) + rnd(i + 9) * 60 * tangle;
+    const ex = hx + Math.cos(a) * len + sway, ey = hy + Math.sin(a) * len - 30 * (1 - tangle);
+    const mx = hx + Math.cos(a) * len * .5 + Math.sin(t * 1.3 + i * 2.3) * 34 * tangle;
+    const my = hy + Math.sin(a) * len * .5 - 40 * tangle;
+    const col = goldK > .5 && i % 3 === 0 ? GOLD_LIT : '#3a2b55';
+    g.strokeStyle = col; g.lineWidth = i % 3 === 0 ? 5 : 3.5;
+    g.beginPath(); g.moveTo(hx, hy);
+    g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+    // knot blobs while tangled
+    if (tangle > .45) {
+      g.fillStyle = '#3a2b55';
+      g.beginPath(); g.arc(mx, my, 7 + rnd(i + 21) * 6, 0, TAU); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
+    }
+  }
+  g.restore();
+  // threads that unravel rise as little gold stars (24-40 s)
+  if (t > 23 && t < 42) {
+    for (let i = 0; i < 12; i++) {
+      const k = clamp((t - 23 - i * .9) / 6, 0, 1);
+      if (k <= 0 || k >= 1) continue;
+      const x = 380 + rnd(i + 51) * 320, y = 1180 - k * 420;
+      g.save(); g.globalAlpha = .9 * (1 - k);
+      g.fillStyle = GOLD_LIT; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); g.restore();
+    }
+  }
+}
+
+// ---------- lantern beside the figure ----------
+function drawLantern(t, flame) {
+  const x = 800, y = 1620;
+  g.save();
+  g.fillStyle = 'rgba(10,14,50,.5)'; g.beginPath(); g.ellipse(x, y + 58, 62, 12, 0, 0, TAU); g.fill();
+  g.fillStyle = '#2a1a10'; g.strokeStyle = INK; g.lineWidth = 4;
+  g.fillRect(x - 34, y - 52, 68, 104); g.strokeRect(x - 34, y - 52, 68, 104);
+  g.fillStyle = flame > .05 ? GOLD_LIT : '#4a3a18';
+  g.fillRect(x - 24, y - 42, 48, 84);
+  g.strokeStyle = GOLD_MID; g.lineWidth = 3; g.strokeRect(x - 34, y - 52, 68, 104);
+  if (flame > .03) {
+    const fh = 34 * flame, fw = 15 * flame;
+    g.fillStyle = GOLD_LIT;
+    g.beginPath();
+    g.moveTo(x, y - 30 - fh);
+    g.quadraticCurveTo(x + fw, y - 18, x, y - 2);
+    g.quadraticCurveTo(x - fw, y - 18, x, y - 30 - fh);
+    g.fill();
+    g.save(); g.globalAlpha = .35 * flame; g.fillStyle = GOLD_LIT;
+    const rg = g.createRadialGradient(x, y, 8, x, y, 130 * flame + 40);
+    rg.addColorStop(0, 'rgba(232,201,106,.55)'); rg.addColorStop(1, 'rgba(232,201,106,0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, 130 * flame + 40, 0, TAU); g.fill(); g.restore();
+  }
+  g.strokeStyle = INK; g.lineWidth = 4;
+  g.beginPath(); g.arc(x, y - 52, 18, Math.PI, 0); g.stroke();
+  g.restore();
+}
+
+// ---------- border: gold frame growing from the corners ----------
+function drawBorder(t) {
+  const p = ss(0, 3, t);
+  g.save(); g.globalAlpha = clamp(p, 0, 1);
+  g.lineWidth = 12; g.strokeStyle = goldPat;
+  g.strokeRect(26, 26, W - 52, H - 52);
+  g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(26, 26, W - 52, H - 52);
+  g.lineWidth = 2.5; g.strokeStyle = GOLD_LIT;
+  g.strokeRect(44, 44, W - 88, H - 88);
+  // quatrefoil ornaments in the corners
+  [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]].forEach(c => {
+    g.save(); g.translate(c[0], c[1]);
+    g.fillStyle = goldPat; g.strokeStyle = INK; g.lineWidth = 3;
+    for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.beginPath(); g.arc(0, -14, 11, 0, TAU); g.fill(); g.stroke(); g.restore(); }
+    g.fillStyle = VERMILION; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.fill(); g.stroke();
+    g.restore();
+  });
+  g.restore();
+}
+
+// ---------- painted title (0-5.5 s) — pen-wipe reveal, never typed ----------
+function drawTitle(t) {
+  if (t > 5.8) return;
+  const aIn = ss(0, .8, t), aOut = 1 - ss(5.0, 5.8, t);
+  g.save(); g.globalAlpha = clamp(aIn * aOut, 0, 1);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = GOLD_LIT; g.font = '700 44px "Noto Serif", Georgia, serif';
+  g.fillText('AYAT BUAT KAMU', 540, 150);
+  g.fillStyle = VELLUM; g.font = 'italic 700 46px "Noto Serif", Georgia, serif';
+  g.fillText('yang lagi stres', 540, 208);
+  g.strokeStyle = GOLD_MID; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(380, 248); g.lineTo(700, 248); g.stroke();
+  pearls(540, 248, 0, 1, 0); // (kept minimal: single centre dot)
+  g.fillStyle = GOLD_LIT; g.beginPath(); g.arc(540, 248, 5, 0, TAU); g.fill();
+  g.restore();
+}
+
+// ---------- ayah panel (21.5-41 s): Arabic + arti, scene text ----------
+const ARAB1 = 'الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ';
+const ARAB2 = 'ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ';
+function drawAyahPanel(t) {
+  if (t < 21.5 || t > 41.2) return;
+  const aIn = ss(21.5, 22.4, t), aOut = 1 - ss(40.4, 41.2, t);
+  const a = clamp(aIn * aOut, 0, 1);
+  const x0 = 70, x1 = 1010, y0 = 470, y1 = 1090;
+  g.save(); g.globalAlpha = a;
+  // panel: deep blue ground, gold-leaf frame
+  g.fillStyle = ULTRA_DEEP; g.strokeStyle = goldPat; g.lineWidth = 10; g.lineJoin = 'round';
+  g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, 18); g.fill(); g.stroke();
+  g.strokeStyle = INK; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, 18); g.stroke();
+  g.strokeStyle = GOLD_LIT; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(x0 + 14, y0 + 14, x1 - x0 - 28, y1 - y0 - 28, 10); g.stroke();
+  pearls(540, y0 + 14, 0, 1, 0);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = GOLD_LIT; g.font = '700 34px "Noto Serif", Georgia, serif';
+  g.fillText('—  QS  AR-RA’D  ·  28  —', 540, y0 + 62);
+  // Arabic, pen-wipe reveal: clip grows top->bottom as the recitation begins
+  const wipe = ss(22.0, 24.5, t);
+  g.save();
+  g.beginPath(); g.rect(x0, y0, x1 - x0, (y1 - y0) * wipe); g.clip();
+  g.direction = 'rtl';
+  g.fillStyle = GOLD_LIT;
+  // auto-fit: shrink until the longest line fits the panel
+  let arSize = 76;
+  g.font = `700 ${arSize}px "Noto Naskh Arabic", "Noto Sans Arabic", serif`;
+  while (arSize > 48 && Math.max(g.measureText(ARAB1).width, g.measureText(ARAB2).width) > 880) {
+    arSize -= 2;
+    g.font = `700 ${arSize}px "Noto Naskh Arabic", "Noto Sans Arabic", serif`;
+  }
+  g.fillText(ARAB1, 540, y0 + 210);
+  g.fillText(ARAB2, 540, y0 + 320);
+  g.restore();
+  // arti (small, vellum) — scene text while NO Indonesian VO is speaking
+  g.fillStyle = VELLUM; g.font = 'italic 400 36px "Noto Serif", Georgia, serif';
+  g.fillText('“Hanya dengan mengingat Allah,', 540, y0 + 452);
+  g.fillText('hati menjadi tenteram.”', 540, y0 + 500);
+  g.fillStyle = GOLD_MID; g.font = '400 28px "Noto Serif", Georgia, serif';
+  g.fillText('— QS Ar-Ra’d : 28', 540, y0 + 562);
+  g.restore();
+}
+
+// ---------- end plaque (56.5-60 s) ----------
+function drawEndCard(t) {
+  if (t < 56.4) return;
+  const a = ss(56.4, 57.2, t);
+  g.save(); g.globalAlpha = clamp(a, 0, 1);
+  const x0 = 140, y0 = 640, w = 800, h = 300;
+  g.fillStyle = VELLUM; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath(); g.roundRect(x0, y0, w, h, 14); g.fill(); g.stroke();
+  g.strokeStyle = GOLD_MID; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(x0 + 12, y0 + 12, w - 24, h - 24, 8); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = INK; g.font = '700 44px "Noto Serif", Georgia, serif';
+  g.fillText('Ayat Buat Kamu', 540, y0 + 78);
+  g.fillStyle = VERMILION; g.font = 'italic 700 46px "Noto Serif", Georgia, serif';
+  g.fillText('yang Lagi Stres', 540, y0 + 138);
+  g.fillStyle = INK; g.font = '400 34px "Noto Serif", Georgia, serif';
+  g.fillText('QS Ar-Ra’d : 28  ·  Episode 1', 540, y0 + 214);
+  g.fillStyle = GOLD_MID; g.beginPath(); g.arc(540, y0 + 262, 5, 0, TAU); g.fill();
+  g.restore();
+}
+
+// ================= renderAt(t): the ONLY thing that draws =================
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, DURATION);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  // ---- timeline drivers (all deterministic) ----
+  const lit = ss(20.5, 30, t);            // gold lights up (0 dark -> 1 lit)
+  const posture = ss(20, 34, t);          // hunched -> upright
+  const tangle = 1 - ss(22, 38, t) * .85; // threads unravel during the ayah
+  const goldK = ss(22, 30, t);            // threads turn gold
+  const heartGlow = ss(22.5, 30, t);      // heart lights from within
+  const flame = ss(19.5, 26, t);          // lantern flame grows
+  const sweep = t > 20.4 && t < 24.5 ? ss(20.4, 24.5, t) : -1; // light band sweep
+
+  // ---- camera: slow push-in, pull back to the whole painting at the end ----
+  const zoom = 1 + .05 * ss(0, 20, t) - .06 * ss(56, 60, t);
+  g.save();
+  g.translate(W / 2, H / 2); g.scale(zoom, zoom); g.translate(-W / 2, -H / 2);
+
+  // ---- sky: deep ultramarine, NEVER brightened ----
+  g.fillStyle = ULTRA; g.fillRect(-60, -60, W + 120, H + 120);
+  // granular ground pigment (coarse dots, not noise)
+  g.save(); g.globalAlpha = .10;
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = rnd(i + 500) > .5 ? '#2c4a9e' : '#16245e';
+    g.fillRect(rnd(i * 3 + 7) * W, rnd(i * 3 + 11) * 1200, 3, 3);
+  }
+  g.restore();
+  drawStars(t, lit);
+  // scallop clouds, slow drift
+  const drift = Math.sin(t * .12) * 18;
+  scallopCloud(300 + drift, 360, 520, '#243f8f');
+  scallopCloud(820 - drift, 560, 460, '#243f8f');
+  scallopCloud(540 + drift * .5, 720, 620, '#22379a');
+
+  drawMountains();
+  // ground hill
+  g.fillStyle = '#1b2f6e'; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(-60, 1420); g.quadraticCurveTo(540, 1330, 1140, 1420);
+  g.lineTo(1140, 1980); g.lineTo(-60, 1980); g.closePath(); g.fill(); g.stroke();
+  dotTriad(180, 1480, 9); dotTriad(900, 1460, 8); dotTriad(700, 1520, 7);
+
+  // ---- light sweep band (the touch): gold only ----
+  if (sweep >= 0) {
+    const bx = lerp(-200, 1300, easeIO(sweep));
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 * Math.sin(sweep * Math.PI);
+    const grad = g.createLinearGradient(bx - 160, 0, bx + 160, 0);
+    grad.addColorStop(0, 'rgba(232,201,106,0)'); grad.addColorStop(.5, 'rgba(232,201,106,.9)'); grad.addColorStop(1, 'rgba(232,201,106,0)');
+    g.fillStyle = grad; g.fillRect(bx - 160, 0, 320, H); g.restore();
+  }
+
+  drawThreads(t, tangle, goldK);
+  drawFigure(t, posture, heartGlow);
+  drawLantern(t, flame);
+  drawBorder(t);
+  drawTitle(t);
+  drawAyahPanel(t);
+  drawEndCard(t);
+  g.restore();
+
+  // keep the frame edge-to-edge deep blue (no pale wash, ever)
+  g.save(); g.strokeStyle = ULTRA_DEEP; g.lineWidth = 4; g.strokeRect(0, 0, W, H); g.restore();
+};
+
+// ---------- preview controls (hidden by render-shard overrides) ----------
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const playBtn = document.getElementById('playBtn');
+let raf = null, t0 = 0, lastT = 0;
+function show(t) { lastT = t; window.renderAt(t); statusEl.textContent = t.toFixed(1) + ' s / 60 s'; scrub.value = t; }
+playBtn.addEventListener('click', () => {
+  if (raf) { cancelAnimationFrame(raf); raf = null; playBtn.textContent = '▶ Putar'; return; }
+  playBtn.textContent = '⏸ Jeda'; t0 = performance.now() - lastT * 1000;
+  const step = now => {
+    const t = (now - t0) / 1000;
+    if (t >= DURATION) { show(DURATION); cancelAnimationFrame(raf); raf = null; playBtn.textContent = '▶ Putar'; return; }
+    show(t); raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+});
+scrub.addEventListener('input', () => { if (raf) { cancelAnimationFrame(raf); raf = null; playBtn.textContent = '▶ Putar'; } show(parseFloat(scrub.value)); });
+if (document.fonts && document.fonts.load) {
+  Promise.all([
+    document.fonts.load('700 76px "Noto Naskh Arabic"'),
+    document.fonts.load('700 44px "Noto Serif"')
+  ]).then(() => { window.renderAt(lastT); }).catch(() => {});
+}
+window.addEventListener('resize', () => window.renderAt(lastT));
+show(0);
+</script>
+</body>
+</html>

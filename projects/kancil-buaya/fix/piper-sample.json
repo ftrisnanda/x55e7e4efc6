@@ -1,0 +1,161 @@
+{
+ "text": "Pelangi, atau biang lala adalah fenomena meteorologi yang disebabkan oleh pantulan, pembiasan, dan diffraksi cahaya dalam tetesan air yang menghasilkan spektrum cahaya yang muncul di lannit.",
+ "words": [
+  {
+   "word": "Pelangi,",
+   "start": 0.0,
+   "end": 0.5,
+   "prob": 0.666
+  },
+  {
+   "word": "atau",
+   "start": 0.74,
+   "end": 1.0,
+   "prob": 0.955
+  },
+  {
+   "word": "biang",
+   "start": 1.0,
+   "end": 1.28,
+   "prob": 0.778
+  },
+  {
+   "word": "lala",
+   "start": 1.28,
+   "end": 1.58,
+   "prob": 0.595
+  },
+  {
+   "word": "adalah",
+   "start": 1.58,
+   "end": 1.88,
+   "prob": 0.798
+  },
+  {
+   "word": "fenomena",
+   "start": 1.88,
+   "end": 2.6,
+   "prob": 0.996
+  },
+  {
+   "word": "meteorologi",
+   "start": 2.6,
+   "end": 3.58,
+   "prob": 0.94
+  },
+  {
+   "word": "yang",
+   "start": 3.58,
+   "end": 3.68,
+   "prob": 0.998
+  },
+  {
+   "word": "disebabkan",
+   "start": 3.68,
+   "end": 4.36,
+   "prob": 0.959
+  },
+  {
+   "word": "oleh",
+   "start": 4.36,
+   "end": 4.6,
+   "prob": 0.998
+  },
+  {
+   "word": "pantulan,",
+   "start": 4.6,
+   "end": 5.26,
+   "prob": 0.983
+  },
+  {
+   "word": "pembiasan,",
+   "start": 5.56,
+   "end": 6.14,
+   "prob": 0.723
+  },
+  {
+   "word": "dan",
+   "start": 6.66,
+   "end": 6.7,
+   "prob": 0.996
+  },
+  {
+   "word": "diffraksi",
+   "start": 6.7,
+   "end": 7.28,
+   "prob": 0.673
+  },
+  {
+   "word": "cahaya",
+   "start": 7.28,
+   "end": 7.76,
+   "prob": 0.993
+  },
+  {
+   "word": "dalam",
+   "start": 7.76,
+   "end": 8.08,
+   "prob": 0.998
+  },
+  {
+   "word": "tetesan",
+   "start": 8.08,
+   "end": 8.66,
+   "prob": 0.882
+  },
+  {
+   "word": "air",
+   "start": 8.66,
+   "end": 8.96,
+   "prob": 0.993
+  },
+  {
+   "word": "yang",
+   "start": 8.96,
+   "end": 9.18,
+   "prob": 0.998
+  },
+  {
+   "word": "menghasilkan",
+   "start": 9.18,
+   "end": 9.9,
+   "prob": 0.995
+  },
+  {
+   "word": "spektrum",
+   "start": 9.9,
+   "end": 10.44,
+   "prob": 0.92
+  },
+  {
+   "word": "cahaya",
+   "start": 10.44,
+   "end": 10.98,
+   "prob": 0.997
+  },
+  {
+   "word": "yang",
+   "start": 10.98,
+   "end": 11.18,
+   "prob": 0.998
+  },
+  {
+   "word": "muncul",
+   "start": 11.18,
+   "end": 11.58,
+   "prob": 0.991
+  },
+  {
+   "word": "di",
+   "start": 11.58,
+   "end": 11.76,
+   "prob": 0.96
+  },
+  {
+   "word": "lannit.",
+   "start": 11.76,
+   "end": 12.16,
+   "prob": 0.526
+  }
+ ]
+}

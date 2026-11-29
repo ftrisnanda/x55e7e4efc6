@@ -1,0 +1,41 @@
+{
+ "text": "Satu Dua Tiga Satu Dua Dua",
+ "words": [
+  {
+   "word": "Satu",
+   "start": 0.0,
+   "end": 1.46,
+   "prob": 0.523
+  },
+  {
+   "word": "Dua",
+   "start": 2.0,
+   "end": 3.48,
+   "prob": 0.476
+  },
+  {
+   "word": "Tiga",
+   "start": 4.0,
+   "end": 5.34,
+   "prob": 0.712
+  },
+  {
+   "word": "Satu",
+   "start": 6.0,
+   "end": 7.32,
+   "prob": 0.501
+  },
+  {
+   "word": "Dua",
+   "start": 8.0,
+   "end": 9.58,
+   "prob": 0.423
+  },
+  {
+   "word": "Dua",
+   "start": 9.58,
+   "end": 11.04,
+   "prob": 0.528
+  }
+ ]
+}

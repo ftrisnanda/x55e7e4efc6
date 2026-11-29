@@ -1,18 +1,4 @@
-# Render a deterministic three.js HTML explainer on 20 parallel GitHub-hosted
-# runners, then stitch the shards into one silent video.
-#
-# Each project lives in projects/<name>/<name>.html and must expose
-# window.renderAt(t) + window.DURATION. Frames are split evenly across
-# 20 shards; renderAt is deterministic, so a shard's frames are identical
-# to the same frames rendered locally (verified: mean abs diff ~0.02/255).
-#
-# Trigger: Actions tab -> "Render 3D explainer (20 shards)" -> Run workflow.
-# Output: artifact "film-<project>-silent" (H.264, no audio, no burned-in
-# captions — VO/BGM/SFX/captions are mixed locally afterwards, as before).
-#
-# Cost (private repo, free plan): ~20 shards x ~4-6 min = ~80-120 min per run
-# out of 2,000 min/month. Public repo: unlimited minutes.
-name: Render 3D explainer (20 shards)
+name: x
 
 on:
   workflow_dispatch:

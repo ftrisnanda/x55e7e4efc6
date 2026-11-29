@@ -1,0 +1,407 @@
+{
+ "text": "Di tepi sungai yang lebar hidupah seekor kancil yang cerdik. Suatu pagi kancil melihat timun segar di sebrang sungai. Tapi sungainya dalam dan didalamnya tinggal buaya-buaya besar. Lalu kancil mendapat akal dan memanggil para buaya. Berbarislah aku akan menghitung kalian untuk Raja Hutan. Satu. Dua. Tiga. Empat. Dima. Enam. Sampai di sebrang kancil menggigit timunnya. Krek. Para buaya baru sadar mereka sudah ditipu. Akal mengalahkan kekuatan.",
+ "words": [
+  {
+   "word": "Di",
+   "start": 0.0,
+   "end": 0.84,
+   "prob": 0.683
+  },
+  {
+   "word": "tepi",
+   "start": 0.84,
+   "end": 1.12,
+   "prob": 0.959
+  },
+  {
+   "word": "sungai",
+   "start": 1.12,
+   "end": 1.54,
+   "prob": 0.986
+  },
+  {
+   "word": "yang",
+   "start": 1.54,
+   "end": 1.72,
+   "prob": 0.99
+  },
+  {
+   "word": "lebar",
+   "start": 1.72,
+   "end": 2.08,
+   "prob": 0.908
+  },
+  {
+   "word": "hidupah",
+   "start": 2.08,
+   "end": 2.74,
+   "prob": 0.736
+  },
+  {
+   "word": "seekor",
+   "start": 2.74,
+   "end": 3.2,
+   "prob": 0.909
+  },
+  {
+   "word": "kancil",
+   "start": 3.2,
+   "end": 3.64,
+   "prob": 0.883
+  },
+  {
+   "word": "yang",
+   "start": 3.64,
+   "end": 3.88,
+   "prob": 0.969
+  },
+  {
+   "word": "cerdik.",
+   "start": 3.88,
+   "end": 4.4,
+   "prob": 0.778
+  },
+  {
+   "word": "Suatu",
+   "start": 8.56,
+   "end": 9.46,
+   "prob": 0.956
+  },
+  {
+   "word": "pagi",
+   "start": 9.46,
+   "end": 9.98,
+   "prob": 0.998
+  },
+  {
+   "word": "kancil",
+   "start": 9.98,
+   "end": 10.48,
+   "prob": 0.872
+  },
+  {
+   "word": "melihat",
+   "start": 10.48,
+   "end": 10.94,
+   "prob": 0.991
+  },
+  {
+   "word": "timun",
+   "start": 10.94,
+   "end": 11.34,
+   "prob": 0.907
+  },
+  {
+   "word": "segar",
+   "start": 11.34,
+   "end": 11.72,
+   "prob": 0.915
+  },
+  {
+   "word": "di",
+   "start": 11.72,
+   "end": 11.92,
+   "prob": 0.718
+  },
+  {
+   "word": "sebrang",
+   "start": 11.92,
+   "end": 12.3,
+   "prob": 0.78
+  },
+  {
+   "word": "sungai.",
+   "start": 12.3,
+   "end": 12.78,
+   "prob": 0.993
+  },
+  {
+   "word": "Tapi",
+   "start": 13.5,
+   "end": 14.32,
+   "prob": 0.976
+  },
+  {
+   "word": "sungainya",
+   "start": 14.32,
+   "end": 14.86,
+   "prob": 0.779
+  },
+  {
+   "word": "dalam",
+   "start": 14.86,
+   "end": 15.2,
+   "prob": 0.919
+  },
+  {
+   "word": "dan",
+   "start": 15.2,
+   "end": 15.58,
+   "prob": 0.766
+  },
+  {
+   "word": "didalamnya",
+   "start": 15.58,
+   "end": 16.24,
+   "prob": 0.877
+  },
+  {
+   "word": "tinggal",
+   "start": 16.24,
+   "end": 16.62,
+   "prob": 0.995
+  },
+  {
+   "word": "buaya",
+   "start": 16.62,
+   "end": 16.94,
+   "prob": 0.972
+  },
+  {
+   "word": "-buaya",
+   "start": 16.94,
+   "end": 17.34,
+   "prob": 0.987
+  },
+  {
+   "word": "besar.",
+   "start": 17.34,
+   "end": 17.74,
+   "prob": 0.995
+  },
+  {
+   "word": "Lalu",
+   "start": 18.82,
+   "end": 19.36,
+   "prob": 0.991
+  },
+  {
+   "word": "kancil",
+   "start": 19.36,
+   "end": 19.78,
+   "prob": 0.987
+  },
+  {
+   "word": "mendapat",
+   "start": 19.78,
+   "end": 20.22,
+   "prob": 0.998
+  },
+  {
+   "word": "akal",
+   "start": 20.22,
+   "end": 20.7,
+   "prob": 0.989
+  },
+  {
+   "word": "dan",
+   "start": 20.7,
+   "end": 20.96,
+   "prob": 0.996
+  },
+  {
+   "word": "memanggil",
+   "start": 20.96,
+   "end": 21.42,
+   "prob": 0.962
+  },
+  {
+   "word": "para",
+   "start": 21.42,
+   "end": 21.7,
+   "prob": 0.933
+  },
+  {
+   "word": "buaya.",
+   "start": 21.7,
+   "end": 22.16,
+   "prob": 0.989
+  },
+  {
+   "word": "Berbarislah",
+   "start": 27.72,
+   "end": 28.88,
+   "prob": 0.637
+  },
+  {
+   "word": "aku",
+   "start": 28.88,
+   "end": 29.34,
+   "prob": 0.294
+  },
+  {
+   "word": "akan",
+   "start": 29.34,
+   "end": 29.68,
+   "prob": 0.996
+  },
+  {
+   "word": "menghitung",
+   "start": 29.68,
+   "end": 30.18,
+   "prob": 0.961
+  },
+  {
+   "word": "kalian",
+   "start": 30.18,
+   "end": 30.52,
+   "prob": 0.944
+  },
+  {
+   "word": "untuk",
+   "start": 30.52,
+   "end": 30.98,
+   "prob": 0.905
+  },
+  {
+   "word": "Raja",
+   "start": 30.98,
+   "end": 31.36,
+   "prob": 0.759
+  },
+  {
+   "word": "Hutan.",
+   "start": 31.36,
+   "end": 31.82,
+   "prob": 0.947
+  },
+  {
+   "word": "Satu.",
+   "start": 32.96,
+   "end": 33.62,
+   "prob": 0.56
+  },
+  {
+   "word": "Dua.",
+   "start": 34.48,
+   "end": 35.64,
+   "prob": 0.917
+  },
+  {
+   "word": "Tiga.",
+   "start": 37.16,
+   "end": 37.86,
+   "prob": 0.978
+  },
+  {
+   "word": "Empat.",
+   "start": 39.56,
+   "end": 40.08,
+   "prob": 0.965
+  },
+  {
+   "word": "Dima.",
+   "start": 41.36,
+   "end": 42.12,
+   "prob": 0.341
+  },
+  {
+   "word": "Enam.",
+   "start": 43.86,
+   "end": 44.44,
+   "prob": 0.823
+  },
+  {
+   "word": "Sampai",
+   "start": 45.96,
+   "end": 47.02,
+   "prob": 0.878
+  },
+  {
+   "word": "di",
+   "start": 47.02,
+   "end": 47.18,
+   "prob": 0.379
+  },
+  {
+   "word": "sebrang",
+   "start": 47.18,
+   "end": 47.62,
+   "prob": 0.631
+  },
+  {
+   "word": "kancil",
+   "start": 47.62,
+   "end": 48.18,
+   "prob": 0.705
+  },
+  {
+   "word": "menggigit",
+   "start": 48.18,
+   "end": 48.72,
+   "prob": 0.925
+  },
+  {
+   "word": "timunnya.",
+   "start": 48.72,
+   "end": 49.3,
+   "prob": 0.691
+  },
+  {
+   "word": "Krek.",
+   "start": 49.54,
+   "end": 49.76,
+   "prob": 0.29
+  },
+  {
+   "word": "Para",
+   "start": 50.73,
+   "end": 51.26,
+   "prob": 0.376
+  },
+  {
+   "word": "buaya",
+   "start": 51.26,
+   "end": 51.64,
+   "prob": 0.78
+  },
+  {
+   "word": "baru",
+   "start": 51.64,
+   "end": 51.9,
+   "prob": 0.951
+  },
+  {
+   "word": "sadar",
+   "start": 51.9,
+   "end": 52.4,
+   "prob": 0.988
+  },
+  {
+   "word": "mereka",
+   "start": 52.4,
+   "end": 52.74,
+   "prob": 0.365
+  },
+  {
+   "word": "sudah",
+   "start": 52.74,
+   "end": 53.16,
+   "prob": 0.986
+  },
+  {
+   "word": "ditipu.",
+   "start": 53.16,
+   "end": 53.94,
+   "prob": 0.967
+  },
+  {
+   "word": "Akal",
+   "start": 55.54,
+   "end": 56.6,
+   "prob": 0.627
+  },
+  {
+   "word": "mengalahkan",
+   "start": 56.6,
+   "end": 57.24,
+   "prob": 0.969
+  },
+  {
+   "word": "kekuatan.",
+   "start": 57.24,
+   "end": 57.8,
+   "prob": 0.992
+  }
+ ]
+}

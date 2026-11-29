@@ -1,0 +1,71 @@
+{
+ "text": "di tepi sungai yang lebar hidup plasa ekor kancil yang cerdit.",
+ "words": [
+  {
+   "word": "di",
+   "start": 0.0,
+   "end": 0.22,
+   "prob": 0.564
+  },
+  {
+   "word": "tepi",
+   "start": 0.22,
+   "end": 0.54,
+   "prob": 0.981
+  },
+  {
+   "word": "sungai",
+   "start": 0.54,
+   "end": 0.98,
+   "prob": 0.96
+  },
+  {
+   "word": "yang",
+   "start": 0.98,
+   "end": 1.1,
+   "prob": 0.991
+  },
+  {
+   "word": "lebar",
+   "start": 1.1,
+   "end": 1.46,
+   "prob": 0.949
+  },
+  {
+   "word": "hidup",
+   "start": 1.46,
+   "end": 1.92,
+   "prob": 0.952
+  },
+  {
+   "word": "plasa",
+   "start": 1.92,
+   "end": 2.22,
+   "prob": 0.708
+  },
+  {
+   "word": "ekor",
+   "start": 2.22,
+   "end": 2.58,
+   "prob": 0.621
+  },
+  {
+   "word": "kancil",
+   "start": 2.58,
+   "end": 3.1,
+   "prob": 0.751
+  },
+  {
+   "word": "yang",
+   "start": 3.1,
+   "end": 3.26,
+   "prob": 0.951
+  },
+  {
+   "word": "cerdit.",
+   "start": 3.26,
+   "end": 3.7,
+   "prob": 0.827
+  }
+ ]
+}

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayat Buat Kamu yang Lagi Takut Soal Masa Depan — QS At-Taubah 9:51 (60 s)</title>
+<style>
+  @font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:400;src:url('fonts/NotoNaskhArabic-Regular.ttf') format('truetype')}
+  @font-face{font-family:'Noto Naskh Arabic';font-style:normal;font-weight:700;src:url('fonts/NotoNaskhArabic-Bold.ttf') format('truetype')}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#101216;color:#e8eaed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:18px 12px 36px}
+  .stage{position:relative;width:min(100vw - 24px,540px);aspect-ratio:9/16;background:#22379a;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .stage canvas{display:block;width:100%;height:100%}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:14px;width:min(100vw - 24px,540px)}
+  .controls button{padding:10px 18px;font-size:16px;border-radius:10px;border:0;background:#c99a3e;color:#1a1405;font-weight:700;cursor:pointer}
+  .scrub{flex:1;accent-color:#c99a3e}
+  .status{font-size:13px;opacity:.75}
+  .hint{font-size:13px;opacity:.6;margin-top:8px;max-width:540px;text-align:center}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+<div class="controls"><button id="playBtn">▶ Putar</button><input id="scrub" class="scrub" type="range" min="0" max="60" step="0.1" value="0"><span class="status" id="status">0.0 s / 60 s</span></div>
+<div class="hint">Gilded Illumination — satu lukisan: jalan berliku yang ditulis emas, awan badai yang terbelah, lentera yang menyala. Deterministik via <code>window.renderAt(t)</code>.</div>
+<script>
+'use strict';
+/* ============ Gilded Illumination — Ep.8 "Lagi Takut Soal Masa Depan", QS At-Taubah 9:51 ============
+   Canvas2D, deterministic renderAt(t). Palette & rules from STYLE.md:
+   flat pigments, firm ink outline, gold = leaf squares (never flat yellow),
+   night = deep ultramarine (never black/grey, never brightened to "day"),
+   light only on gold. Text lives inside the picture (panel + plaque).
+   VO subtitles are NOT drawn here — they are burned in post (one layer only).
+   Murottal = At-Taubah 9:51 UTUH, Alafasy, 19.01 dtk.
+   Sudut: TAWAKKAL (berjalan setelah berusaha) — bedakan dari Ep1 (dzikir/tenang).
+   Metafora: JALAN YANG DITULIS — jalan gelap menyala emas selangkah demi selangkah.
+   ===================================================================================== */
+const W = 1080, H = 1920, DURATION = 60;
+window.DURATION = DURATION;
+const cv = document.getElementById('cv');
+const g = cv.getContext('2d');
+
+// ---------- TIMELINE (ESTIMASI — isi final setelah durasi VO Kore terukur) ----------
+const SEG1_END = 6.00, SEG2_START = 6.50, SEG2_END = 21.00;
+const MUR_START = 21.50, MUR_DUR = 19.01, MUR_END = MUR_START + MUR_DUR; // 40.51
+const SEG3_START = MUR_END + 0.5, SEG3_END = 53.50; // 41.01 - 53.50
+
+// ---------- palette (STYLE.md §3) ----------
+const ULTRA = '#22379a', ULTRA_DARK = '#16245e', ULTRA_DEEP = '#101c4a';
+const GOLD_MID = '#c99a3e', GOLD_LIT = '#e8c96a', GOLD_DIM = '#8a6a25';
+const VERMILION = '#c8321f', VERDIGRIS = '#3f8f7a', ROSE = '#d97a8a';
+const INK = '#2a1a10', VELLUM = '#efe2c4', WHITELEAD = '#f4ead2';
+
+// ---------- deterministic helpers ----------
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const ss = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const easeIO = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ---------- gold leaf texture (leaf squares + seams + specks) ----------
+const leafCv = document.createElement('canvas'); leafCv.width = 96; leafCv.height = 96;
+{
+  const c = leafCv.getContext('2d');
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const v = rnd(x * 7 + y * 13);
+    const tone = ['#b98d33', '#c99a3e', '#d4a94e', '#bd9138'][Math.floor(v * 4)];
+    c.fillStyle = tone; c.fillRect(x * 24, y * 24, 24, 24);
+    c.fillStyle = 'rgba(255,235,170,.20)'; c.fillRect(x * 24, y * 24, 24, 2);
+    c.fillStyle = 'rgba(90,55,5,.55)'; c.fillRect(x * 24, y * 24 + 22, 24, 2); c.fillRect(x * 24 + 22, y * 24, 2, 24);
+    for (let d = 0; d < 3; d++) { c.fillStyle = 'rgba(120,70,10,.5)'; c.fillRect(x * 24 + 4 + rnd(x * 31 + y * 17 + d * 5) * 16, y * 24 + 4 + rnd(x * 11 + y * 23 + d * 9) * 16, 1.6, 1.6); }
+  }
+}
+const goldPat = g.createPattern(leafCv, 'repeat');
+function goldFill(pathFn, lw) {
+  g.save(); pathFn(); g.fillStyle = goldPat; g.fill();
+  g.strokeStyle = INK; g.lineWidth = lw || 4; g.lineJoin = 'round'; g.stroke(); g.restore();
+}
+function inkStroke(pathFn, lw, col) {
+  g.save(); pathFn(); g.strokeStyle = col || INK; g.lineWidth = lw || 4; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); g.restore();
+}
+function pearls(cx, cy, r, n, size) {
+  g.save(); g.fillStyle = WHITELEAD;
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU; g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, size || 3, 0, TAU); g.fill(); }
+  g.restore();
+}
+function dotTriad(x, y, s) {
+  g.save(); g.fillStyle = WHITELEAD;
+  [[0, 0], [-s, s * .8], [s, s * .8]].forEach(p => { g.beginPath(); g.arc(x + p[0], y + p[1], 2.6, 0, TAU); g.fill(); });
+  g.restore();
+}
+
+// ---------- static scenery pieces ----------
+const STARS = [];
+for (let i = 0; i < 90; i++) STARS.push({ x: 30 + rnd(i * 3 + 1) * 1020, y: 40 + rnd(i * 3 + 2) * 980, r: 1.5 + rnd(i * 3 + 3) * 3.2, p: rnd(i * 3 + 4) * TAU });
+function drawStars(t, lit) {
+  for (const s of STARS) {
+    const tw = .55 + .45 * Math.sin(t * 1.4 + s.p);
+    const a = clamp(.25 + lit * .75, 0, 1) * tw;
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = GOLD_LIT;
+    g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill();
+    if (s.r > 3.4) { g.strokeStyle = GOLD_LIT; g.lineWidth = 1.6; g.beginPath(); g.moveTo(s.x - s.r * 2.2, s.y); g.lineTo(s.x + s.r * 2.2, s.y); g.moveTo(s.x, s.y - s.r * 2.2); g.lineTo(s.x, s.y + s.r * 2.2); g.stroke(); }
+    g.restore();
+  }
+}
+function scallopCloud(cx, cy, w, col) {
+  g.save(); g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 4; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(cx - w / 2, cy);
+  const n = 6;
+  for (let i = 0; i < n; i++) { const x0 = cx - w / 2 + (i / n) * w, x1 = cx - w / 2 + ((i + 1) / n) * w; g.quadraticCurveTo((x0 + x1) / 2, cy - 34, x1, cy); }
+  g.lineTo(cx + w / 2, cy + 26); g.lineTo(cx - w / 2, cy + 26); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+}
+function spire(x, baseY, h, w, lean, col) {
+  g.save();
+  g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 5; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(x - w / 2, baseY);
+  g.lineTo(x - w / 2 + 6, baseY - h * .42); g.lineTo(x - w * .16, baseY - h * .42);
+  g.lineTo(x - w * .18, baseY - h * .62); g.lineTo(x - w * .07, baseY - h * .62);
+  g.lineTo(x + lean, baseY - h);
+  g.lineTo(x + w * .12, baseY - h * .6); g.lineTo(x + w * .2, baseY - h * .6);
+  g.lineTo(x + w * .18, baseY - h * .4); g.lineTo(x + w / 2, baseY - h * .4);
+  g.lineTo(x + w / 2, baseY); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(20,16,60,.45)'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(x - w / 2 + 8, baseY - 6); g.lineTo(x - w / 2 + 8, baseY - h * .45); g.stroke();
+  dotTriad(x - w * .18, baseY - h * .3, 9); dotTriad(x + w * .2, baseY - h * .18, 8);
+  g.restore();
+}
+function drawMountains() {
+  const far = '#2c4a9e', near = '#1b2f6e';
+  [[120, 300, 150], [330, 380, 120], [560, 320, 170], [790, 400, 130], [990, 300, 140]].forEach((m, i) => spire(m[0], 1330, m[1], m[2], (rnd(i + 40) - .5) * 60, far));
+  [[80, 430, 210], [300, 520, 190], [540, 470, 220], [780, 540, 200], [1010, 430, 190]].forEach((m, i) => spire(m[0], 1420, m[1], m[2], (rnd(i + 80) - .5) * 70, near));
+}
+
+// ---------- the winding road: dark beads that light up gold one by one ----------
+const ROAD_PTS = [[540, 1940], [505, 1760], [560, 1600], [520, 1440], [560, 1290], [540, 1170]];
+const ROAD_N = 14;
+function roadPoint(k) {
+  // walk the polyline by fraction k (0 = bottom, 1 = vanishing point)
+  const segLen = [];
+  let total = 0;
+  for (let i = 0; i < ROAD_PTS.length - 1; i++) {
+    const dx = ROAD_PTS[i + 1][0] - ROAD_PTS[i][0], dy = ROAD_PTS[i + 1][1] - ROAD_PTS[i][1];
+    const L = Math.hypot(dx, dy); segLen.push(L); total += L;
+  }
+  let d = k * total;
+  for (let i = 0; i < segLen.length; i++) {
+    if (d <= segLen[i] || i === segLen.length - 1) {
+      const f = clamp(d / segLen[i], 0, 1);
+      return [lerp(ROAD_PTS[i][0], ROAD_PTS[i + 1][0], f), lerp(ROAD_PTS[i][1], ROAD_PTS[i + 1][1], f)];
+    }
+    d -= segLen[i];
+  }
+  return ROAD_PTS[ROAD_PTS.length - 1];
+}
+function roadSamples(n) {
+  const pts = [];
+  for (let j = 0; j <= n; j++) {
+    const k = j / n;
+    const [x, y] = roadPoint(k);
+    const k2 = Math.min(k + 0.01, 1), k1 = Math.max(k - 0.01, 0);
+    const [x2, y2] = roadPoint(k2), [x1, y1] = roadPoint(k1);
+    let dx = x2 - x1, dy = y2 - y1;
+    const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const w = lerp(340, 36, k) / 2;
+    pts.push({ x, y, lx: x - dy * w, ly: y + dx * w, rx: x + dy * w, ry: y - dx * w, w, k });
+  }
+  return pts;
+}
+function drawRoad(roadK) {
+  const S = roadSamples(48);
+  // dark road ribbon (always there — the road exists even before it lights up)
+  g.save();
+  g.beginPath();
+  g.moveTo(S[0].lx, S[0].ly);
+  for (let i = 1; i < S.length; i++) g.lineTo(S[i].lx, S[i].ly);
+  for (let i = S.length - 1; i >= 0; i--) g.lineTo(S[i].rx, S[i].ry);
+  g.closePath();
+  g.fillStyle = '#232a55'; g.fill();
+  g.strokeStyle = INK; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke();
+  g.restore();
+  // gold ribbon, growing from near (bottom) to far as roadK rises — one band, not coins
+  if (roadK > 0.02) {
+    const upto = Math.max(2, Math.floor(roadK * (S.length - 1)));
+    g.save();
+    g.beginPath();
+    g.moveTo(S[0].lx, S[0].ly);
+    for (let i = 1; i <= upto; i++) g.lineTo(S[i].lx, S[i].ly);
+    for (let i = upto; i >= 0; i--) g.lineTo(S[i].rx, S[i].ry);
+    g.closePath();
+    g.fillStyle = goldPat; g.fill();
+    g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+    // rounded gold head at the writing front
+    const f = S[upto];
+    g.fillStyle = goldPat;
+    g.beginPath(); g.ellipse(f.x, f.y, f.w, f.w * .6, 0, 0, TAU); g.fill(); g.stroke();
+    g.restore();
+  }
+  // glow at the vanishing point once the road is fully written
+  if (roadK > .8) {
+    g.save(); g.globalAlpha = .55 * (roadK - .8) / .2;
+    const vg = g.createRadialGradient(540, 1170, 6, 540, 1170, 190);
+    vg.addColorStop(0, 'rgba(232,201,106,.85)'); vg.addColorStop(1, 'rgba(232,201,106,0)');
+    g.fillStyle = vg;
+    g.beginPath(); g.ellipse(540, 1170, 190, 90, 0, 0, TAU); g.fill();
+    g.restore();
+  }
+}
+
+// ---------- storm clouds ahead: dark, then part to reveal the stars ----------
+function drawStormClouds(stormK, t) {
+  // stormK: 1 = fully closed, 0 = parted. They drift apart as they fade.
+  const drift = (1 - stormK) * 90;
+  const clouds = [
+    { x: 380 - drift, y: 1180, w: 400 },
+    { x: 640 + drift, y: 1150, w: 430 },
+    { x: 540, y: 1260, w: 560 },
+  ];
+  for (const c of clouds) {
+    g.save(); g.globalAlpha = clamp(.25 + stormK * .75, 0, 1);
+    g.fillStyle = '#0e1738'; g.strokeStyle = INK; g.lineWidth = 5; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(c.x - c.w / 2, c.y);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const x0 = c.x - c.w / 2 + (i / n) * c.w, x1 = c.x - c.w / 2 + ((i + 1) / n) * c.w;
+      g.quadraticCurveTo((x0 + x1) / 2, c.y - 52, x1, c.y);
+    }
+    g.lineTo(c.x + c.w / 2, c.y + 30); g.lineTo(c.x - c.w / 2, c.y + 30); g.closePath(); g.fill(); g.stroke();
+    // rain-streaks of worry under the clouds (fade with the storm)
+    g.strokeStyle = 'rgba(120,140,200,.5)'; g.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const rx = c.x - c.w / 3 + i * (c.w / 6);
+      g.beginPath(); g.moveTo(rx, c.y + 34); g.lineTo(rx - 8, c.y + 64); g.stroke();
+    }
+    g.restore();
+  }
+}
+
+// ---------- the figure: standing worried -> walking calmly, lantern in hand ----------
+function drawFigure(t, posture, walkK, flame) {
+  const walkPhase = t * 2.4;
+  const s = lerp(1, .86, walkK);            // smaller as they walk toward the horizon
+  const cx = 540, gy = lerp(1680, 1540, walkK);
+  const bob = Math.sin(walkPhase * 2) * 4 * walkK;
+  const headY = lerp(1330, 1290, posture) + bob;
+  const shoulderY = lerp(1420, 1390, posture) + bob;
+  g.save();
+  g.translate(cx, gy); g.scale(s, s); g.translate(-cx, -gy);
+  g.fillStyle = 'rgba(10,14,50,.55)';
+  g.beginPath(); g.ellipse(cx, gy + 18, 230, 26, 0, 0, TAU); g.fill();
+  // robe: verdigris, A-line, hem swaying with the walk
+  const sway = Math.sin(walkPhase) * 8 * walkK;
+  g.fillStyle = VERDIGRIS; g.strokeStyle = INK; g.lineWidth = 6; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(cx - 118, gy); g.lineTo(cx - 150 + sway, gy + 4);
+  g.quadraticCurveTo(cx - 140, shoulderY + 130, cx - 80, shoulderY + 30);
+  g.quadraticCurveTo(cx - 55, shoulderY - 12, cx, shoulderY - 12);
+  g.quadraticCurveTo(cx + 55, shoulderY - 12, cx + 80, shoulderY + 30);
+  g.quadraticCurveTo(cx + 140, shoulderY + 130, cx + 150 + sway, gy + 4);
+  g.lineTo(cx + 118, gy); g.closePath(); g.fill(); g.stroke();
+  // gold hem band + vermilion sash
+  g.strokeStyle = GOLD_MID; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(cx - 132, gy - 22); g.quadraticCurveTo(cx, gy - 6, cx + 132, gy - 22); g.stroke();
+  g.strokeStyle = VERMILION; g.lineWidth = 10;
+  g.beginPath(); g.moveTo(cx - 92, shoulderY + 60); g.quadraticCurveTo(cx, shoulderY + 84, cx + 92, shoulderY + 60); g.stroke();
+  for (let i = -2; i <= 2; i++) dotTriad(cx + i * 52, gy - 40, 7);
+  // feet: dark shoes peeking under the hem, alternating as they walk (drawn AFTER the robe)
+  const step = Math.sin(walkPhase) * 24 * walkK;
+  const liftL = Math.max(0, Math.cos(walkPhase)) * 10 * walkK;
+  const liftR = Math.max(0, Math.cos(walkPhase + Math.PI)) * 10 * walkK;
+  g.fillStyle = '#241a12'; g.strokeStyle = INK; g.lineWidth = 4;
+  [[-38 + step, -liftL], [38 - step, -liftR]].forEach(f => {
+    g.beginPath(); g.ellipse(cx + f[0], gy + 8 - f[1], 26, 11, 0, 0, TAU); g.fill(); g.stroke();
+  });
+  // left arm resting down (verdigris sleeve)
+  g.fillStyle = VERDIGRIS; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(cx - 70, shoulderY + 18);
+  g.quadraticCurveTo(cx - 140, shoulderY + 120, cx - 118, gy - 90);
+  g.quadraticCurveTo(cx - 88, gy - 60, cx - 58, shoulderY + 60);
+  g.closePath(); g.fill(); g.stroke();
+  // head: skin flat, hair dark visible (never a hood), face calm
+  const skin = '#e8b98d';
+  g.fillStyle = skin; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath(); g.arc(cx, headY, 62, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#241a12';
+  g.beginPath(); g.arc(cx, headY - 8, 62, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(cx - 56, headY + 22, 14, 34, .25, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(cx + 56, headY + 22, 14, 34, -.25, 0, TAU); g.fill();
+  // closed eyes (tenang) / worried brow early
+  g.strokeStyle = INK; g.lineWidth = 4; g.lineCap = 'round';
+  const brow = lerp(6, 0, posture);
+  g.beginPath(); g.moveTo(cx - 34, headY + 2 - brow); g.quadraticCurveTo(cx - 20, headY + 8, cx - 8, headY + 2); g.stroke();
+  g.beginPath(); g.moveTo(cx + 8, headY + 2); g.quadraticCurveTo(cx + 20, headY + 8, cx + 34, headY + 2 - brow); g.stroke();
+  g.beginPath(); g.moveTo(cx - 12, headY + 34); g.quadraticCurveTo(cx, headY + 38, cx + 12, headY + 34); g.stroke();
+  // right arm extended down-forward, holding the lantern (swings with the walk)
+  const hx = cx + 96, hy = shoulderY + 108;
+  g.fillStyle = VERDIGRIS; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(cx + 70, shoulderY + 18);
+  g.quadraticCurveTo(cx + 138, shoulderY + 70, hx, hy);
+  g.quadraticCurveTo(cx + 112, hy + 26, cx + 62, shoulderY + 60);
+  g.closePath(); g.fill(); g.stroke();
+  // lantern hanging from the hand
+  const swing = Math.sin(walkPhase) * .12 * walkK + Math.sin(t * .7) * .03;
+  g.save(); g.translate(hx, hy); g.rotate(swing);
+  g.fillStyle = '#2a1a10'; g.strokeStyle = INK; g.lineWidth = 4;
+  g.fillRect(-26, 6, 52, 84); g.strokeRect(-26, 6, 52, 84);
+  g.fillStyle = flame > .05 ? GOLD_LIT : '#4a3a18';
+  g.fillRect(-18, 14, 36, 68);
+  g.strokeStyle = GOLD_MID; g.lineWidth = 3; g.strokeRect(-26, 6, 52, 84);
+  if (flame > .03) {
+    const fh = 28 * flame, fw = 12 * flame;
+    g.fillStyle = GOLD_LIT;
+    g.beginPath();
+    g.moveTo(0, 22 - fh);
+    g.quadraticCurveTo(fw, 34, 0, 46);
+    g.quadraticCurveTo(-fw, 34, 0, 22 - fh);
+    g.fill();
+    g.save(); g.globalAlpha = .35 * flame;
+    const rg = g.createRadialGradient(0, 48, 6, 0, 48, 110 * flame + 30);
+    rg.addColorStop(0, 'rgba(232,201,106,.55)'); rg.addColorStop(1, 'rgba(232,201,106,0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(0, 48, 110 * flame + 30, 0, TAU); g.fill(); g.restore();
+  }
+  g.strokeStyle = INK; g.lineWidth = 4;
+  g.beginPath(); g.arc(0, 6, 14, Math.PI, 0); g.stroke();
+  g.restore();
+  g.restore();
+}
+
+// ---------- gold motes rising along the road during the ayah ----------
+function drawGoldMotes(t) {
+  if (t < MUR_START + 1 || t > MUR_END + 2) return;
+  const a = ss(MUR_START + 1, MUR_START + 4, t) * (1 - ss(MUR_END, MUR_END + 2, t));
+  for (let i = 0; i < 26; i++) {
+    const span = 14;
+    const ph = rnd(i + 3) * span;
+    const k = ((t - MUR_START + ph) % span) / span; // 0 bottom -> 1 top
+    const x = 540 + (rnd(i * 5 + 1) - .5) * 560 * (1 - k * .6) + Math.sin(t * .8 + i * 1.3) * 12;
+    const y = 1720 - k * 720;
+    g.save(); g.globalAlpha = clamp(a * (1 - k * .5), 0, 1);
+    g.fillStyle = GOLD_LIT;
+    g.beginPath(); g.arc(x, y, 2.5 + rnd(i + 11) * 2.5, 0, TAU); g.fill();
+    if (rnd(i + 13) > .6) {
+      g.strokeStyle = GOLD_LIT; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(x - 7, y); g.lineTo(x + 7, y); g.moveTo(x, y - 7); g.lineTo(x, y + 7); g.stroke();
+    }
+    g.restore();
+  }
+}
+
+// ---------- border: gold frame growing from the corners ----------
+function drawBorder(t) {
+  const p = ss(0, 3, t);
+  g.save(); g.globalAlpha = clamp(p, 0, 1);
+  g.lineWidth = 12; g.strokeStyle = goldPat;
+  g.strokeRect(26, 26, W - 52, H - 52);
+  g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(26, 26, W - 52, H - 52);
+  g.lineWidth = 2.5; g.strokeStyle = GOLD_LIT;
+  g.strokeRect(44, 44, W - 88, H - 88);
+  [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]].forEach(c => {
+    g.save(); g.translate(c[0], c[1]);
+    g.fillStyle = goldPat; g.strokeStyle = INK; g.lineWidth = 3;
+    for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2); g.beginPath(); g.arc(0, -14, 11, 0, TAU); g.fill(); g.stroke(); g.restore(); }
+    g.fillStyle = VERMILION; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.fill(); g.stroke();
+    g.restore();
+  });
+  g.restore();
+}
+
+// ---------- painted title (0-5.5 s) ----------
+function drawTitle(t) {
+  if (t > 5.8) return;
+  const aIn = ss(0, .8, t), aOut = 1 - ss(5.0, 5.8, t);
+  g.save(); g.globalAlpha = clamp(aIn * aOut, 0, 1);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = GOLD_LIT; g.font = '700 44px "Noto Serif", Georgia, serif';
+  g.fillText('AYAT BUAT KAMU', 540, 150);
+  g.fillStyle = VELLUM; g.font = 'italic 700 44px "Noto Serif", Georgia, serif';
+  g.fillText('yang lagi takut masa depan', 540, 208);
+  g.strokeStyle = GOLD_MID; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(360, 248); g.lineTo(720, 248); g.stroke();
+  g.fillStyle = GOLD_LIT; g.beginPath(); g.arc(540, 248, 5, 0, TAU); g.fill();
+  g.restore();
+}
+
+// ---------- ayah panel: Arabic (At-Taubah 9:51 utuh) + arti, scene text ----------
+// Teks Arab = persis teks API alquran.cloud (2 baris, substring persis — di-inject dari API JSON).
+const ARAB = [
+  'قُل لَّن يُصِيبَنَآ إِلَّا مَا كَتَبَ ٱللَّهُ لَنَا',
+  'هُوَ مَوْلَىٰنَا ۚ وَعَلَى ٱللَّهِ فَلْيَتَوَكَّلِ ٱلْمُؤْمِنُونَ',
+];
+function drawAyahPanel(t) {
+  if (t < MUR_START - 0.5 || t > MUR_END + 0.8) return;
+  const aIn = ss(MUR_START - 0.5, MUR_START + 0.9, t), aOut = 1 - ss(MUR_END, MUR_END + 0.8, t);
+  const a = clamp(aIn * aOut, 0, 1);
+  const x0 = 70, x1 = 1010, y0 = 400, y1 = 1080;
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = ULTRA_DEEP; g.strokeStyle = goldPat; g.lineWidth = 10; g.lineJoin = 'round';
+  g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, 18); g.fill(); g.stroke();
+  g.strokeStyle = INK; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, 18); g.stroke();
+  g.strokeStyle = GOLD_LIT; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(x0 + 14, y0 + 14, x1 - x0 - 28, y1 - y0 - 28, 10); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = GOLD_LIT; g.font = '700 34px "Noto Serif", Georgia, serif';
+  g.fillText('—  QS  AT-TAUBAH  ·  51  —', 540, y0 + 62);
+  // Arabic, pen-wipe reveal: clip grows top->bottom as the recitation begins
+  const wipe = ss(MUR_START, MUR_START + 2.5, t);
+  g.save();
+  g.beginPath(); g.rect(x0, y0, x1 - x0, (y1 - y0) * wipe); g.clip();
+  g.direction = 'rtl';
+  g.fillStyle = GOLD_LIT;
+  let arSize = 62;
+  g.font = `700 ${arSize}px "Noto Naskh Arabic", "Noto Sans Arabic", serif`;
+  while (arSize > 40 && Math.max(...ARAB.map(s => g.measureText(s).width)) > 880) {
+    arSize -= 2;
+    g.font = `700 ${arSize}px "Noto Naskh Arabic", "Noto Sans Arabic", serif`;
+  }
+  const lineH = arSize + 14;
+  const yAr0 = y0 + 170;
+  ARAB.forEach((line, i) => g.fillText(line, 540, yAr0 + i * lineH));
+  g.restore();
+  // arti (small, vellum) — scene text while NO Indonesian VO is speaking
+  const yArti = y0 + 170 + ARAB.length * (arSize + 14) + 30;
+  g.fillStyle = VELLUM; g.font = 'italic 400 33px "Noto Serif", Georgia, serif';
+  g.fillText('“Tidak akan menimpa kami, kecuali yang', 540, yArti);
+  g.fillText('telah Allah tetapkan untuk kami.”', 540, yArti + 44);
+  g.fillText('“Dialah Pelindung kami — dan hanya kepada', 540, yArti + 88);
+  g.fillText('Allah orang beriman bertawakal.”', 540, yArti + 132);
+  g.fillStyle = GOLD_MID; g.font = '400 28px "Noto Serif", Georgia, serif';
+  g.fillText('— QS At-Taubah : 51', 540, yArti + 180);
+  g.restore();
+}
+
+// ---------- end plaque (56.5-60 s) ----------
+function drawEndCard(t) {
+  if (t < 56.4) return;
+  const a = ss(56.4, 57.2, t);
+  g.save(); g.globalAlpha = clamp(a, 0, 1);
+  const x0 = 120, y0 = 640, w = 840, h = 300;
+  g.fillStyle = VELLUM; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath(); g.roundRect(x0, y0, w, h, 14); g.fill(); g.stroke();
+  g.strokeStyle = GOLD_MID; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(x0 + 12, y0 + 12, w - 24, h - 24, 8); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = INK; g.font = '700 42px "Noto Serif", Georgia, serif';
+  g.fillText('Ayat Buat Kamu', 540, y0 + 78);
+  g.fillStyle = VERMILION; g.font = 'italic 700 42px "Noto Serif", Georgia, serif';
+  g.fillText('yang Lagi Takut Masa Depan', 540, y0 + 138);
+  g.fillStyle = INK; g.font = '400 32px "Noto Serif", Georgia, serif';
+  g.fillText('QS At-Taubah : 51  ·  Episode 8', 540, y0 + 214);
+  g.fillStyle = GOLD_MID; g.beginPath(); g.arc(540, y0 + 262, 5, 0, TAU); g.fill();
+  g.restore();
+}
+
+// ================= renderAt(t): the ONLY thing that draws =================
+window.renderAt = function renderAt(t) {
+  t = clamp(t, 0, DURATION);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W, H);
+
+  // ---- timeline drivers (all deterministic) ----
+  const starsK = ss(SEG2_START, SEG2_END, t);   // stars light one by one (qadar written)
+  const lit = ss(MUR_START - 1.5, MUR_START + 8, t);   // gold lights up
+  const posture = ss(MUR_START + 2, MUR_START + 16, t); // bowed -> upright
+  const roadK = ss(MUR_START + 1, MUR_END - 2, t);  // road lights stone by stone
+  const walkK = ss(MUR_START + 2, MUR_START + 14, t); // figure starts walking
+  const stormK = 1 - ss(MUR_START + 3, MUR_END, t);   // storm clouds part
+  const flame = ss(MUR_START - 2.5, MUR_START + 6, t);  // lantern flame grows
+  const sweep = t > SEG2_END - 1.1 && t < SEG2_END + 3 ? ss(SEG2_END - 1.1, SEG2_END + 3, t) : -1;
+
+  // ---- camera: slow push-in, pull back to the whole painting at the end ----
+  const zoom = 1 + .05 * ss(0, 20, t) - .06 * ss(56, 60, t);
+  g.save();
+  g.translate(W / 2, H / 2); g.scale(zoom, zoom); g.translate(-W / 2, -H / 2);
+
+  // ---- sky: deep ultramarine, NEVER brightened ----
+  g.fillStyle = ULTRA; g.fillRect(-60, -60, W + 120, H + 120);
+  g.save(); g.globalAlpha = .10;
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = rnd(i + 500) > .5 ? '#2c4a9e' : '#16245e';
+    g.fillRect(rnd(i * 3 + 7) * W, rnd(i * 3 + 11) * 1200, 3, 3);
+  }
+  g.restore();
+  drawStars(t, Math.max(lit, starsK * .85));
+  const drift = Math.sin(t * .12) * 18;
+  scallopCloud(300 + drift, 360, 520, '#243f8f');
+  scallopCloud(820 - drift, 560, 460, '#243f8f');
+  scallopCloud(540 + drift * .5, 720, 620, '#22379a');
+
+  drawMountains();
+  // ground hill
+  g.fillStyle = '#1b2f6e'; g.strokeStyle = INK; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(-60, 1420); g.quadraticCurveTo(540, 1330, 1140, 1420);
+  g.lineTo(1140, 1980); g.lineTo(-60, 1980); g.closePath(); g.fill(); g.stroke();
+  dotTriad(180, 1480, 9); dotTriad(900, 1460, 8); dotTriad(700, 1520, 7);
+
+  // ---- light sweep band (the touch): gold only ----
+  if (sweep >= 0) {
+    const bx = lerp(-200, 1300, easeIO(sweep));
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 * Math.sin(sweep * Math.PI);
+    const grad = g.createLinearGradient(bx - 160, 0, bx + 160, 0);
+    grad.addColorStop(0, 'rgba(232,201,106,0)'); grad.addColorStop(.5, 'rgba(232,201,106,.9)'); grad.addColorStop(1, 'rgba(232,201,106,0)');
+    g.fillStyle = grad; g.fillRect(bx - 160, 0, 320, H); g.restore();
+  }
+
+  drawRoad(roadK);
+  drawStormClouds(stormK, t);
+  drawGoldMotes(t);
+  drawFigure(t, posture, walkK, flame);
+  drawBorder(t);
+  drawTitle(t);
+  drawAyahPanel(t);
+  drawEndCard(t);
+  g.restore();
+
+  // keep the frame edge-to-edge deep blue (no pale wash, ever)
+  g.save(); g.strokeStyle = ULTRA_DEEP; g.lineWidth = 4; g.strokeRect(0, 0, W, H); g.restore();
+};
+
+// ---------- preview controls (hidden by render-shard overrides) ----------
+const scrub = document.getElementById('scrub');
+const statusEl = document.getElementById('status');
+const playBtn = document.getElementById('playBtn');
+let raf = null, t0 = 0, lastT = 0;
+function show(t) { lastT = t; window.renderAt(t); statusEl.textContent = t.toFixed(1) + ' s / 60 s'; scrub.value = t; }
+playBtn.addEventListener('click', () => {
+  if (raf) { cancelAnimationFrame(raf); raf = null; playBtn.textContent = '▶ Putar'; return; }
+  playBtn.textContent = '⏸ Jeda'; t0 = performance.now() - lastT * 1000;
+  const step = now => {
+    const t = (now - t0) / 1000;
+    if (t >= DURATION) { show(DURATION); cancelAnimationFrame(raf); raf = null; playBtn.textContent = '▶ Putar'; return; }
+    show(t); raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+});
+scrub.addEventListener('input', () => { if (raf) { cancelAnimationFrame(raf); raf = null; playBtn.textContent = '▶ Putar'; } show(parseFloat(scrub.value)); });
+if (document.fonts && document.fonts.load) {
+  Promise.all([
+    document.fonts.load('700 62px "Noto Naskh Arabic"'),
+    document.fonts.load('700 44px "Noto Serif"')
+  ]).then(() => { window.renderAt(lastT); }).catch(() => {});
+}
+window.addEventListener('resize', () => window.renderAt(lastT));
+show(0);
+</script>
+</body>
+</html>
