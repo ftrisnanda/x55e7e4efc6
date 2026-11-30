@@ -99,9 +99,9 @@ function keysAt(keys, t) {
 const CAMZ_KEYS = [[0, 16], [8, 12.5], [12, 13.5], [18, 14.5], [22, 15], [38, 15], [42, 16], [48, 16], [52, 19], [60, 19]];
 const CAMX_KEYS = [[0, 0], [10, 0], [13, 1.4], [20, 1.4], [24, 0], [60, 0]];
 const LOOKX_KEYS = [[0, 0], [8, -1.2], [12, -1.2], [18, 0], [60, 0]];
-const LOOKY_KEYS = [[0, 0.5], [8, -2.0], [12, -2.0], [18, -1.5], [48, -1.0], [52, -0.5], [60, -0.5]];
+const LOOKY_KEYS = [[0, 0.5], [8, -2.0], [12, -2.0], [18, -1.5], [48, -1.0], [52, 1.7], [60, 1.7]];
 const PENX_KEYS = [[0, 0], [20, 0], [23, 0.69], [30, 4.69], [34, 0], [60, 0]];
-const PENY_KEYS = [[0, 0.8], [20, 0.8], [23, -0.89], [30, -0.89], [34, 0.8], [60, 0.8]];
+const PENY_KEYS = [[0, 0.8], [20, 0.8], [23, -0.89], [30, -0.89], [34, 0.8], [48, 0.8], [52, 2.4], [60, 2.4]];
 const PENR_KEYS = [[0, -0.5], [20, -0.5], [23, -0.8], [30, -0.8], [34, -0.5], [48, -0.5], [52, -0.15], [60, -0.15]];
 const PENZ_KEYS = [[0, 0], [20, 0], [23, -0.9], [30, -0.9], [34, 0], [60, 0]];
 
@@ -272,8 +272,8 @@ world.add(cap);
 const capArrows = [];
 for (let i = 0; i < 2; i++) {
   const a = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 8), MAT.arrowGold.clone());
-  a.rotation.z = -Math.PI / 2; // point +X, through the cap hole
-  a.position.set(3.0 + i * 0.3, -4.0, 0.5);
+  a.rotation.z = -Math.PI / 2; // point +X, into the cap hole
+  a.position.set(0.2 + i * 0.35, -4.0, 0.5);
   world.add(a); capArrows.push(a);
 }
 // The cap only appears for beat 5 (40-60 s) — before that it would be cut
@@ -414,7 +414,9 @@ function render(t) {
   const click = ss(seg(t, 11, 13));
   cam.rotation.y = (Math.PI / 5) * click;
   const squeeze = click;
-  coil.scale.y = 1 - 0.45 * squeeze;
+  // The spring stays squeezed while the tip is out, but relaxes back to a
+  // full helix in the exploded recap (it is free there, not loaded).
+  coil.scale.y = 1 - 0.45 * squeeze * (1 - ex);
   // Finger presses the button (10-15 s only).
   const press = ss(seg(t, 11, 12)) * (1 - ss(seg(t, 13, 14)));
   const fingerA = ss(seg(t, 10, 10.5)) * (1 - ss(seg(t, 14, 15)));
@@ -469,7 +471,10 @@ function render(t) {
   capArrows.forEach((a, i) => {
     a.material.opacity = 0.9 * capA;
     a.visible = capA > 0.02;
-    a.position.x = 3.0 + ((t - 44) * 0.4 + i * 0.35) % 0.8;
+    // Stream left-to-right into the cap hole (hole is at world x ≈ 1.19,
+    // the cap's left end) — v1 had them at x 3.0-3.8, off the cap's
+    // right end and half off-frame.
+    a.position.x = 0.2 + ((t - 44) * 0.4 + i * 0.35) % 0.8;
   });
 
   // Camera: push in to the tip (beat 1), orbit during the click,
