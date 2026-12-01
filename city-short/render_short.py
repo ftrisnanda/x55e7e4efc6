@@ -67,7 +67,7 @@ def tint(img, mood):
 # --------------------------------------------------------------------------- characters
 # Each named character: distinct silhouette + palette + hat/prop. Pixel art reads
 # silhouettes, not faces. Heights are in internal px (canvas 360x640).
-def char_base(d, x, by, h, skin, hair_c, shirt, pants, bob=0):
+def char_base(d, x, by, h, skin, hair_c, shirt, pants, bob=0, expr="neutral"):
     """Simple pixel person. Returns head-top y."""
     y = by - h - bob
     leg = max(4, h // 5)
@@ -82,11 +82,25 @@ def char_base(d, x, by, h, skin, hair_c, shirt, pants, bob=0):
     d.rectangle([x, y, x + 8, y + 2], fill=hair_c)
     d.point((x + 2, y + head // 2 + 1), fill=(20, 20, 20))
     d.point((x + 6, y + head // 2 + 1), fill=(20, 20, 20))
+    # expression: the face that makes each character "have character"
+    if expr == "serious":      # Mara: straight mouth, level brow
+        d.line([(x + 2, y + head - 3), (x + 6, y + head - 3)], fill=(120, 60, 50), width=1)
+        d.line([(x + 1, y + head // 2 - 2), (x + 7, y + head // 2 - 2)], fill=(60, 40, 30), width=1)
+    elif expr == "laugh":      # Tomas: open laughing mouth
+        d.ellipse([x + 2, y + head - 4, x + 6, y + head - 1], fill=(120, 40, 40))
+    elif expr == "focus":      # June: angled brow, small straight mouth
+        d.line([(x + 1, y + head // 2 - 2), (x + 3, y + head // 2 - 1)], fill=(60, 40, 30), width=1)
+        d.line([(x + 5, y + head // 2 - 1), (x + 7, y + head // 2 - 2)], fill=(60, 40, 30), width=1)
+        d.line([(x + 3, y + head - 3), (x + 5, y + head - 3)], fill=(120, 60, 50), width=1)
+    elif expr == "relaxed":    # Felix: easy smile
+        d.arc([x + 1, y + head - 5, x + 7, y + head - 1], 0, 180, fill=(120, 60, 50))
+    else:
+        d.line([(x + 3, y + head - 3), (x + 5, y + head - 3)], fill=(120, 60, 50), width=1)
     return y
 
 def draw_mara(d, x, by, bob=0):
     """Tall thin, teal jacket, yellow hard hat, glasses, blueprint tube on shoulder."""
-    y = char_base(d, x, by, 56, SKIN[0], HAIR[2], (32, 120, 110), (70, 78, 90), bob)
+    y = char_base(d, x, by, 56, SKIN[0], HAIR[2], (32, 120, 110), (70, 78, 90), bob, expr="serious")
     d.ellipse([x - 1, y - 3, x + 9, y + 3], fill=(255, 214, 10))          # hard hat
     d.rectangle([x - 3, y + 2, x + 11, y + 4], fill=(230, 180, 0))
     d.rectangle([x + 1, y + 4, x + 7, y + 6], fill=(255, 255, 255))      # glasses
@@ -95,7 +109,7 @@ def draw_mara(d, x, by, bob=0):
 
 def draw_tomas(d, x, by, bob=0):
     """Short broad, orange hi-vis vest, white helmet, big wrench."""
-    y = char_base(d, x, by, 40, SKIN[1], HAIR[0], (240, 120, 20), (40, 48, 80), bob)
+    y = char_base(d, x, by, 40, SKIN[1], HAIR[0], (240, 120, 20), (40, 48, 80), bob, expr="laugh")
     d.rectangle([x - 3, y + 10, x + 8, y + 24], fill=(255, 140, 30))      # hi-vis vest
     d.rectangle([x - 3, y + 14, x + 8, y + 16], fill=(220, 220, 220))     # reflective stripe
     d.ellipse([x - 1, y - 3, x + 9, y + 3], fill=(245, 245, 245))         # white helmet
@@ -105,7 +119,7 @@ def draw_tomas(d, x, by, bob=0):
 
 def draw_june(d, x, by, bob=0):
     """Tall lanky, red beret, paint-splattered apron, huge brush on back."""
-    y = char_base(d, x, by, 54, SKIN[0], HAIR[1], (235, 235, 235), (60, 70, 120), bob)
+    y = char_base(d, x, by, 54, SKIN[0], HAIR[1], (235, 235, 235), (60, 70, 120), bob, expr="focus")
     d.rectangle([x - 3, y + 10, x + 8, y + 26], fill=(245, 245, 245))     # apron
     for (px, py, c) in [(x, y + 14, (230, 40, 120)), (x + 5, y + 20, (40, 180, 180)),
                         (x + 2, y + 24, (255, 214, 10)), (x + 6, y + 12, (120, 80, 200))]:
@@ -117,7 +131,7 @@ def draw_june(d, x, by, bob=0):
 
 def draw_felix(d, x, by, bob=0):
     """Medium lean, wide-brim straw hat, rainbow scarf, ukulele."""
-    y = char_base(d, x, by, 46, SKIN[2], HAIR[3], (240, 120, 40), (110, 60, 140), bob)
+    y = char_base(d, x, by, 46, SKIN[2], HAIR[3], (240, 120, 40), (110, 60, 140), bob, expr="relaxed")
     d.ellipse([x - 5, y - 2, x + 13, y + 3], fill=(220, 190, 120))        # straw hat
     d.ellipse([x, y - 5, x + 8, y + 1], fill=(200, 170, 100))
     for i, c in enumerate([(230, 40, 60), (255, 200, 0), (60, 200, 90), (80, 120, 255)]):
@@ -127,6 +141,28 @@ def draw_felix(d, x, by, bob=0):
 
 CHARS = {"Mara Voss": draw_mara, "Tomas Reyes": draw_tomas,
          "June Park": draw_june, "Felix Okafor": draw_felix}
+
+# --------------------------------------------------------------------------- character close-ups (rev 2)
+# Fachri (1 Dec 2026): cutaway characters must be CLOSE-UP — big in frame,
+# face/silhouette/hat/prop readable, not tiny figures in a wide shot.
+# paste_char draws the character on a magenta-keyed canvas, scales it NEAREST
+# (keeps the pixel-art look) and pastes it large in the foreground.
+# Scale 3.2 -> character ~180 internal px tall (~30% of the 640 frame, ~570
+# px on screen); duo scenes use 2.4 so both fit side by side.
+def _char_sprite(fn, scale):
+    tmp = Image.new("RGB", (96, 96), (255, 0, 255))
+    dd = ImageDraw.Draw(tmp)
+    fn(dd, 42, 82)
+    tmp = tmp.resize((int(96 * scale), int(96 * scale)), Image.NEAREST)
+    arr = np.array(tmp)
+    mask = ((arr[:, :, 0] != 255) | (arr[:, :, 1] != 0) | (arr[:, :, 2] != 255))
+    return tmp, Image.fromarray((mask * 255).astype("uint8"))
+
+def paste_char(img, fn, cx, by, scale):
+    """Paste character fn large, feet at (cx, by). Returns head-top y."""
+    spr, mask = _char_sprite(fn, scale)
+    img.paste(spr, (int(cx - 46 * scale), int(by - 82 * scale)), mask)
+
 
 # --------------------------------------------------------------------------- crowd
 CROWD = {
@@ -154,73 +190,172 @@ def draw_crowd_person(d, x, by, kind, t, i, skin_i=0):
         d.rectangle([x + 7, y + 3, x + 9, y + 5], fill=(30, 30, 30))
 
 # --------------------------------------------------------------------------- map (city plots)
-def city_spots(city, n):
-    """Deterministic building spots for a city plot."""
-    rr = random.Random(42 if city == "Meridian" else 96)
-    spots = []
-    for _ in range(60):
-        spots.append((rr.randint(8, IW - 26), rr.randint(0, 100)))
-    return spots
+# --------------------------------------------------------------------------- map: TWO SEPARATE ISLANDS
+# Revision (Fachri, 1 Dec 2026): the two cities must NOT touch. They are two
+# islands separated by a wide sea channel, each with large readable buildings.
+# Island geometry (internal canvas 360x640):
+#   Meridian (Engineers): centre (180, 205), rx 168, ry 88  -> spans y 117..293
+#   Canvas City (Artists): centre (180, 445), rx 168, ry 88 -> spans y 357..533
+#   Sea gap between them: y 293..357 (64 px internal = 192 px on screen).
+# Buildings are fixed, hand-placed layouts (top-left offsets from island
+# centre), drawn large (18-52 px wide) so each one reads at 1080x1920.
+# Growth: month 0-12 shows only the first ~3-4 entries (+ survey stakes);
+# month 108-120 shows the full layout.
 
-MER_SPOTS = city_spots("Meridian", 60)
-CAN_SPOTS = city_spots("Canvas City", 60)
-MER_ROOFS = [(120, 130, 145), (90, 110, 140), (43, 179, 163), (150, 160, 170)]
-CAN_ROOFS = [(230, 80, 90), (255, 180, 40), (90, 200, 120), (160, 90, 200), (240, 138, 36)]
+def _island_blob(d, cx, cy, rx, ry, land, beach, seed):
+    """Irregular island: sand beach rim + green land, with bumpy edges."""
+    d.ellipse([cx - rx - 7, cy - ry - 7, cx + rx + 7, cy + ry + 7], fill=beach)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=land)
+    rr = random.Random(seed)
+    for (bx, by, brx, bry) in [(-rx + 30, -ry // 2, 46, 30), (rx - 40, ry // 3, 44, 28),
+                               (0, -ry + 8, 60, 26), (-rx // 2, ry - 14, 52, 24)]:
+        d.ellipse([cx + bx - brx, cy + by - bry, cx + bx + brx, cy + by + bry], fill=land)
+    # beach rim peeks out around the bumps
+    d.ellipse([cx - rx - 7, cy - ry - 7, cx + rx + 7, cy + ry + 7], outline=beach, width=2)
 
-def draw_city(d, city, month, region, t, dusk=False, night=False):
-    x0, y0, x1, y1 = region
-    h = y1 - y0
+def _win(d, x, y, lit):
+    d.point((x, y), fill=(255, 220, 100) if lit else (30, 40, 60))
+
+def draw_building(d, x, y, kind, city, lit=False):
+    """One large readable building/object. (x, y) = top-left, internal px."""
+    if kind == "house":
+        w, h = 24, 18
+        col = (200, 210, 220) if city == "Meridian" else (240, 120, 90)
+        roof = (120, 130, 145) if city == "Meridian" else (255, 180, 40)
+        d.rectangle([x, y + 7, x + w, y + h], fill=col, outline=(40, 40, 50))
+        d.polygon([(x - 2, y + 8), (x + w // 2, y), (x + w + 2, y + 8)], fill=roof)
+        d.rectangle([x + 10, y + 11, x + 14, y + h], fill=(90, 60, 40))
+        _win(d, x + 5, y + 11, lit); _win(d, x + 18, y + 11, lit)
+    elif kind == "block":
+        w, h = 26, 34
+        col = (120, 130, 145) if city == "Meridian" else (200, 90, 120)
+        d.rectangle([x, y, x + w, y + h], fill=col, outline=(40, 40, 50))
+        d.rectangle([x, y, x + w, y + 4], fill=(255, 255, 255))
+        for wy in range(y + 8, y + h - 3, 8):
+            for wx in (x + 4, x + 12, x + 20):
+                _win(d, wx, wy, lit)
+    elif kind == "tower":
+        w, h = 18, 44
+        col = (43, 179, 163) if city == "Meridian" else (160, 90, 200)
+        d.rectangle([x, y, x + w, y + h], fill=col, outline=(40, 40, 50))
+        d.line([(x + w // 2, y), (x + w // 2, y - 10)], fill=(60, 60, 60), width=2)
+        d.ellipse([x + w // 2 - 2, y - 13, x + w // 2 + 2, y - 9], fill=(255, 60, 60))
+        for wy in range(y + 6, y + h - 4, 8):
+            _win(d, x + 5, wy, lit); _win(d, x + 12, wy, lit)
+    elif kind == "glass":
+        w, h = 24, 30
+        d.rectangle([x, y, x + w, y + h], fill=(70, 130, 200), outline=(40, 40, 50))
+        for wy in range(y + 4, y + h - 2, 6):
+            d.line([(x + 2, wy), (x + w - 2, wy)], fill=(200, 230, 255), width=2)
+    elif kind == "crane":
+        d.line([(x + 8, y + 40), (x + 8, y)], fill=(230, 160, 40), width=5)
+        d.line([(x + 8, y + 2), (x + 30, y + 2)], fill=(230, 160, 40), width=4)
+        d.line([(x + 24, y + 2), (x + 24, y + 14)], fill=(60, 60, 60), width=2)
+        d.rectangle([x + 20, y + 14, x + 28, y + 22], fill=(120, 120, 120))
+        d.rectangle([x, y + 36, x + 18, y + 40], fill=(150, 150, 155))
+    elif kind == "market":
+        w, h = 28, 16
+        d.rectangle([x, y + 6, x + w, y + h], fill=(140, 70, 50))
+        d.polygon([(x - 2, y + 6), (x + w + 2, y + 6), (x + w - 2, y), (x + 2, y)],
+                  fill=(255, 120, 80))
+        for gx in range(x + 4, x + w - 2, 8):
+            d.ellipse([gx, y + 9, gx + 4, y + 13], fill=(255, 220, 120))
+    elif kind == "mural":
+        w, h = 52, 26
+        d.rectangle([x, y, x + w, y + h], fill=(235, 228, 215), outline=(120, 110, 95), width=2)
+        cx, cy = x + w // 2, y + h // 2
+        for k in range(8):
+            ang = k * 45
+            px = cx + int(14 * math.cos(math.radians(ang)))
+            py = cy + int(10 * math.sin(math.radians(ang)))
+            d.ellipse([px - 5, py - 4, px + 5, py + 4], fill=(255, 200, 40))
+        d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=(120, 70, 30))
+        for c in [(230, 40, 120), (40, 180, 180), (120, 80, 200)]:
+            d.point((x + 4, y + 4), fill=c)
+    elif kind == "stage":
+        w, h = 44, 20
+        d.rectangle([x, y + 12, x + w, y + h], fill=(120, 80, 50))
+        d.polygon([(x + 2, y + 12), (x + w - 2, y + 12), (x + w - 8, y), (x + 8, y)],
+                  fill=(200, 40, 60))
+        d.ellipse([x + 6, y + 14, x + 10, y + 18], fill=(255, 220, 100))
+        d.ellipse([x + w - 10, y + 14, x + w - 6, y + 18], fill=(255, 220, 100))
+    elif kind == "statue":
+        d.rectangle([x + 3, y + 22, x + 11, y + 30], fill=(150, 150, 155))
+        d.rectangle([x + 5, y + 10, x + 9, y + 22], fill=(220, 190, 120))
+        d.ellipse([x + 3, y + 3, x + 11, y + 11], fill=(220, 190, 120))
+    elif kind == "tent":
+        d.polygon([(x, y + 12), (x + 9, y), (x + 18, y + 12)], fill=(240, 230, 200))
+        d.polygon([(x + 7, y + 12), (x + 9, y + 6), (x + 11, y + 12)], fill=(60, 60, 60))
+
+# Fixed hand-placed layouts: (dx, dy, kind) = top-left offset from island centre.
+# Order = order of appearance as the city grows.
+MER_BUILDINGS = [
+    (-150, -55, "block"), (-95, -60, "house"), (-20, -58, "glass"),
+    (55, -55, "house"), (115, -50, "tower"), (-140, 0, "house"),
+    (-70, -10, "block"), (10, -20, "tower"), (80, 5, "glass"),
+    (-125, 45, "house"), (-50, 35, "block"), (30, 40, "house"),
+    (100, 45, "glass"), (-90, 20, "crane"),
+]
+CAN_BUILDINGS = [
+    (-150, -55, "house"), (-95, -60, "house"), (-20, -58, "mural"),
+    (55, -55, "house"), (115, -50, "statue"), (-140, 0, "house"),
+    (-70, -10, "market"), (10, -20, "stage"), (80, 5, "house"),
+    (-125, 45, "house"), (-50, 35, "market"), (30, 40, "house"),
+    (100, 45, "market"), (-90, 20, "house"),
+]
+ISLANDS = {
+    "Meridian": {"cx": 180, "cy": 205, "rx": 168, "ry": 88, "buildings": MER_BUILDINGS},
+    "Canvas City": {"cx": 180, "cy": 445, "rx": 168, "ry": 88, "buildings": CAN_BUILDINGS},
+}
+
+def draw_city(d, city, month, t, dusk=False, night=False):
+    """Draw one island: beach + land + streets + visible buildings + landmarks."""
+    geo = ISLANDS[city]
+    cx, cy, rx, ry = geo["cx"], geo["cy"], geo["rx"], geo["ry"]
     land = (112, 176, 90) if not dusk else (96, 140, 80)
-    d.rectangle(region, fill=land)
-    spots = MER_SPOTS if city == "Meridian" else CAN_SPOTS
-    roofs = MER_ROOFS if city == "Meridian" else CAN_ROOFS
-    nmax = 38 if city == "Meridian" else 24
-    n = int(2 + month / 120.0 * nmax)
-    # streets
+    beach = (222, 207, 150)
+    _island_blob(d, cx, cy, rx, ry, land, beach, 42 if city == "Meridian" else 96)
+    lit = dusk or night
+    # streets inside the island (endpoints chosen inside the ellipse)
     if city == "Meridian":
-        for gx in range(x0 + 40, x1, 44):
-            d.line([(gx, y0), (gx, y1)], fill=(90, 90, 95), width=3)
-        for gy in range(y0 + 26, y1, 30):
-            d.line([(x0, gy), (x1, gy)], fill=(90, 90, 95), width=3)
+        for gy in (cy - 30, cy + 18):
+            hw = int(rx * math.sqrt(max(0.0, 1 - ((gy - cy) / ry) ** 2))) - 14
+            d.line([(cx - hw, gy), (cx + hw, gy)], fill=(90, 90, 95), width=3)
+        for gx in (cx - 70, cx + 55):
+            vw = int(ry * math.sqrt(max(0.0, 1 - ((gx - cx) / rx) ** 2))) - 12
+            d.line([(gx, cy - vw), (gx, cy + vw)], fill=(90, 90, 95), width=3)
     else:
-        for k in range(3):
-            cy = y0 + 20 + k * 30
-            d.line([(x0, cy), (x1, cy + 8)], fill=(150, 120, 80), width=3)
-    # survey stakes when nearly empty
+        for gy in (cy - 28, cy + 22):
+            hw = int(rx * math.sqrt(max(0.0, 1 - ((gy - cy) / ry) ** 2))) - 14
+            d.line([(cx - hw, gy), (cx + hw, gy + 7)], fill=(150, 120, 80), width=3)
+    # buildings, in growth order
+    layout = geo["buildings"]
+    n = 3 if month < 6 else min(len(layout), 3 + int(month / 120.0 * (len(layout) - 3)))
+    for i in range(n):
+        dx, dy, kind = layout[i]
+        draw_building(d, cx + dx, cy + dy, kind, city, lit=lit)
+    # survey stakes + tents while nearly empty
     if month < 14:
-        for (sx, sy) in [(x0 + 30, y0 + 20), (x1 - 40, y0 + 40), (x0 + 90, y1 - 30), (x1 - 70, y1 - 20)]:
+        for (sx, sy) in [(cx - 120, cy + 55), (cx + 110, cy + 50), (cx - 40, cy + 60)]:
             d.line([(sx, sy), (sx, sy - 10)], fill=(200, 180, 120), width=2)
             d.polygon([(sx, sy - 10), (sx + 8, sy - 8), (sx, sy - 6)], fill=(230, 60, 60))
-    # buildings
-    for i in range(min(n, len(spots))):
-        sx, sy = spots[i]
-        bx = x0 + 6 + (sx % max(10, (x1 - x0 - 34)))
-        by = y0 + 4 + int(sy / 100.0 * max(10, h - 30))
-        w = 12 + (i * 7) % 10
-        bh = 8 + (i * 5) % 9
-        col = roofs[i % len(roofs)]
-        d.rectangle([bx, by, bx + w, by + bh], fill=col, outline=(40, 40, 50))
-        d.rectangle([bx, by, bx + w, by + 3], fill=(255, 255, 255))
-        if dusk or night:
-            for wx in range(bx + 2, bx + w - 2, 4):
-                if (wx + by) % 3 == 0:
-                    d.point((wx, by + 5), fill=(255, 220, 100))
-    # market square on Canvas City side
-    if city == "Canvas City" and month > 24:
-        mx, my = x0 + (x1 - x0) // 2, y1 - 34
-        stalls = int(4 + min(1.0, (month - 24) / 48.0) * 8)
-        for k in range(stalls):
-            sx = mx - 60 + k * 16
-            d.rectangle([sx, my, sx + 12, my + 8], fill=(200, 90, 60))
-            d.polygon([(sx - 1, my), (sx + 13, my), (sx + 10, my - 6), (sx + 2, my - 6)],
-                      fill=[(255, 120, 80), (255, 200, 60), (90, 200, 120)][k % 3])
-            if dusk or night:
-                d.point((sx + 6, my - 8), fill=(255, 220, 100))
-    # trees
-    rr = random.Random(7)
-    for _ in range(10):
-        tx, ty = rr.randint(x0 + 4, x1 - 6), rr.randint(y0 + 4, y1 - 6)
+        draw_building(d, cx + 40, cy + 48, "tent", city)
+    # trees at island edges
+    rr = random.Random(7 if city == "Meridian" else 9)
+    for _ in range(8):
+        ang = rr.uniform(0, 6.283)
+        rr2 = rr.uniform(0.72, 0.92)
+        tx = int(cx + rr2 * rx * math.cos(ang))
+        ty = int(cy + rr2 * ry * math.sin(ang))
         d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill=(40, 110, 50))
+    # island label pill, centred at the top of the island
+    label = "MERIDIAN" if city == "Meridian" else "CANVAS CITY"
+    col = TEAL if city == "Meridian" else ORANGE
+    f = font(FONT_B, 15)
+    w = f.getlength(label)
+    ly = cy - ry + 6
+    d.rectangle([cx - w / 2 - 7, ly, cx + w / 2 + 7, ly + 19], fill=(18, 26, 48))
+    txt(d, (cx, ly + 1), label, f, col, anchor="ma")
 
 def draw_map_scene(ctx, sc, t, p, month):
     W, H = IW, IH
@@ -228,36 +363,35 @@ def draw_map_scene(ctx, sc, t, p, month):
     d = ImageDraw.Draw(img)
     mood = sc.get("mood", "day")
     sky(img, mood)
-    # ground base
-    d.rectangle([0, 96, W, H], fill=(112, 176, 90))
+    # sea: the whole map area below the sky, so the gap between islands is water
+    sea = {"day": (28, 90, 160), "dusk": (40, 60, 110), "night": (16, 30, 70)}.get(mood, (28, 90, 160))
+    d.rectangle([0, 96, W, H], fill=sea)
     for (cx0, cy0) in [(30, 34), (230, 56)]:
         d.ellipse([cx0, cy0, cx0 + 52, cy0 + 16], fill=(245, 248, 255))
         d.ellipse([cx0 + 14, cy0 - 8, cx0 + 44, cy0 + 10], fill=(245, 248, 255))
-    mid = 96 + (H - 60 - 96) // 2
-    draw_city(d, "Meridian", month, (6, 100, W - 6, mid - 8), t, dusk=(mood == "dusk"))
-    draw_city(d, "Canvas City", month, (6, mid + 8, W - 6, H - 64), t, dusk=(mood == "dusk"))
-    # divider road + labels
-    d.rectangle([0, mid - 8, W, mid + 8], fill=(70, 70, 78))
-    d.line([(0, mid), (W, mid)], fill=(240, 220, 90), width=2)
-    for (cx, label, col) in [(W // 4, "MERIDIAN", TEAL), (3 * W // 4, "CANVAS CITY", ORANGE)]:
-        f = font(FONT_B, 15)
-        w = f.getlength(label)
-        d.rectangle([cx - w / 2 - 6, 100 if label == "MERIDIAN" else mid + 10,
-                     cx + w / 2 + 6, 118 if label == "MERIDIAN" else mid + 28], fill=(18, 26, 48))
-        txt(d, (cx, 101 if label == "MERIDIAN" else mid + 11), label, f, col, anchor="ma")
-    # crowd
+    # waves in the sea channel between the islands (y 293..357) and around them
+    wave_c = (180, 220, 255) if mood != "night" else (120, 150, 220)
+    for wy in (308, 322, 336, 348):
+        for wx in range(24, W - 24, 36):
+            d.arc([wx, wy, wx + 18, wy + 8], 180, 360, fill=wave_c, width=2)
+    for (wx, wy) in [(20, 130), (320, 140), (16, 380), (324, 400), (20, 545), (320, 545)]:
+        d.arc([wx, wy, wx + 18, wy + 8], 180, 360, fill=wave_c, width=2)
+    draw_city(d, "Meridian", month, t, dusk=(mood == "dusk"))
+    draw_city(d, "Canvas City", month, t, dusk=(mood == "dusk"))
+    # crowd, kept inside each island (not in the sea)
     kinds = sc.get("crowd", ["construction workers", "kids"])
     rr = random.Random(1234)
     for i in range(26):
         kind = kinds[i % len(kinds)]
         top = i % 2 == 0
-        cx = rr.randint(12, W - 20)
-        cy = rr.randint(150, mid - 30) if top else rr.randint(mid + 40, H - 90)
+        cx = rr.randint(24, W - 32)
+        cy = rr.randint(170, 265) if top else rr.randint(405, 505)
         draw_crowd_person(d, cx, cy, kind, t, i, skin_i=i % 4)
     if mood == "dusk":
         img = tint(img, "dusk")
         d = ImageDraw.Draw(img)
     return img
+
 
 # --------------------------------------------------------------------------- cutaways
 def cutaway_base(mood):
@@ -302,9 +436,8 @@ def cut_foundation(d, t, p):
         d.rectangle([70, 300, 70 + int(200 * q), 360], outline=(40, 90, 200), width=2)
         for k in range(1, 4):
             d.line([(70 + k * 50, 300), (70 + k * 50, 360)], fill=(40, 90, 200), width=1)
-    bob = 1 if math.sin(t * 5) > 0.7 else 0
-    draw_tomas(d, 84, 430, bob)
-    draw_mara(d, 250, 430, 1 - bob)
+    paste_char(img, draw_tomas, 120, 438, 2.4)
+    paste_char(img, draw_mara, 255, 438, 2.4)
     # caption chip
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=TEAL)
     txt(d, (180, 460), "THE FIRST FOUNDATION", font(FONT_B, 15), (255, 255, 255), anchor="ma")
@@ -334,8 +467,7 @@ def cut_mural(d, t, p, burning=False):
     d.line([(60, 430), (60, 180)], fill=(150, 110, 60), width=3)
     d.line([(300, 430), (300, 180)], fill=(150, 110, 60), width=3)
     d.line([(60, 220), (300, 220)], fill=(150, 110, 60), width=3)
-    bob = 1 if math.sin(t * 5 + 1) > 0.7 else 0
-    draw_june(d, 95, 430, bob)
+    paste_char(img, draw_june, 115, 438, 3.2)
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
     txt(d, (180, 460), "A WALL THE SIZE OF A HOUSE", font(FONT_B, 15), (255, 255, 255), anchor="ma")
     txt(d, (180, 486), "June paints. Strangers stop.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
@@ -353,7 +485,7 @@ def cut_fire(d, t, p):
             d.polygon([(fx - 22, 430), (fx, 430 - fh - fl * 6), (fx + 22, 430)], fill=(240, 110, 30))
             d.polygon([(fx - 12, 430), (fx, 430 - fh // 2 - fl * 4), (fx + 12, 430)], fill=(255, 190, 40))
         d.rectangle([40, 424, 320, 430], fill=(60, 40, 30))
-        draw_june(d, 150, 430, 0)
+        paste_char(img, draw_june, 150, 438, 3.2)
         panel(d, (24, 448, 336, 512), fill=(60, 16, 16), outline=(240, 110, 30))
         txt(d, (180, 460), "YEAR FIVE — FIRE", font(FONT_B, 15), (255, 200, 120), anchor="ma")
         txt(d, (180, 486), "June's mural burns.", font(FONT_B, 12), (240, 210, 200), anchor="ma")
@@ -372,7 +504,7 @@ def cut_fire(d, t, p):
         d.ellipse([px - 18, py - 11, px + 18, py + 11], fill=(255, 200, 40))
     d.ellipse([cx - 44, cy - 44, cx + 44, cy + 44], fill=(120, 70, 30))
     d.line([(180, 324), (180, 430)], fill=(60, 130, 60), width=7)
-    draw_june(d, 150, 430, 1 if math.sin(t * 5) > 0.7 else 0)
+    paste_char(img, draw_june, 150, 438, 3.2)
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
     txt(d, (180, 460), "SHE PAINTS IT BIGGER", font(FONT_B, 15), YELLOW, anchor="ma")
     txt(d, (180, 486), "Burn marks showing. She doesn't cry.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
@@ -401,8 +533,7 @@ def cut_market(d, t, p):
         for gx in range(sx + 6, sx + 48, 10):
             d.ellipse([gx, sy + 10, gx + 5, sy + 15], fill=(255, 220, 120))
         d.point((sx + 26, sy - 20), fill=(255, 220, 100))
-    bob = 1 if math.sin(t * 5) > 0.7 else 0
-    draw_felix(d, 180, 430, bob)
+    paste_char(img, draw_felix, 180, 438, 3.2)
     # crowd silhouettes
     for i, (cx, kind) in enumerate([(60, "kids"), (120, "tourists"), (250, "market traders"), (300, "elders")]):
         draw_crowd_person(d, cx, 430, kind, t, i + 3, skin_i=i)
