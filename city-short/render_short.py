@@ -164,6 +164,162 @@ def paste_char(img, fn, cx, by, scale):
     img.paste(spr, (int(cx - 46 * scale), int(by - 82 * scale)), mask)
 
 
+# --------------------------------------------------------------------------- portrait close-ups (rev 3)
+# Fachri (1 Dec 2026): "kurang besar, closeupnya kaya foto portrait gt lho,
+# berekspresi, kaya foto ktp gede gt. jd keliatan personal"
+# So cutaways are now ID-PHOTO PORTRAITS: head + shoulders fill ~60-70% of
+# frame height, face in the centre and BIG. Faces are drawn directly at
+# portrait scale (not a scaled-up tiny sprite), so eyes / brows / nose /
+# mouth are several px each and readable without zoom.
+# Face geometry per character (head_w, head_h, jaw inset, skin):
+PORTRAIT = {
+    "Mara Voss":   {"w": 132, "h": 176, "jaw": 14, "skin": SKIN[0], "shirt": (32, 120, 110)},
+    "Tomas Reyes": {"w": 168, "h": 152, "jaw": 8,  "skin": SKIN[1], "shirt": (240, 120, 20)},
+    "June Park":   {"w": 142, "h": 186, "jaw": 12, "skin": SKIN[0], "shirt": (235, 235, 235)},
+    "Felix Okafor": {"w": 152, "h": 168, "jaw": 10, "skin": SKIN[2], "shirt": (110, 60, 140)},
+}
+
+def _portrait_face(d, who, cx, top, expr):
+    """Draw one big face. Returns (head_top, chin_y, head_w, head_h)."""
+    spec = PORTRAIT[who]
+    w, h, jaw, skin = spec["w"], spec["h"], spec["jaw"], spec["skin"]
+    x0, x1 = cx - w // 2, cx + w // 2
+    # jaw: top wide, chin narrower
+    d.polygon([(x0, top + 14), (x1, top + 14), (x1 - jaw, top + h),
+               (x0 + jaw, top + h)], fill=skin, outline=(90, 60, 45))
+    d.rectangle([x0 - 6, top + h * 0.42, x0 + 2, top + h * 0.58], fill=skin)   # ears
+    d.rectangle([x1 - 2, top + h * 0.42, x1 + 6, top + h * 0.58], fill=skin)
+    # hair at the sides (under the hat)
+    hair_c = {"Mara Voss": HAIR[2], "Tomas Reyes": HAIR[0],
+              "June Park": HAIR[1], "Felix Okafor": HAIR[3]}[who]
+    d.rectangle([x0, top + 8, x0 + 10, top + h * 0.55], fill=hair_c)
+    d.rectangle([x1 - 10, top + 8, x1, top + h * 0.55], fill=hair_c)
+    if who == "June Park":  # long hair down past the chin
+        d.rectangle([x0 - 2, top + h * 0.5, x0 + 10, top + h + 26], fill=hair_c)
+        d.rectangle([x1 - 10, top + h * 0.5, x1 + 2, top + h + 26], fill=hair_c)
+    ey = top + int(h * 0.40)
+    exl, exr = cx - int(w * 0.22), cx + int(w * 0.22)
+    # eyes: dark, with a white glint — big enough to read at 1080p
+    for ex in (exl, exr):
+        d.rectangle([ex - 6, ey - 7, ex + 6, ey + 7], fill=(18, 16, 14))
+        d.rectangle([ex - 4, ey - 5, ex - 1, ey - 2], fill=(255, 255, 255))
+    # brows — angle carries the expression. Angled-in (inner end LOWER) reads
+    # angry/focused: only focus/tense/determined use it. Laugh/relaxed/serious
+    # are horizontal — an angled brow on a smiling mouth reads as angry.
+    if expr in ("focus", "tense", "determined"):
+        slope = {"focus": 6, "tense": 10, "determined": 4}[expr]
+        d.line([(exl - 9, ey - 24), (exl + 9, ey - 24 + slope)], fill=(45, 28, 16), width=4)
+        d.line([(exr - 9, ey - 24 + slope), (exr + 9, ey - 24)], fill=(45, 28, 16), width=4)
+    else:
+        d.line([(exl - 9, ey - 20), (exl + 9, ey - 20)], fill=(45, 28, 16), width=4)
+        d.line([(exr - 9, ey - 20), (exr + 9, ey - 20)], fill=(45, 28, 16), width=4)
+    # nose
+    d.rectangle([cx - 4, ey + 16, cx + 4, ey + 34], fill=(170, 125, 90) if skin == SKIN[0] else (140, 95, 65))
+    d.rectangle([cx - 7, ey + 32, cx + 7, ey + 36], fill=(150, 105, 75) if skin == SKIN[0] else (120, 80, 55))
+    my = top + int(h * 0.80)
+    mouth_c = (120, 55, 45)
+    if expr == "serious":       # Mara: straight, pressed lips
+        d.line([(cx - 18, my), (cx + 18, my)], fill=mouth_c, width=4)
+    elif expr == "laugh":       # Tomas: wide open laugh, teeth on top
+        d.ellipse([cx - 22, my - 6, cx + 22, my + 16], fill=(110, 35, 35))
+        d.rectangle([cx - 22, my - 6, cx + 22, my + 2], fill=(255, 255, 255))
+        d.ellipse([cx - 10, my + 6, cx + 10, my + 14], fill=(200, 90, 90))
+    elif expr == "focus":       # June: small firm mouth, lips pressed
+        d.line([(cx - 12, my), (cx + 12, my)], fill=mouth_c, width=4)
+        d.line([(cx - 12, my), (cx - 16, my - 3)], fill=mouth_c, width=3)
+    elif expr == "relaxed":     # Felix: easy smile
+        d.arc([cx - 20, my - 12, cx + 20, my + 12], 0, 180, fill=mouth_c, width=4)
+    elif expr == "tense":       # June in the fire: downturned, gritted mouth
+        d.arc([cx - 18, my - 2, cx + 18, my + 16], 180, 360, fill=mouth_c, width=4)
+        d.line([(cx - 16, my + 2), (cx + 16, my + 2)], fill=(255, 255, 255), width=3)
+    elif expr == "determined":  # June repainting: firm straight mouth, set jaw
+        d.line([(cx - 16, my), (cx + 16, my)], fill=mouth_c, width=5)
+    if who == "Mara Voss":     # glasses over the eyes
+        for ex in (exl, exr):
+            d.rectangle([ex - 10, ey - 11, ex + 10, ey + 11], outline=(245, 245, 245), width=2)
+        d.line([(exl + 10, ey), (exr - 10, ey)], fill=(245, 245, 245), width=2)
+    if who == "June Park":      # paint flecks on the cheek
+        for (px, py, c) in [(cx - 34, my - 22, (230, 40, 120)), (cx + 36, my - 14, (40, 180, 180)),
+                            (cx - 30, my - 6, (255, 214, 10))]:
+            d.rectangle([px, py, px + 5, py + 5], fill=c)
+    return top, top + h, w, h
+
+def _portrait_hat(d, who, cx, top):
+    spec = PORTRAIT[who]
+    w = spec["w"]
+    if who == "Mara Voss":
+        d.ellipse([cx - w // 2 - 4, top - 22, cx + w // 2 + 4, top + 16], fill=(255, 214, 10))
+        d.rectangle([cx - w // 2 - 10, top + 6, cx + w // 2 + 10, top + 14], fill=(230, 180, 0))
+        d.rectangle([cx - 6, top - 26, cx + 6, top - 14], fill=(255, 214, 10))
+    elif who == "Tomas Reyes":
+        d.ellipse([cx - w // 2 - 4, top - 20, cx + w // 2 + 4, top + 14], fill=(245, 245, 245))
+        d.rectangle([cx - w // 2 - 10, top + 4, cx + w // 2 + 10, top + 12], fill=(220, 220, 220))
+    elif who == "June Park":
+        d.ellipse([cx - w // 2 - 14, top - 26, cx + w // 2 + 6, top + 8], fill=(200, 40, 50))
+        d.rectangle([cx - w // 2 - 16, top - 2, cx + w // 2 + 8, top + 6], fill=(180, 30, 40))
+        d.ellipse([cx + w // 2 - 18, top - 30, cx + w // 2 - 6, top - 22], fill=(200, 40, 50))
+    elif who == "Felix Okafor":
+        d.ellipse([cx - w // 2 - 26, top - 6, cx + w // 2 + 26, top + 12], fill=(220, 190, 120))
+        d.ellipse([cx - w // 2 + 6, top - 24, cx + w // 2 - 6, top + 4], fill=(200, 170, 100))
+        d.rectangle([cx - w // 2 + 6, top - 4, cx + w // 2 - 6, top + 2], fill=(150, 110, 60))
+
+def _portrait_shoulders(d, who, cx, chin, half_w):
+    spec = PORTRAIT[who]
+    shirt = spec["shirt"]
+    d.rectangle([cx - half_w, chin + 8, cx + half_w, 446], fill=shirt)
+    d.rectangle([cx - 16, chin + 2, cx + 16, chin + 22], fill=spec["skin"])  # neck
+    if who == "Mara Voss":
+        d.rectangle([cx - 16, chin + 8, cx + 16, chin + 30], fill=(245, 245, 245))  # collar
+        d.line([(cx + half_w - 34, chin + 20), (cx + half_w - 8, chin - 28)], fill=(235, 230, 210), width=7)
+        d.line([(cx + half_w - 34, chin + 20), (cx + half_w - 8, chin - 28)], fill=(120, 140, 180), width=2)
+    elif who == "Tomas Reyes":
+        d.rectangle([cx - half_w, chin + 34, cx + half_w, chin + 46], fill=(220, 220, 220))  # reflective stripe
+        d.line([(cx - half_w + 14, chin + 10), (cx - half_w + 2, chin - 30)], fill=(150, 155, 165), width=7)  # wrench at outer edge
+        d.ellipse([cx - half_w - 2, chin - 44, cx - half_w + 14, chin - 28], fill=(150, 155, 165))
+    elif who == "June Park":
+        d.rectangle([cx - half_w, chin + 8, cx + half_w, 446], fill=(245, 245, 245))  # apron
+        for (px, py, c) in [(cx - 40, chin + 40, (230, 40, 120)), (cx + 20, chin + 60, (40, 180, 180)),
+                            (cx - 10, chin + 80, (255, 214, 10)), (cx + 44, chin + 36, (120, 80, 200))]:
+            d.rectangle([px, py, px + 6, py + 6], fill=c)
+        d.line([(cx - half_w + 8, chin + 6), (cx - half_w - 4, chin - 34)], fill=(120, 74, 40), width=9)  # brush at edge
+        d.ellipse([cx - half_w - 12, chin - 46, cx - half_w + 2, chin - 32], fill=(255, 200, 40))
+    elif who == "Felix Okafor":
+        for i, c in enumerate([(230, 40, 60), (255, 200, 0), (60, 200, 90), (80, 120, 255)]):
+            d.rectangle([cx - 40 + i * 20, chin + 10, cx - 40 + i * 20 + 20, chin + 26], fill=c)
+        d.ellipse([cx + half_w - 44, chin + 52, cx + half_w - 6, chin + 92], fill=(150, 95, 50))  # ukulele at edge
+        d.line([(cx + half_w - 22, chin + 58), (cx + half_w + 2, chin + 30)], fill=(120, 74, 40), width=4)
+
+def draw_portrait(d, who, cx, top, expr, half_w=None):
+    """ID-photo portrait: head + shoulders. Head top at `top`; chin returned."""
+    spec = PORTRAIT[who]
+    hw = half_w if half_w is not None else int(spec["w"] * 0.72)
+    _, chin, _, _ = _portrait_face(d, who, cx, top, expr)
+    _portrait_hat(d, who, cx, top)
+    _portrait_shoulders(d, who, cx, chin, hw)
+    return chin
+
+def portrait_bg(img, base, accents):
+    """Simple dark portrait background: solid colour + one small context element."""
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, IW, IH], fill=base)
+    for kind, xy, c in accents:
+        if kind == "grid":
+            for gx in range(0, IW, 36):
+                d.line([(gx, 0), (gx, 440)], fill=c, width=1)
+            for gy in range(0, 440, 36):
+                d.line([(0, gy), (IW, gy)], fill=c, width=1)
+        elif kind == "splash":
+            x, y, r = xy
+            d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+        elif kind == "light":
+            x, y = xy
+            d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=c)
+        elif kind == "flame":
+            x, y, hgt = xy
+            d.polygon([(x - 18, y), (x, y - hgt), (x + 18, y)], fill=c)
+    return d
+
+
 # --------------------------------------------------------------------------- crowd
 CROWD = {
     "construction workers": {"shirt": (255, 140, 30), "hat": (245, 245, 245), "h": 11},
@@ -414,135 +570,67 @@ def cutaway_base(mood):
     return img, d
 
 def cut_foundation(d, t, p):
-    img, d = cutaway_base("day")
-    # crane silhouette
-    d.line([(300, 430), (300, 150)], fill=(230, 160, 40), width=8)
-    d.line([(300, 150), (180, 150)], fill=(230, 160, 40), width=6)
-    d.line([(230, 150), (230, 210)], fill=(60, 60, 60), width=2)
-    d.rectangle([224, 210, 236, 224], fill=(120, 120, 120))
-    # foundation slab growing
-    L = int(60 + p * 180)
-    d.rectangle([60, 430, 60 + L, 470], fill=(150, 150, 155))
-    for k in range(0, L, 14):
-        d.line([(60 + k, 430), (60 + k, 470)], fill=(110, 110, 115), width=2)
-    d.rectangle([60, 430, 60 + L, 438], fill=(180, 180, 185))
-    # concrete pour from Tomas
-    if p < 0.6:
-        px = 90 + int(p * 120)
-        d.polygon([(px, 400), (px + 26, 400), (px + 18, 432), (px + 8, 432)], fill=(190, 185, 175))
-    # blueprint lines appearing over the site
-    if p > 0.25:
-        q = min(1.0, (p - 0.25) / 0.5)
-        d.rectangle([70, 300, 70 + int(200 * q), 360], outline=(40, 90, 200), width=2)
-        for k in range(1, 4):
-            d.line([(70 + k * 50, 300), (70 + k * 50, 360)], fill=(40, 90, 200), width=1)
-    paste_char(img, draw_tomas, 120, 438, 2.4)
-    paste_char(img, draw_mara, 255, 438, 2.4)
+    # REV 3 portrait: Tomas + Mara as two ID-photo portraits side by side.
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = portrait_bg(img, (14, 30, 46), [("grid", None, (40, 90, 140))])
+    # small crane silhouette at the top-right edge (context, never over a face)
+    d.line([(330, 40), (330, 120)], fill=(230, 160, 40), width=5)
+    d.line([(330, 40), (280, 40)], fill=(230, 160, 40), width=4)
+    draw_portrait(d, "Tomas Reyes", 100, 72, "laugh", half_w=82)
+    draw_portrait(d, "Mara Voss", 260, 72, "serious", half_w=82)
     # caption chip
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=TEAL)
     txt(d, (180, 460), "THE FIRST FOUNDATION", font(FONT_B, 15), (255, 255, 255), anchor="ma")
     txt(d, (180, 486), "Meridian rises, one slab at a time.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
     return img
-
 def cut_mural(d, t, p, burning=False):
-    img, d = cutaway_base("day")
-    # big wall
-    d.rectangle([40, 150, 320, 430], fill=(235, 228, 215), outline=(120, 110, 95), width=3)
-    # sunflower mural growing with p
-    petals = int(p * 14)
-    cx, cy = 180, 290
-    for k in range(petals):
-        ang = k * (360 / 14)
-        px = cx + int(72 * math.cos(math.radians(ang)))
-        py = cy + int(72 * math.sin(math.radians(ang)))
-        d.ellipse([px - 16, py - 10, px + 16, py + 10], fill=(255, 200, 40))
-    d.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], fill=(120, 70, 30))
-    for k in range(12):
-        ang = k * 30
-        d.point((cx + int(20 * math.cos(math.radians(ang))), cy + int(20 * math.sin(math.radians(ang)))), fill=(60, 40, 20))
-    d.line([(180, 324), (180, 430)], fill=(60, 130, 60), width=6)
-    d.ellipse([150, 360, 180, 380], fill=(60, 130, 60))
-    d.ellipse([180, 380, 210, 398], fill=(60, 130, 60))
-    # scaffolding
-    d.line([(60, 430), (60, 180)], fill=(150, 110, 60), width=3)
-    d.line([(300, 430), (300, 180)], fill=(150, 110, 60), width=3)
-    d.line([(60, 220), (300, 220)], fill=(150, 110, 60), width=3)
-    paste_char(img, draw_june, 115, 438, 3.2)
+    # REV 3 portrait: June alone, head + shoulders fill the frame.
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = portrait_bg(img, (42, 24, 48), [("splash", (312, 70, 14), (255, 200, 40)),
+                                         ("splash", (36, 110, 10), (230, 40, 120)),
+                                         ("splash", (326, 200, 9), (40, 180, 180))])
+    # one sunflower petal at the right edge (context, never over the face)
+    d.ellipse([318, 300, 356, 326], fill=(255, 200, 40))
+    d.ellipse([326, 326, 352, 352], fill=(255, 200, 40))
+    draw_portrait(d, "June Park", 180, 58, "focus", half_w=128)
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
     txt(d, (180, 460), "A WALL THE SIZE OF A HOUSE", font(FONT_B, 15), (255, 255, 255), anchor="ma")
     txt(d, (180, 486), "June paints. Strangers stop.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
     return img
-
 def cut_fire(d, t, p):
-    # p<0.5: flames on the mural. p>=0.5: repainted bigger, charred edges.
+    # REV 3 portrait: June, tense while the mural burns (p<0.5), determined
+    # while she repaints it bigger (p>=0.5). Same framing, expression changes.
     if p < 0.5:
-        img, d = cutaway_base("dusk")
-        d.rectangle([40, 150, 320, 430], fill=(235, 228, 215), outline=(120, 110, 95), width=3)
-        d.ellipse([140, 220, 220, 300], fill=(255, 200, 40))
-        d.ellipse([160, 240, 200, 280], fill=(120, 70, 30))
-        fl = int(t * 9) % 3
-        for (fx, fh) in [(90, 60), (150, 90), (220, 70), (280, 55)]:
-            d.polygon([(fx - 22, 430), (fx, 430 - fh - fl * 6), (fx + 22, 430)], fill=(240, 110, 30))
-            d.polygon([(fx - 12, 430), (fx, 430 - fh // 2 - fl * 4), (fx + 12, 430)], fill=(255, 190, 40))
-        d.rectangle([40, 424, 320, 430], fill=(60, 40, 30))
-        paste_char(img, draw_june, 150, 438, 3.2)
+        img = Image.new("RGB", (IW, IH), (0, 0, 0))
+        d = portrait_bg(img, (52, 16, 16), [("flame", (48, 440, 70), (240, 110, 30)),
+                                             ("flame", (312, 440, 56), (255, 190, 40))])
+        draw_portrait(d, "June Park", 180, 58, "tense", half_w=128)
         panel(d, (24, 448, 336, 512), fill=(60, 16, 16), outline=(240, 110, 30))
         txt(d, (180, 460), "YEAR FIVE — FIRE", font(FONT_B, 15), (255, 200, 120), anchor="ma")
         txt(d, (180, 486), "June's mural burns.", font(FONT_B, 12), (240, 210, 200), anchor="ma")
         return img
-    img, d = cutaway_base("day")
-    # repainted BIGGER: mural spills past the old wall edges, char marks remain
-    d.rectangle([24, 130, 336, 430], fill=(235, 228, 215), outline=(60, 50, 40), width=4)
-    for (bx, by, bw, bh) in [(24, 130, 40, 60), (296, 370, 40, 60), (24, 380, 30, 50)]:
-        d.rectangle([bx, by, bx + bw, by + bh], fill=(40, 32, 26))
-    petals = 20
-    cx, cy = 180, 280
-    for k in range(petals):
-        ang = k * (360 / 20)
-        px = cx + int(96 * math.cos(math.radians(ang)))
-        py = cy + int(96 * math.sin(math.radians(ang)))
-        d.ellipse([px - 18, py - 11, px + 18, py + 11], fill=(255, 200, 40))
-    d.ellipse([cx - 44, cy - 44, cx + 44, cy + 44], fill=(120, 70, 30))
-    d.line([(180, 324), (180, 430)], fill=(60, 130, 60), width=7)
-    paste_char(img, draw_june, 150, 438, 3.2)
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = portrait_bg(img, (24, 44, 30), [("splash", (312, 70, 14), (255, 200, 40)),
+                                         ("splash", (36, 110, 10), (230, 40, 120))])
+    d.ellipse([318, 300, 356, 326], fill=(255, 200, 40))
+    draw_portrait(d, "June Park", 180, 58, "determined", half_w=128)
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
     txt(d, (180, 460), "SHE PAINTS IT BIGGER", font(FONT_B, 15), YELLOW, anchor="ma")
     txt(d, (180, 486), "Burn marks showing. She doesn't cry.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
     return img
-
 def cut_market(d, t, p):
-    img, d = cutaway_base("night")
-    # string lights
-    for row, y0 in enumerate([120, 170]):
-        for k in range(12):
-            x = 20 + k * 30
-            y = y0 + int(10 * math.sin(k * 0.7 + row))
-            tw = 255 if (int(t * 2) + k + row) % 4 else 140
-            d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 220, 100) if tw > 200 else (255, 180, 60))
-        d.line([(20, y0), (340, y0)], fill=(90, 70, 50), width=1)
-    for (bx, bh) in [(30, 60), (90, 90), (170, 70), (250, 100), (310, 65)]:
-        d.rectangle([bx, 300 - bh, bx + 36, 300], fill=(24, 28, 60))
-        d.point((bx + 10, 300 - bh + 12), fill=(255, 220, 100))
-    stalls = int(4 + p * 16)
-    for k in range(stalls):
-        sx = 24 + (k % 5) * 66
-        sy = 300 + (k // 5) * 62
-        d.rectangle([sx, sy, sx + 52, sy + 34], fill=(140, 70, 50))
-        d.polygon([(sx - 3, sy), (sx + 55, sy), (sx + 48, sy - 16), (sx + 4, sy - 16)],
-                  fill=[(255, 120, 80), (255, 200, 60), (90, 200, 120), (160, 110, 220)][k % 4])
-        for gx in range(sx + 6, sx + 48, 10):
-            d.ellipse([gx, sy + 10, gx + 5, sy + 15], fill=(255, 220, 120))
-        d.point((sx + 26, sy - 20), fill=(255, 220, 100))
-    paste_char(img, draw_felix, 180, 438, 3.2)
-    # crowd silhouettes
-    for i, (cx, kind) in enumerate([(60, "kids"), (120, "tourists"), (250, "market traders"), (300, "elders")]):
-        draw_crowd_person(d, cx, 430, kind, t, i + 3, skin_i=i)
+    # REV 3 portrait: Felix alone, head + shoulders fill the frame.
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = portrait_bg(img, (10, 14, 40), [("light", (40, 56), (255, 220, 100)),
+                                         ("light", (120, 44), (255, 180, 60)),
+                                         ("light", (240, 50), (255, 220, 100)),
+                                         ("light", (320, 60), (255, 180, 60))])
+    d.line([(20, 52), (340, 52)], fill=(90, 70, 50), width=1)
+    draw_portrait(d, "Felix Okafor", 180, 62, "relaxed", half_w=128)
     panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
     txt(d, (180, 460), "FOUR STALLS BECOME TWENTY", font(FONT_B, 15), (255, 255, 255), anchor="ma")
     txt(d, (180, 486), "Felix's night market. Everyone follows.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
     return img
-
-# --------------------------------------------------------------------------- vote / chart / title
 def scene_vote(ctx, sc, t, p):
     img = Image.new("RGB", (IW, IH), (0, 0, 0))
     d = ImageDraw.Draw(img)
