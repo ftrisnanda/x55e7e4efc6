@@ -1,0 +1,152 @@
+{
+ "title": "100 Engineers vs 100 Artists Build a City — 30 Years",
+ "lang": "en",
+ "fps": 30,
+ "res": [
+  1080,
+  1920
+ ],
+ "disclaimer": "FICTIONAL SIMULATION — NOT RESEARCH DATA. Traits are narrative assumptions; every number comes from the simulation rules in SIM_RULES.md.",
+ "bgm": {
+  "style": "adventure",
+  "gain": 0.55
+ },
+ "post": {
+  "title": "100 Engineers vs 100 Artists Build a City — 30 Years",
+  "hashtags": "#Simulation #CityBuilding #EngineersVsArtists #Shorts"
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "type": "vote",
+   "narration": "Two cities. One empty land. Who builds the better home?",
+   "duration": 4.0,
+   "month": 0,
+   "month_to": 0,
+   "visual": "HOOK — split screen, 3 seconds: grey grid plan (left) vs colourful mural sketch (right). Big text: 'WHO BUILDS THE BETTER HOME?'"
+  },
+  {
+   "id": "s02",
+   "type": "map",
+   "narration": "One hundred engineers, one hundred artists. Same land, same people, same twenty million dollars. Thirty years.",
+   "duration": 6.0,
+   "month": 0,
+   "month_to": 12,
+   "focus": "both",
+   "zoom": 1.0,
+   "mood": "day",
+   "crowd": [
+    "construction workers",
+    "market traders",
+    "kids"
+   ],
+   "visual": "Map, both empty plots with survey stakes. Crowd: construction workers (Meridian side), market traders + kids (Canvas side)."
+  },
+  {
+   "id": "s03",
+   "type": "cutaway",
+   "narration": "The engineers strike first. Tomas pours concrete, Mara draws the grid, and Meridian rises.",
+   "duration": 5.5,
+   "month": 3,
+   "month_to": 12,
+   "props": "foundation",
+   "who": [
+    "Tomas Reyes",
+    "Mara Voss"
+   ],
+   "mood": "day",
+   "visual": "CUTAWAY — ENGINEER: Tomas at the foundation pour, concrete + rebar, Mara's blueprint lines appearing over the site. Why it matters: the first permanent thing in Meridian."
+  },
+  {
+   "id": "s04",
+   "type": "cutaway",
+   "narration": "The artists answer with colour. June paints a wall the size of a house, and strangers stop.",
+   "duration": 6.5,
+   "month": 12,
+   "month_to": 36,
+   "props": "mural",
+   "who": [
+    "June Park"
+   ],
+   "mood": "day",
+   "visual": "CUTAWAY — ARTIST: June on scaffolding, huge brush, sunflower wall growing layer by layer. Why it matters: art is Canvas City's first plan."
+  },
+  {
+   "id": "s05",
+   "type": "cutaway",
+   "narration": "Felix opens a night market with four stalls. By summer there are twenty, and everyone follows.",
+   "duration": 6.0,
+   "month": 36,
+   "month_to": 72,
+   "props": "night_market",
+   "who": [
+    "Felix Okafor"
+   ],
+   "mood": "night",
+   "visual": "CUTAWAY — ARTIST: night market, strings of coloured lights, twenty stalls, Felix playing ukulele between them. Why it matters: the market is Canvas City's engine."
+  },
+  {
+   "id": "s06",
+   "type": "cutaway",
+   "narration": "Then fire. June's mural burns in year five. She doesn't cry. She paints it bigger.",
+   "duration": 6.0,
+   "month": 57,
+   "month_to": 57,
+   "props": "fire",
+   "who": [
+    "June Park"
+   ],
+   "mood": "night",
+   "visual": "CUTAWAY — CRISIS: orange flames on June's mural wall (Year 5, Month 10 — simulated fire, damage 2.3), then the same wall repainted bigger, burn marks showing. Why it matters: the first disaster — and the first comeback."
+  },
+  {
+   "id": "s07",
+   "type": "chart",
+   "narration": "Year ten. Meridian nineteen point zero, Canvas City eighteen point five. Half a point.",
+   "duration": 5.5,
+   "month": 120,
+   "month_to": 120,
+   "metric": "score",
+   "visual": "CHART — Year-10 scorecard only: Meridian 19.0 vs Canvas City 18.5. The two lines almost touch. NO Year-20/30 data on screen."
+  },
+  {
+   "id": "s08",
+   "type": "chart",
+   "narration": "Meridian has more people: two hundred and forty-two to two hundred and seven. But dirtier air: twenty-four to fifteen.",
+   "duration": 8.0,
+   "month": 120,
+   "month_to": 120,
+   "metric": "pop",
+   "visual": "CHART — Year-10 under the score: population 242 vs 207; pollution 24 vs 15. NO later years."
+  },
+  {
+   "id": "s09",
+   "type": "map",
+   "narration": "Something is growing in Canvas City that no blueprint predicted. The next twenty years change everything.",
+   "duration": 6.0,
+   "month": 108,
+   "month_to": 120,
+   "focus": "both",
+   "zoom": 1.0,
+   "mood": "dusk",
+   "crowd": [
+    "construction workers",
+    "market traders",
+    "kids",
+    "elders",
+    "street artists",
+    "tourists"
+   ],
+   "visual": "Map, both cities at dusk: Meridian's straight lit grid vs Canvas City's warm market glow. Crowd: all six types. HINT only — no numbers, no winner."
+  },
+  {
+   "id": "s10",
+   "type": "title",
+   "narration": "Watch the full thirty-year simulation. Subscribe — you won't believe the ending.",
+   "duration": 5.0,
+   "month": 120,
+   "month_to": 120,
+   "visual": "END CARD — title + 'WATCH THE FULL 30-YEAR SIMULATION' + subscribe button. No score, no winner, no Monte Carlo."
+  }
+ ]
+}

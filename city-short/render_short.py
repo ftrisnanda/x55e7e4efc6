@@ -1,0 +1,653 @@
+#!/usr/bin/env python3
+"""Render the 60s Engineers vs Artists city Short (portrait 1080x1920, 30fps).
+
+Pixel-art city: top-down map scenes + voxel-style cutaways + charts.
+Internal canvas 360x640, upscaled NEAREST x3 to 1080x1920.
+Shard-capable: --start-frame/--end-frame renders only that frame range.
+
+usage:
+  python render_short.py build/plan.json --out out/short-silent.mp4
+  python render_short.py build/plan.json --png 2,14,25,37,50 --png-dir build/preview
+  python render_short.py build/plan.json --start-frame 0 --end-frame 90 --out build/seg_00.mp4
+  python render_short.py build/plan.json --bench
+"""
+import argparse, bisect, json, math, os, random, subprocess, sys, time
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+def _find_font(name):
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.path.join(here, "assets", "fonts", name),
+             os.path.join(here, "..", "assets", "fonts", name),
+             os.path.join("/home/hatch/workspace/survival-sim-video/assets/fonts", name)]
+    for c in cands:
+        if os.path.exists(c):
+            return c
+    return cands[0]
+
+FONT_B = _find_font("DejaVuSans-Bold.ttf")
+FONT_M = _find_font("DejaVuSansMono-Bold.ttf")
+
+IW, IH = 360, 640          # internal pixel-art canvas
+OW, OH = 1080, 1920        # output
+YELLOW = (255, 214, 10)
+TEAL = (43, 179, 163)      # Meridian / Engineers
+ORANGE = (240, 138, 36)    # Canvas City / Artists
+SKIN = [(236, 188, 150), (198, 140, 100), (150, 100, 70), (110, 72, 50)]
+HAIR = [(30, 20, 15), (70, 45, 25), (15, 15, 15), (110, 70, 30)]
+
+_fonts = {}
+def font(path, size):
+    k = (path, int(size))
+    if k not in _fonts:
+        _fonts[k] = ImageFont.truetype(path, int(size))
+    return _fonts[k]
+
+def txt(d, xy, s, f, fill=(255, 255, 255), anchor="la", stroke=0, sfill=(0, 0, 0)):
+    d.text(xy, s, font=f, fill=fill, anchor=anchor, stroke_width=int(round(stroke)), stroke_fill=sfill)
+
+def panel(d, box, fill=(18, 26, 48), outline=(90, 110, 160), w=2):
+    d.rectangle(box, fill=fill, outline=outline, width=max(1, w))
+
+def sky(img, mood):
+    top, bot = {"day": ((126, 200, 240), (207, 234, 245)),
+                "dusk": ((96, 62, 128), (250, 150, 90)),
+                "night": ((10, 14, 40), (28, 34, 78))}.get(mood, ((126, 200, 240), (207, 234, 245)))
+    g = np.linspace(0, 1, IH, dtype=np.float32)[:, None, None]
+    arr = (np.array(top, np.float32) * (1 - g) + np.array(bot, np.float32) * g) * np.ones((1, IW, 1), np.float32)
+    img.paste(Image.fromarray(arr.astype(np.uint8)), (0, 0))
+
+def tint(img, mood):
+    if mood == "dusk":
+        return Image.blend(img, Image.new("RGB", img.size, (255, 170, 110)), 0.18)
+    if mood == "night":
+        return Image.blend(img, Image.new("RGB", img.size, (20, 26, 70)), 0.35)
+    return img
+
+# --------------------------------------------------------------------------- characters
+# Each named character: distinct silhouette + palette + hat/prop. Pixel art reads
+# silhouettes, not faces. Heights are in internal px (canvas 360x640).
+def char_base(d, x, by, h, skin, hair_c, shirt, pants, bob=0):
+    """Simple pixel person. Returns head-top y."""
+    y = by - h - bob
+    leg = max(4, h // 5)
+    torso = h - leg - max(6, h // 4)
+    head = max(6, h // 4)
+    d.rectangle([x - 2, y + head + torso, x + 2, by - bob], fill=pants)
+    d.rectangle([x + 3, y + head + torso, x + 7, by - bob], fill=pants)
+    d.rectangle([x - 3, y + head, x + 8, y + head + torso], fill=shirt)
+    d.rectangle([x - 5, y + head + 1, x - 4, y + head + torso - 2], fill=skin)   # arms
+    d.rectangle([x + 9, y + head + 1, x + 10, y + head + torso - 2], fill=skin)
+    d.rectangle([x, y, x + 8, y + head], fill=skin)
+    d.rectangle([x, y, x + 8, y + 2], fill=hair_c)
+    d.point((x + 2, y + head // 2 + 1), fill=(20, 20, 20))
+    d.point((x + 6, y + head // 2 + 1), fill=(20, 20, 20))
+    return y
+
+def draw_mara(d, x, by, bob=0):
+    """Tall thin, teal jacket, yellow hard hat, glasses, blueprint tube on shoulder."""
+    y = char_base(d, x, by, 56, SKIN[0], HAIR[2], (32, 120, 110), (70, 78, 90), bob)
+    d.ellipse([x - 1, y - 3, x + 9, y + 3], fill=(255, 214, 10))          # hard hat
+    d.rectangle([x - 3, y + 2, x + 11, y + 4], fill=(230, 180, 0))
+    d.rectangle([x + 1, y + 4, x + 7, y + 6], fill=(255, 255, 255))      # glasses
+    d.line([(x + 11, y + 2), (x + 16, y - 8)], fill=(235, 230, 210), width=3)  # blueprint tube
+    d.line([(x + 11, y + 2), (x + 16, y - 8)], fill=(120, 140, 180), width=1)
+
+def draw_tomas(d, x, by, bob=0):
+    """Short broad, orange hi-vis vest, white helmet, big wrench."""
+    y = char_base(d, x, by, 40, SKIN[1], HAIR[0], (240, 120, 20), (40, 48, 80), bob)
+    d.rectangle([x - 3, y + 10, x + 8, y + 24], fill=(255, 140, 30))      # hi-vis vest
+    d.rectangle([x - 3, y + 14, x + 8, y + 16], fill=(220, 220, 220))     # reflective stripe
+    d.ellipse([x - 1, y - 3, x + 9, y + 3], fill=(245, 245, 245))         # white helmet
+    d.rectangle([x - 3, y + 2, x + 11, y + 4], fill=(220, 220, 220))
+    d.line([(x + 11, y + 16), (x + 20, y + 4)], fill=(150, 155, 165), width=3)  # wrench
+    d.ellipse([x + 17, y + 1, x + 23, y + 7], fill=(150, 155, 165))
+
+def draw_june(d, x, by, bob=0):
+    """Tall lanky, red beret, paint-splattered apron, huge brush on back."""
+    y = char_base(d, x, by, 54, SKIN[0], HAIR[1], (235, 235, 235), (60, 70, 120), bob)
+    d.rectangle([x - 3, y + 10, x + 8, y + 26], fill=(245, 245, 245))     # apron
+    for (px, py, c) in [(x, y + 14, (230, 40, 120)), (x + 5, y + 20, (40, 180, 180)),
+                        (x + 2, y + 24, (255, 214, 10)), (x + 6, y + 12, (120, 80, 200))]:
+        d.point((px, py), fill=c); d.point((px + 1, py), fill=c)
+    d.ellipse([x - 1, y - 4, x + 10, y + 2], fill=(200, 40, 50))          # red beret
+    d.rectangle([x - 3, y + 1, x + 12, y + 3], fill=(180, 30, 40))
+    d.line([(x - 4, y + 2), (x - 10, y - 12)], fill=(120, 74, 40), width=3)   # big brush
+    d.ellipse([x - 13, y - 17, x - 7, y - 11], fill=(255, 200, 40))
+
+def draw_felix(d, x, by, bob=0):
+    """Medium lean, wide-brim straw hat, rainbow scarf, ukulele."""
+    y = char_base(d, x, by, 46, SKIN[2], HAIR[3], (240, 120, 40), (110, 60, 140), bob)
+    d.ellipse([x - 5, y - 2, x + 13, y + 3], fill=(220, 190, 120))        # straw hat
+    d.ellipse([x, y - 5, x + 8, y + 1], fill=(200, 170, 100))
+    for i, c in enumerate([(230, 40, 60), (255, 200, 0), (60, 200, 90), (80, 120, 255)]):
+        d.rectangle([x - 2 + i * 3, y + 10, x + i * 3, y + 13], fill=c)   # rainbow scarf
+    d.ellipse([x + 9, y + 16, x + 17, y + 24], fill=(150, 95, 50))        # ukulele
+    d.line([(x + 15, y + 18), (x + 22, y + 10)], fill=(120, 74, 40), width=2)
+
+CHARS = {"Mara Voss": draw_mara, "Tomas Reyes": draw_tomas,
+         "June Park": draw_june, "Felix Okafor": draw_felix}
+
+# --------------------------------------------------------------------------- crowd
+CROWD = {
+    "construction workers": {"shirt": (255, 140, 30), "hat": (245, 245, 245), "h": 11},
+    "market traders": {"shirt": (90, 160, 90), "hat": (180, 140, 80), "h": 11},
+    "kids": {"shirt": (255, 80, 120), "hat": None, "h": 8},
+    "elders": {"shirt": (120, 120, 140), "hat": (90, 90, 100), "h": 11},
+    "street artists": {"shirt": (200, 60, 140), "hat": (200, 40, 50), "h": 11},
+    "tourists": {"shirt": (255, 220, 90), "hat": (240, 220, 140), "h": 11},
+}
+def draw_crowd_person(d, x, by, kind, t, i, skin_i=0):
+    spec = CROWD[kind]
+    h = spec["h"]
+    bob = 1 if math.sin(t * 3 + i * 1.7) > 0.6 else 0
+    y = by - h - bob
+    d.rectangle([x, y + 5, x + 2, by - bob], fill=(40, 40, 60))
+    d.rectangle([x + 4, y + 5, x + 6, by - bob], fill=(40, 40, 60))
+    d.rectangle([x, y + 2, x + 6, y + 6], fill=spec["shirt"])
+    d.rectangle([x + 1, y - 2, x + 5, y + 2], fill=SKIN[skin_i % 4])
+    if spec["hat"]:
+        d.rectangle([x, y - 3, x + 6, y - 1], fill=spec["hat"])
+    if kind == "elders":
+        d.line([(x + 7, y + 2), (x + 7, by - bob)], fill=(120, 90, 50), width=1)
+    if kind == "tourists":
+        d.rectangle([x + 7, y + 3, x + 9, y + 5], fill=(30, 30, 30))
+
+# --------------------------------------------------------------------------- map (city plots)
+def city_spots(city, n):
+    """Deterministic building spots for a city plot."""
+    rr = random.Random(42 if city == "Meridian" else 96)
+    spots = []
+    for _ in range(60):
+        spots.append((rr.randint(8, IW - 26), rr.randint(0, 100)))
+    return spots
+
+MER_SPOTS = city_spots("Meridian", 60)
+CAN_SPOTS = city_spots("Canvas City", 60)
+MER_ROOFS = [(120, 130, 145), (90, 110, 140), (43, 179, 163), (150, 160, 170)]
+CAN_ROOFS = [(230, 80, 90), (255, 180, 40), (90, 200, 120), (160, 90, 200), (240, 138, 36)]
+
+def draw_city(d, city, month, region, t, dusk=False, night=False):
+    x0, y0, x1, y1 = region
+    h = y1 - y0
+    land = (112, 176, 90) if not dusk else (96, 140, 80)
+    d.rectangle(region, fill=land)
+    spots = MER_SPOTS if city == "Meridian" else CAN_SPOTS
+    roofs = MER_ROOFS if city == "Meridian" else CAN_ROOFS
+    nmax = 38 if city == "Meridian" else 24
+    n = int(2 + month / 120.0 * nmax)
+    # streets
+    if city == "Meridian":
+        for gx in range(x0 + 40, x1, 44):
+            d.line([(gx, y0), (gx, y1)], fill=(90, 90, 95), width=3)
+        for gy in range(y0 + 26, y1, 30):
+            d.line([(x0, gy), (x1, gy)], fill=(90, 90, 95), width=3)
+    else:
+        for k in range(3):
+            cy = y0 + 20 + k * 30
+            d.line([(x0, cy), (x1, cy + 8)], fill=(150, 120, 80), width=3)
+    # survey stakes when nearly empty
+    if month < 14:
+        for (sx, sy) in [(x0 + 30, y0 + 20), (x1 - 40, y0 + 40), (x0 + 90, y1 - 30), (x1 - 70, y1 - 20)]:
+            d.line([(sx, sy), (sx, sy - 10)], fill=(200, 180, 120), width=2)
+            d.polygon([(sx, sy - 10), (sx + 8, sy - 8), (sx, sy - 6)], fill=(230, 60, 60))
+    # buildings
+    for i in range(min(n, len(spots))):
+        sx, sy = spots[i]
+        bx = x0 + 6 + (sx % max(10, (x1 - x0 - 34)))
+        by = y0 + 4 + int(sy / 100.0 * max(10, h - 30))
+        w = 12 + (i * 7) % 10
+        bh = 8 + (i * 5) % 9
+        col = roofs[i % len(roofs)]
+        d.rectangle([bx, by, bx + w, by + bh], fill=col, outline=(40, 40, 50))
+        d.rectangle([bx, by, bx + w, by + 3], fill=(255, 255, 255))
+        if dusk or night:
+            for wx in range(bx + 2, bx + w - 2, 4):
+                if (wx + by) % 3 == 0:
+                    d.point((wx, by + 5), fill=(255, 220, 100))
+    # market square on Canvas City side
+    if city == "Canvas City" and month > 24:
+        mx, my = x0 + (x1 - x0) // 2, y1 - 34
+        stalls = int(4 + min(1.0, (month - 24) / 48.0) * 8)
+        for k in range(stalls):
+            sx = mx - 60 + k * 16
+            d.rectangle([sx, my, sx + 12, my + 8], fill=(200, 90, 60))
+            d.polygon([(sx - 1, my), (sx + 13, my), (sx + 10, my - 6), (sx + 2, my - 6)],
+                      fill=[(255, 120, 80), (255, 200, 60), (90, 200, 120)][k % 3])
+            if dusk or night:
+                d.point((sx + 6, my - 8), fill=(255, 220, 100))
+    # trees
+    rr = random.Random(7)
+    for _ in range(10):
+        tx, ty = rr.randint(x0 + 4, x1 - 6), rr.randint(y0 + 4, y1 - 6)
+        d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill=(40, 110, 50))
+
+def draw_map_scene(ctx, sc, t, p, month):
+    W, H = IW, IH
+    img = Image.new("RGB", (W, H), (31, 78, 156))
+    d = ImageDraw.Draw(img)
+    mood = sc.get("mood", "day")
+    sky(img, mood)
+    # ground base
+    d.rectangle([0, 96, W, H], fill=(112, 176, 90))
+    for (cx0, cy0) in [(30, 34), (230, 56)]:
+        d.ellipse([cx0, cy0, cx0 + 52, cy0 + 16], fill=(245, 248, 255))
+        d.ellipse([cx0 + 14, cy0 - 8, cx0 + 44, cy0 + 10], fill=(245, 248, 255))
+    mid = 96 + (H - 60 - 96) // 2
+    draw_city(d, "Meridian", month, (6, 100, W - 6, mid - 8), t, dusk=(mood == "dusk"))
+    draw_city(d, "Canvas City", month, (6, mid + 8, W - 6, H - 64), t, dusk=(mood == "dusk"))
+    # divider road + labels
+    d.rectangle([0, mid - 8, W, mid + 8], fill=(70, 70, 78))
+    d.line([(0, mid), (W, mid)], fill=(240, 220, 90), width=2)
+    for (cx, label, col) in [(W // 4, "MERIDIAN", TEAL), (3 * W // 4, "CANVAS CITY", ORANGE)]:
+        f = font(FONT_B, 15)
+        w = f.getlength(label)
+        d.rectangle([cx - w / 2 - 6, 100 if label == "MERIDIAN" else mid + 10,
+                     cx + w / 2 + 6, 118 if label == "MERIDIAN" else mid + 28], fill=(18, 26, 48))
+        txt(d, (cx, 101 if label == "MERIDIAN" else mid + 11), label, f, col, anchor="ma")
+    # crowd
+    kinds = sc.get("crowd", ["construction workers", "kids"])
+    rr = random.Random(1234)
+    for i in range(26):
+        kind = kinds[i % len(kinds)]
+        top = i % 2 == 0
+        cx = rr.randint(12, W - 20)
+        cy = rr.randint(150, mid - 30) if top else rr.randint(mid + 40, H - 90)
+        draw_crowd_person(d, cx, cy, kind, t, i, skin_i=i % 4)
+    if mood == "dusk":
+        img = tint(img, "dusk")
+        d = ImageDraw.Draw(img)
+    return img
+
+# --------------------------------------------------------------------------- cutaways
+def cutaway_base(mood):
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    sky(img, mood)
+    ground = {"day": (112, 176, 90), "dusk": (96, 140, 80), "night": (34, 70, 44)}.get(mood, (112, 176, 90))
+    d.rectangle([0, 430, IW, IH], fill=ground)
+    d.rectangle([0, 430, IW, 438], fill=(222, 207, 150) if mood == "day" else (90, 80, 70))
+    if mood == "day":
+        for (cx0, cy0) in [(36, 46), (250, 90)]:
+            d.ellipse([cx0, cy0, cx0 + 52, cy0 + 16], fill=(245, 248, 255))
+            d.ellipse([cx0 + 14, cy0 - 8, cx0 + 44, cy0 + 10], fill=(245, 248, 255))
+    if mood == "night":
+        rs = random.Random(4)
+        for _ in range(30):
+            x, y = rs.randint(0, IW - 1), rs.randint(0, 120)
+            d.point((x, y), fill=(220, 225, 255))
+        d.ellipse([290, 24, 326, 60], fill=(238, 238, 210))
+    return img, d
+
+def cut_foundation(d, t, p):
+    img, d = cutaway_base("day")
+    # crane silhouette
+    d.line([(300, 430), (300, 150)], fill=(230, 160, 40), width=8)
+    d.line([(300, 150), (180, 150)], fill=(230, 160, 40), width=6)
+    d.line([(230, 150), (230, 210)], fill=(60, 60, 60), width=2)
+    d.rectangle([224, 210, 236, 224], fill=(120, 120, 120))
+    # foundation slab growing
+    L = int(60 + p * 180)
+    d.rectangle([60, 430, 60 + L, 470], fill=(150, 150, 155))
+    for k in range(0, L, 14):
+        d.line([(60 + k, 430), (60 + k, 470)], fill=(110, 110, 115), width=2)
+    d.rectangle([60, 430, 60 + L, 438], fill=(180, 180, 185))
+    # concrete pour from Tomas
+    if p < 0.6:
+        px = 90 + int(p * 120)
+        d.polygon([(px, 400), (px + 26, 400), (px + 18, 432), (px + 8, 432)], fill=(190, 185, 175))
+    # blueprint lines appearing over the site
+    if p > 0.25:
+        q = min(1.0, (p - 0.25) / 0.5)
+        d.rectangle([70, 300, 70 + int(200 * q), 360], outline=(40, 90, 200), width=2)
+        for k in range(1, 4):
+            d.line([(70 + k * 50, 300), (70 + k * 50, 360)], fill=(40, 90, 200), width=1)
+    bob = 1 if math.sin(t * 5) > 0.7 else 0
+    draw_tomas(d, 84, 430, bob)
+    draw_mara(d, 250, 430, 1 - bob)
+    # caption chip
+    panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=TEAL)
+    txt(d, (180, 460), "THE FIRST FOUNDATION", font(FONT_B, 15), (255, 255, 255), anchor="ma")
+    txt(d, (180, 486), "Meridian rises, one slab at a time.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
+    return img
+
+def cut_mural(d, t, p, burning=False):
+    img, d = cutaway_base("day")
+    # big wall
+    d.rectangle([40, 150, 320, 430], fill=(235, 228, 215), outline=(120, 110, 95), width=3)
+    # sunflower mural growing with p
+    petals = int(p * 14)
+    cx, cy = 180, 290
+    for k in range(petals):
+        ang = k * (360 / 14)
+        px = cx + int(72 * math.cos(math.radians(ang)))
+        py = cy + int(72 * math.sin(math.radians(ang)))
+        d.ellipse([px - 16, py - 10, px + 16, py + 10], fill=(255, 200, 40))
+    d.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], fill=(120, 70, 30))
+    for k in range(12):
+        ang = k * 30
+        d.point((cx + int(20 * math.cos(math.radians(ang))), cy + int(20 * math.sin(math.radians(ang)))), fill=(60, 40, 20))
+    d.line([(180, 324), (180, 430)], fill=(60, 130, 60), width=6)
+    d.ellipse([150, 360, 180, 380], fill=(60, 130, 60))
+    d.ellipse([180, 380, 210, 398], fill=(60, 130, 60))
+    # scaffolding
+    d.line([(60, 430), (60, 180)], fill=(150, 110, 60), width=3)
+    d.line([(300, 430), (300, 180)], fill=(150, 110, 60), width=3)
+    d.line([(60, 220), (300, 220)], fill=(150, 110, 60), width=3)
+    bob = 1 if math.sin(t * 5 + 1) > 0.7 else 0
+    draw_june(d, 95, 430, bob)
+    panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
+    txt(d, (180, 460), "A WALL THE SIZE OF A HOUSE", font(FONT_B, 15), (255, 255, 255), anchor="ma")
+    txt(d, (180, 486), "June paints. Strangers stop.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
+    return img
+
+def cut_fire(d, t, p):
+    # p<0.5: flames on the mural. p>=0.5: repainted bigger, charred edges.
+    if p < 0.5:
+        img, d = cutaway_base("dusk")
+        d.rectangle([40, 150, 320, 430], fill=(235, 228, 215), outline=(120, 110, 95), width=3)
+        d.ellipse([140, 220, 220, 300], fill=(255, 200, 40))
+        d.ellipse([160, 240, 200, 280], fill=(120, 70, 30))
+        fl = int(t * 9) % 3
+        for (fx, fh) in [(90, 60), (150, 90), (220, 70), (280, 55)]:
+            d.polygon([(fx - 22, 430), (fx, 430 - fh - fl * 6), (fx + 22, 430)], fill=(240, 110, 30))
+            d.polygon([(fx - 12, 430), (fx, 430 - fh // 2 - fl * 4), (fx + 12, 430)], fill=(255, 190, 40))
+        d.rectangle([40, 424, 320, 430], fill=(60, 40, 30))
+        draw_june(d, 150, 430, 0)
+        panel(d, (24, 448, 336, 512), fill=(60, 16, 16), outline=(240, 110, 30))
+        txt(d, (180, 460), "YEAR FIVE — FIRE", font(FONT_B, 15), (255, 200, 120), anchor="ma")
+        txt(d, (180, 486), "June's mural burns.", font(FONT_B, 12), (240, 210, 200), anchor="ma")
+        return img
+    img, d = cutaway_base("day")
+    # repainted BIGGER: mural spills past the old wall edges, char marks remain
+    d.rectangle([24, 130, 336, 430], fill=(235, 228, 215), outline=(60, 50, 40), width=4)
+    for (bx, by, bw, bh) in [(24, 130, 40, 60), (296, 370, 40, 60), (24, 380, 30, 50)]:
+        d.rectangle([bx, by, bx + bw, by + bh], fill=(40, 32, 26))
+    petals = 20
+    cx, cy = 180, 280
+    for k in range(petals):
+        ang = k * (360 / 20)
+        px = cx + int(96 * math.cos(math.radians(ang)))
+        py = cy + int(96 * math.sin(math.radians(ang)))
+        d.ellipse([px - 18, py - 11, px + 18, py + 11], fill=(255, 200, 40))
+    d.ellipse([cx - 44, cy - 44, cx + 44, cy + 44], fill=(120, 70, 30))
+    d.line([(180, 324), (180, 430)], fill=(60, 130, 60), width=7)
+    draw_june(d, 150, 430, 1 if math.sin(t * 5) > 0.7 else 0)
+    panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
+    txt(d, (180, 460), "SHE PAINTS IT BIGGER", font(FONT_B, 15), YELLOW, anchor="ma")
+    txt(d, (180, 486), "Burn marks showing. She doesn't cry.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
+    return img
+
+def cut_market(d, t, p):
+    img, d = cutaway_base("night")
+    # string lights
+    for row, y0 in enumerate([120, 170]):
+        for k in range(12):
+            x = 20 + k * 30
+            y = y0 + int(10 * math.sin(k * 0.7 + row))
+            tw = 255 if (int(t * 2) + k + row) % 4 else 140
+            d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 220, 100) if tw > 200 else (255, 180, 60))
+        d.line([(20, y0), (340, y0)], fill=(90, 70, 50), width=1)
+    for (bx, bh) in [(30, 60), (90, 90), (170, 70), (250, 100), (310, 65)]:
+        d.rectangle([bx, 300 - bh, bx + 36, 300], fill=(24, 28, 60))
+        d.point((bx + 10, 300 - bh + 12), fill=(255, 220, 100))
+    stalls = int(4 + p * 16)
+    for k in range(stalls):
+        sx = 24 + (k % 5) * 66
+        sy = 300 + (k // 5) * 62
+        d.rectangle([sx, sy, sx + 52, sy + 34], fill=(140, 70, 50))
+        d.polygon([(sx - 3, sy), (sx + 55, sy), (sx + 48, sy - 16), (sx + 4, sy - 16)],
+                  fill=[(255, 120, 80), (255, 200, 60), (90, 200, 120), (160, 110, 220)][k % 4])
+        for gx in range(sx + 6, sx + 48, 10):
+            d.ellipse([gx, sy + 10, gx + 5, sy + 15], fill=(255, 220, 120))
+        d.point((sx + 26, sy - 20), fill=(255, 220, 100))
+    bob = 1 if math.sin(t * 5) > 0.7 else 0
+    draw_felix(d, 180, 430, bob)
+    # crowd silhouettes
+    for i, (cx, kind) in enumerate([(60, "kids"), (120, "tourists"), (250, "market traders"), (300, "elders")]):
+        draw_crowd_person(d, cx, 430, kind, t, i + 3, skin_i=i)
+    panel(d, (24, 448, 336, 512), fill=(18, 26, 48), outline=ORANGE)
+    txt(d, (180, 460), "FOUR STALLS BECOME TWENTY", font(FONT_B, 15), (255, 255, 255), anchor="ma")
+    txt(d, (180, 486), "Felix's night market. Everyone follows.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
+    return img
+
+# --------------------------------------------------------------------------- vote / chart / title
+def scene_vote(ctx, sc, t, p):
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # split screen: grey grid plan (left) vs mural sketch (right)
+    d.rectangle([0, 0, IW // 2, IH], fill=(120, 125, 135))
+    for gx in range(0, IW // 2, 30):
+        d.line([(gx, 0), (gx, IH)], fill=(90, 95, 105), width=2)
+    for gy in range(0, IH, 30):
+        d.line([(0, gy), (IW // 2, gy)], fill=(90, 95, 105), width=2)
+    d.rectangle([30, 120, 140, 220], outline=(40, 90, 200), width=3)
+    d.rectangle([30, 260, 110, 340], outline=(40, 90, 200), width=3)
+    d.rectangle([IW // 2, 0, IW, IH], fill=(250, 180, 90))
+    for (sx, sy, c) in [(260, 140, (230, 40, 120)), (300, 220, (40, 180, 180)),
+                        (240, 300, (255, 214, 10)), (310, 380, (120, 80, 200)), (270, 470, (230, 40, 120))]:
+        d.ellipse([sx - 18, sy - 18, sx + 18, sy + 18], fill=c)
+    d.ellipse([250, 180, 320, 250], fill=(255, 200, 40))
+    d.ellipse([270, 200, 300, 230], fill=(120, 70, 30))
+    # question panel (ends at y566; subtitles start below ~y576)
+    panel(d, (18, 400, 342, 566), fill=(16, 24, 46), outline=(120, 140, 190), w=3)
+    q = "WHO BUILDS THE"
+    q2 = "BETTER HOME?"
+    txt(d, (180, 412), q, font(FONT_B, 26), (255, 255, 255), anchor="ma", stroke=2)
+    txt(d, (180, 444), q2, font(FONT_B, 26), YELLOW, anchor="ma", stroke=2)
+    for k, (label, col, x0) in enumerate([("MERIDIAN", TEAL, 30), ("CANVAS CITY", ORANGE, 186)]):
+        d.rectangle([x0, 486, x0 + 144, 542], fill=col, outline=(255, 255, 255), width=2)
+        txt(d, (x0 + 72, 494), label, font(FONT_B, 14), (255, 255, 255), anchor="ma", stroke=1)
+        txt(d, (x0 + 72, 518), "ENGINEERS" if k == 0 else "ARTISTS", font(FONT_B, 10), (255, 255, 255), anchor="ma")
+    return img
+
+def bar(d, x, y, w, h, frac, col, label, value, vmax_label=""):
+    d.rectangle([x, y, x + w, y + h], fill=(20, 26, 44), outline=(90, 110, 160), width=2)
+    d.rectangle([x + 2, y + 2, x + 2 + max(4, (w - 4) * frac), y + h - 2], fill=col)
+    txt(d, (x, y - 20), label, font(FONT_B, 13), (235, 240, 255), anchor="la")
+    txt(d, (x + w, y - 20), value, font(FONT_B, 15), (255, 255, 255), anchor="ra")
+
+def scene_chart(ctx, sc, t, p):
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    sky(img, "day")
+    d.rectangle([0, 430, IW, IH], fill=(112, 176, 90))
+    panel(d, (16, 96, 344, 500), fill=(14, 20, 40), outline=(120, 140, 190), w=3)
+    if sc.get("metric") == "score":
+        txt(d, (180, 112), "YEAR 10 — LIVEABILITY SCORE", font(FONT_B, 16), (255, 255, 255), anchor="ma")
+        txt(d, (180, 136), "After ten years, the two cities are almost tied.", font(FONT_B, 11), (180, 195, 230), anchor="ma")
+        a = 19.0 / 25.0 * min(1.0, p * 1.6)
+        b = 18.5 / 25.0 * min(1.0, p * 1.6)
+        bar(d, 40, 220, 280, 34, a, TEAL, "MERIDIAN — ENGINEERS", "19.0")
+        bar(d, 40, 320, 280, 34, b, ORANGE, "CANVAS CITY — ARTISTS", "18.5")
+        txt(d, (180, 400), "HALF A POINT APART", font(FONT_B, 20), YELLOW, anchor="ma", stroke=2)
+        txt(d, (180, 432), "Nobody saw this coming.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
+    else:
+        txt(d, (180, 112), "YEAR 10 — UNDER THE SCORE", font(FONT_B, 16), (255, 255, 255), anchor="ma")
+        q = min(1.0, p * 1.6)
+        bar(d, 40, 200, 280, 30, 242 / 300 * q, TEAL, "POPULATION — MERIDIAN", "242")
+        bar(d, 40, 270, 280, 30, 207 / 300 * q, ORANGE, "POPULATION — CANVAS CITY", "207")
+        bar(d, 40, 360, 280, 30, 24 / 40 * q, TEAL, "POLLUTION — MERIDIAN", "24")
+        bar(d, 40, 430, 280, 30, 15 / 40 * q, ORANGE, "POLLUTION — CANVAS CITY", "15")
+        txt(d, (180, 472), "MORE PEOPLE. DIRTIER AIR.", font(FONT_B, 13), YELLOW, anchor="ma")
+    return img
+
+def scene_title(ctx, sc, t, p):
+    img = Image.new("RGB", (IW, IH), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    sky(img, "dusk")
+    d.rectangle([0, 430, IW, IH], fill=(60, 50, 70))
+    # tiny skyline
+    for i, (bx, bh, c) in enumerate([(20, 90, TEAL), (70, 130, (120, 130, 145)), (130, 100, ORANGE),
+                                     (190, 140, (90, 110, 140)), (250, 110, (230, 80, 90)), (300, 80, (255, 180, 40))]):
+        d.rectangle([bx, 430 - bh, bx + 46, 430], fill=c)
+        for wy in range(430 - bh + 8, 424, 14):
+            d.point((bx + 10, wy), fill=(255, 220, 100))
+            d.point((bx + 30, wy), fill=(255, 220, 100))
+    panel(d, (16, 96, 344, 470), fill=(16, 24, 46), outline=YELLOW, w=3)
+    txt(d, (180, 116), "100 ENGINEERS", font(FONT_B, 24), TEAL, anchor="ma", stroke=2)
+    txt(d, (180, 146), "vs", font(FONT_B, 18), (255, 255, 255), anchor="ma")
+    txt(d, (180, 170), "100 ARTISTS", font(FONT_B, 24), ORANGE, anchor="ma", stroke=2)
+    txt(d, (180, 210), "BUILD A CITY — 30 YEARS", font(FONT_B, 14), (235, 240, 255), anchor="ma")
+    d.rectangle([60, 260, 300, 320], fill=(200, 40, 50), outline=(255, 255, 255), width=2)
+    txt(d, (180, 274), "WATCH THE FULL", font(FONT_B, 15), (255, 255, 255), anchor="ma")
+    txt(d, (180, 294), "30-YEAR SIMULATION", font(FONT_B, 15), (255, 255, 255), anchor="ma")
+    d.rectangle([110, 340, 250, 384], fill=(60, 190, 110), outline=(255, 255, 255), width=2)
+    txt(d, (180, 352), "SUBSCRIBE", font(FONT_B, 18), (255, 255, 255), anchor="ma", stroke=1)
+    txt(d, (180, 404), "You won't believe the ending.", font(FONT_B, 12), (190, 210, 220), anchor="ma")
+    txt(d, (180, 436), "FICTIONAL SIMULATION — NOT RESEARCH DATA", font(FONT_B, 9), (190, 200, 225), anchor="ma")
+    return img
+
+# --------------------------------------------------------------------------- HUD + subtitles
+def draw_hud(d, sc, month):
+    f = font(FONT_B, 13)
+    y = 96 + 12
+    txt(d, (10, 8), "MERIDIAN", f, TEAL, stroke=1)
+    txt(d, (350, 8), "CANVAS CITY", f, ORANGE, anchor="ra", stroke=1)
+    yr = int(month // 12) + 1
+    pill = f"YEAR {yr}"
+    w = font(FONT_B, 13).getlength(pill) + 16
+    d.rectangle([(IW - w) / 2, 6, (IW + w) / 2, 26], fill=(18, 26, 48), outline=(110, 74, 40), width=1)
+    txt(d, (IW / 2, 9), pill, f, (255, 235, 200), anchor="ma")
+
+def draw_subs(d, sc, t):
+    words = sc.get("words", [])
+    if not words:
+        return
+    f = font(FONT_B, 18)
+    maxw = IW - 24
+    # group words into lines (2-3 words per chunk by width)
+    lines, cur, curw = [], [], 0.0
+    sp = f.getlength(" ")
+    for w, w0, w1 in words:
+        ww = f.getlength(w)
+        if cur and curw + sp + ww > maxw:
+            lines.append(cur); cur, curw = [], 0.0
+        cur.append((w, w0, w1)); curw += (sp if curw else 0) + ww
+    if cur:
+        lines.append(cur)
+    lh = 23
+    y0 = IH - 16 - lh * len(lines)
+    for i, line in enumerate(lines):
+        tot = sum(f.getlength(w) for w, _, _ in line) + sp * (len(line) - 1)
+        x = (IW - tot) / 2
+        for w, w0, w1 in line:
+            active = w0 <= t < w1
+            txt(d, (x, y0 + i * lh), w, f, YELLOW if active else (255, 255, 255), stroke=2)
+            x += f.getlength(w) + sp
+
+# --------------------------------------------------------------------------- frame assembly
+class Ctx:
+    def __init__(self, plan):
+        self.plan = plan
+        self.W, self.H = plan["res"]
+        self.fps = plan["fps"]
+        self.starts = [s["t0"] for s in plan["scenes"]]
+
+    def scene_at(self, t):
+        i = max(0, bisect.bisect_right(self.starts, t) - 1)
+        return self.plan["scenes"][i], i
+
+def frame_at(ctx, t):
+    sc, i = ctx.scene_at(t)
+    lt = t - sc["t0"]
+    p = max(0.0, min(1.0, lt / max(sc["dur"], 0.01)))
+    month = sc.get("month", 0) + (sc.get("month_to", sc.get("month", 0)) - sc.get("month", 0)) * p
+    typ = sc["type"]
+    if typ == "vote":
+        img = scene_vote(ctx, sc, t, p)
+    elif typ == "map":
+        img = draw_map_scene(ctx, sc, t, p, month)
+        d = ImageDraw.Draw(img)
+        draw_hud(d, sc, month)
+    elif typ == "cutaway":
+        props = sc.get("props", "")
+        if props == "foundation":
+            img = cut_foundation(None, t, p)
+        elif props == "mural":
+            img = cut_mural(None, t, p)
+        elif props == "night_market":
+            img = cut_market(None, t, p)
+        elif props == "fire":
+            img = cut_fire(None, t, p)
+        else:
+            img, d = cutaway_base(sc.get("mood", "day"))
+            img = img
+        d = ImageDraw.Draw(img)
+        draw_hud(d, sc, month)
+    elif typ == "chart":
+        img = scene_chart(ctx, sc, t, p)
+    elif typ == "title":
+        img = scene_title(ctx, sc, t, p)
+    else:
+        raise SystemExit(f"unknown scene type {typ}")
+    d = ImageDraw.Draw(img)
+    draw_subs(d, sc, t)
+    # dip-to-black at scene edges
+    a = 1.0
+    if lt < 0.15 and i > 0:
+        a = lt / 0.15
+    if sc["dur"] - lt < 0.08:
+        a = min(a, max(0.0, (sc["dur"] - lt) / 0.08))
+    if a < 1.0:
+        img = Image.blend(Image.new("RGB", img.size, (0, 0, 0)), img, a)
+    return img.resize((OW, OH), Image.NEAREST)
+
+# --------------------------------------------------------------------------- output
+def render_range(ctx, f0, f1, path):
+    tmp = path + ".part.mp4"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{OW}x{OH}", "-r", str(ctx.fps), "-i", "-",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+           "-tune", "animation", "-pix_fmt", "yuv420p", tmp]
+    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for f in range(f0, f1):
+        img = frame_at(ctx, f / ctx.fps)
+        pr.stdin.write(img.tobytes())
+    pr.stdin.close()
+    if pr.wait() != 0:
+        raise SystemExit("ffmpeg failed")
+    os.replace(tmp, path)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("plan")
+    ap.add_argument("--out", default="final.mp4")
+    ap.add_argument("--start-frame", type=int, default=0)
+    ap.add_argument("--end-frame", type=int, default=None)
+    ap.add_argument("--shard", type=int, default=None, help="shard index (0-based)")
+    ap.add_argument("--shards", type=int, default=20, help="total shards")
+    ap.add_argument("--png", default=None, help="comma list of seconds")
+    ap.add_argument("--png-dir", default="build/preview")
+    ap.add_argument("--bench", action="store_true")
+    a = ap.parse_args()
+    plan = json.load(open(a.plan, encoding="utf-8"))
+    ctx = Ctx(plan)
+    if a.png:
+        os.makedirs(a.png_dir, exist_ok=True)
+        for s in a.png.split(","):
+            t = float(s)
+            p = os.path.join(a.png_dir, f"t{int(t):05d}.png")
+            frame_at(ctx, t).save(p)
+            print(p, ctx.scene_at(t)[0]["id"], flush=True)
+        return
+    total_frames = plan["frames"]
+    if a.bench:
+        ts = [x * plan["total"] / 24 for x in range(24)]
+        t0 = time.time()
+        for t in ts:
+            frame_at(ctx, float(t))
+        per = (time.time() - t0) / len(ts)
+        print(f"{per*1000:.0f} ms/frame -> full render ~ {per*total_frames/60:.1f} min ({OW}x{OH} @ {ctx.fps}fps)")
+        return
+    f0, f1 = a.start_frame, a.end_frame if a.end_frame is not None else total_frames
+    if a.shard is not None:
+        per = math.ceil(total_frames / a.shards)
+        f0, f1 = a.shard * per, min(total_frames, (a.shard + 1) * per)
+        print(f"shard {a.shard}/{a.shards}: frames {f0}-{f1} ({f1-f0} frames)", flush=True)
+    t0 = time.time()
+    render_range(ctx, f0, f1, a.out)
+    print(f"DONE -> {a.out} ({f1-f0} frames, {(time.time()-t0)/60:.1f} min)", flush=True)
+
+if __name__ == "__main__":
+    main()

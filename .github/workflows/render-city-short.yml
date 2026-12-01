@@ -1,0 +1,37 @@
+# Render the 60s Engineers vs Artists city Short (pixel-art, pure Python + ffmpeg).
+# Trigger: Actions tab -> "Render City Short" -> Run workflow. 20 shards render
+# ~90 frames each, then download the seg-* artifacts and concat locally.
+# Video is silent here on purpose: VO + BGM/SFX are mixed locally (VO files are
+# never pushed to this public repo).
+name: Render City Short
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Number of shards"
+        required: false
+        default: "20"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          pip install pillow numpy
+          ffmpeg -version | head -1
+      - name: Render shard
+        run: python city-short/render_short.py city-short/plan.json --shard ${{ matrix.shard }} --shards ${{ inputs.shards }} --out seg_${{ matrix.shard }}.mp4
+      - name: Upload shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.shard }}
+          path: seg_${{ matrix.shard }}.mp4
+          retention-days: 3

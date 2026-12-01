@@ -1,0 +1,945 @@
+{
+ "title": "100 Engineers vs 100 Artists Build a City \u2014 30 Years",
+ "lang": "en",
+ "fps": 30,
+ "res": [
+  1080,
+  1920
+ ],
+ "disclaimer": "FICTIONAL SIMULATION \u2014 NOT RESEARCH DATA. Traits are narrative assumptions; every number comes from the simulation rules in SIM_RULES.md.",
+ "bgm": {
+  "style": "adventure",
+  "gain": 0.55
+ },
+ "total": 59.865,
+ "frames": 1796,
+ "scenes": [
+  {
+   "id": "s01",
+   "type": "vote",
+   "narration": "Two cities. One empty land. Who builds the better home?",
+   "duration": 4.0,
+   "month": 0,
+   "month_to": 0,
+   "visual": "HOOK \u2014 split screen, 3 seconds: grey grid plan (left) vs colourful mural sketch (right). Big text: 'WHO BUILDS THE BETTER HOME?'",
+   "t0": 0.0,
+   "dur": 3.521,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Two",
+     0.12,
+     0.28
+    ],
+    [
+     "cities.",
+     0.28,
+     0.5
+    ],
+    [
+     "One",
+     0.92,
+     1.12
+    ],
+    [
+     "empty",
+     1.12,
+     1.42
+    ],
+    [
+     "land.",
+     1.42,
+     1.74
+    ],
+    [
+     "Who",
+     2.06,
+     2.22
+    ],
+    [
+     "builds",
+     2.22,
+     2.4
+    ],
+    [
+     "the",
+     2.4,
+     2.64
+    ],
+    [
+     "better",
+     2.64,
+     2.82
+    ],
+    [
+     "home?",
+     2.82,
+     3.14
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "type": "map",
+   "narration": "One hundred engineers, one hundred artists. Same land, same people, same twenty million dollars. Thirty years.",
+   "duration": 6.0,
+   "month": 0,
+   "month_to": 12,
+   "focus": "both",
+   "zoom": 1.0,
+   "mood": "day",
+   "crowd": [
+    "construction workers",
+    "market traders",
+    "kids"
+   ],
+   "visual": "Map, both empty plots with survey stakes. Crowd: construction workers (Meridian side), market traders + kids (Canvas side).",
+   "t0": 3.521,
+   "dur": 6.974,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "One",
+     3.641,
+     3.831
+    ],
+    [
+     "hundred",
+     3.831,
+     4.021
+    ],
+    [
+     "engineers,",
+     4.021,
+     4.461
+    ],
+    [
+     "one",
+     4.841,
+     4.921
+    ],
+    [
+     "hundred",
+     4.921,
+     5.001
+    ],
+    [
+     "artists.",
+     5.001,
+     5.581
+    ],
+    [
+     "Same",
+     6.501,
+     6.501
+    ],
+    [
+     "land,",
+     6.501,
+     6.801
+    ],
+    [
+     "same",
+     6.981,
+     7.201
+    ],
+    [
+     "people,",
+     7.201,
+     7.581
+    ],
+    [
+     "same",
+     7.601,
+     7.881
+    ],
+    [
+     "twenty",
+     7.881,
+     8.261
+    ],
+    [
+     "million",
+     8.261,
+     8.461
+    ],
+    [
+     "dollars.",
+     8.761,
+     9.011
+    ],
+    [
+     "Thirty",
+     9.361,
+     9.661
+    ],
+    [
+     "years.",
+     9.661,
+     10.021
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "type": "cutaway",
+   "narration": "The engineers strike first. Tomas pours concrete, Mara draws the grid, and Meridian rises.",
+   "duration": 5.5,
+   "month": 3,
+   "month_to": 12,
+   "props": "foundation",
+   "who": [
+    "Tomas Reyes",
+    "Mara Voss"
+   ],
+   "mood": "day",
+   "visual": "CUTAWAY \u2014 ENGINEER: Tomas at the foundation pour, concrete + rebar, Mara's blueprint lines appearing over the site. Why it matters: the first permanent thing in Meridian.",
+   "t0": 10.495,
+   "dur": 6.323,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "The",
+     10.615,
+     10.695
+    ],
+    [
+     "engineers",
+     10.695,
+     11.055
+    ],
+    [
+     "strike",
+     11.055,
+     11.455
+    ],
+    [
+     "first.",
+     11.455,
+     11.855
+    ],
+    [
+     "Tomas",
+     12.155,
+     12.405
+    ],
+    [
+     "pours",
+     12.575,
+     12.825
+    ],
+    [
+     "concrete,",
+     12.825,
+     13.075
+    ],
+    [
+     "Mara",
+     13.075,
+     13.325
+    ],
+    [
+     "draws",
+     13.325,
+     13.575
+    ],
+    [
+     "the",
+     13.575,
+     13.825
+    ],
+    [
+     "grid,",
+     13.825,
+     14.075
+    ],
+    [
+     "and",
+     14.075,
+     14.325
+    ],
+    [
+     "Meridian",
+     14.325,
+     14.575
+    ],
+    [
+     "rises.",
+     14.575,
+     14.825
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "type": "cutaway",
+   "narration": "The artists answer with colour. June paints a wall the size of a house, and strangers stop.",
+   "duration": 6.5,
+   "month": 12,
+   "month_to": 36,
+   "props": "mural",
+   "who": [
+    "June Park"
+   ],
+   "mood": "day",
+   "visual": "CUTAWAY \u2014 ARTIST: June on scaffolding, huge brush, sunflower wall growing layer by layer. Why it matters: art is Canvas City's first plan.",
+   "t0": 16.818,
+   "dur": 5.542,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "The",
+     16.938,
+     17.018
+    ],
+    [
+     "artists",
+     17.018,
+     17.258
+    ],
+    [
+     "answer",
+     17.258,
+     17.658
+    ],
+    [
+     "with",
+     17.658,
+     17.978
+    ],
+    [
+     "colour.",
+     17.978,
+     18.228
+    ],
+    [
+     "June",
+     18.228,
+     18.478
+    ],
+    [
+     "paints",
+     18.478,
+     18.728
+    ],
+    [
+     "a",
+     18.728,
+     18.978
+    ],
+    [
+     "wall",
+     18.978,
+     19.228
+    ],
+    [
+     "the",
+     19.228,
+     19.478
+    ],
+    [
+     "size",
+     19.478,
+     19.728
+    ],
+    [
+     "of",
+     19.728,
+     19.978
+    ],
+    [
+     "a",
+     19.978,
+     20.228
+    ],
+    [
+     "house,",
+     20.228,
+     20.478
+    ],
+    [
+     "and",
+     20.478,
+     20.728
+    ],
+    [
+     "strangers",
+     20.728,
+     20.978
+    ],
+    [
+     "stop.",
+     20.978,
+     21.228
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "type": "cutaway",
+   "narration": "Felix opens a night market with four stalls. By summer there are twenty, and everyone follows.",
+   "duration": 6.0,
+   "month": 36,
+   "month_to": 72,
+   "props": "night_market",
+   "who": [
+    "Felix Okafor"
+   ],
+   "mood": "night",
+   "visual": "CUTAWAY \u2014 ARTIST: night market, strings of coloured lights, twenty stalls, Felix playing ukulele between them. Why it matters: the market is Canvas City's engine.",
+   "t0": 22.36,
+   "dur": 6.132,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Felix",
+     22.48,
+     22.72
+    ],
+    [
+     "opens",
+     22.72,
+     23.14
+    ],
+    [
+     "a",
+     23.14,
+     23.36
+    ],
+    [
+     "night",
+     23.36,
+     23.52
+    ],
+    [
+     "market",
+     23.52,
+     23.9
+    ],
+    [
+     "with",
+     23.9,
+     24.12
+    ],
+    [
+     "four",
+     24.12,
+     24.36
+    ],
+    [
+     "stalls.",
+     24.36,
+     24.76
+    ],
+    [
+     "By",
+     25.66,
+     25.7
+    ],
+    [
+     "summer",
+     25.7,
+     25.96
+    ],
+    [
+     "there",
+     25.96,
+     26.16
+    ],
+    [
+     "are",
+     26.16,
+     26.26
+    ],
+    [
+     "twenty,",
+     26.26,
+     26.52
+    ],
+    [
+     "and",
+     27.04,
+     27.22
+    ],
+    [
+     "everyone",
+     27.22,
+     27.46
+    ],
+    [
+     "follows.",
+     27.46,
+     27.98
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "type": "cutaway",
+   "narration": "Then fire. June's mural burns in year five. She doesn't cry. She paints it bigger.",
+   "duration": 6.0,
+   "month": 57,
+   "month_to": 57,
+   "props": "fire",
+   "who": [
+    "June Park"
+   ],
+   "mood": "night",
+   "visual": "CUTAWAY \u2014 CRISIS: orange flames on June's mural wall (Year 5, Month 10 \u2014 simulated fire, damage 2.3), then the same wall repainted bigger, burn marks showing. Why it matters: the first disaster \u2014 and the first comeback.",
+   "t0": 28.492,
+   "dur": 5.664,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Then",
+     28.612,
+     28.772
+    ],
+    [
+     "fire.",
+     28.772,
+     29.012
+    ],
+    [
+     "June's",
+     29.912,
+     30.132
+    ],
+    [
+     "mural",
+     30.132,
+     30.292
+    ],
+    [
+     "burns",
+     30.292,
+     30.632
+    ],
+    [
+     "in",
+     30.632,
+     30.932
+    ],
+    [
+     "year",
+     30.932,
+     31.072
+    ],
+    [
+     "five.",
+     31.072,
+     31.412
+    ],
+    [
+     "She",
+     31.952,
+     32.092
+    ],
+    [
+     "doesn't",
+     32.092,
+     32.332
+    ],
+    [
+     "cry.",
+     32.332,
+     32.512
+    ],
+    [
+     "She",
+     33.072,
+     33.172
+    ],
+    [
+     "paints",
+     33.172,
+     33.312
+    ],
+    [
+     "it",
+     33.312,
+     33.532
+    ],
+    [
+     "bigger.",
+     33.532,
+     33.692
+    ]
+   ]
+  },
+  {
+   "id": "s07",
+   "type": "chart",
+   "narration": "Year ten. Meridian nineteen point zero, Canvas City eighteen point five. Half a point.",
+   "duration": 5.5,
+   "month": 120,
+   "month_to": 120,
+   "metric": "score",
+   "visual": "CHART \u2014 Year-10 scorecard only: Meridian 19.0 vs Canvas City 18.5. The two lines almost touch. NO Year-20/30 data on screen.",
+   "t0": 34.156,
+   "dur": 6.033,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Year",
+     34.276,
+     34.436
+    ],
+    [
+     "ten.",
+     34.436,
+     34.686
+    ],
+    [
+     "Meridian",
+     34.686,
+     34.936
+    ],
+    [
+     "nineteen",
+     34.936,
+     35.186
+    ],
+    [
+     "point",
+     35.186,
+     35.436
+    ],
+    [
+     "zero,",
+     35.436,
+     35.686
+    ],
+    [
+     "Canvas",
+     35.686,
+     35.936
+    ],
+    [
+     "City",
+     35.936,
+     36.186
+    ],
+    [
+     "eighteen",
+     36.186,
+     36.436
+    ],
+    [
+     "point",
+     36.436,
+     36.686
+    ],
+    [
+     "five.",
+     36.686,
+     36.936
+    ],
+    [
+     "Half",
+     36.936,
+     37.186
+    ],
+    [
+     "a",
+     37.186,
+     37.436
+    ],
+    [
+     "point.",
+     37.436,
+     37.686
+    ]
+   ]
+  },
+  {
+   "id": "s08",
+   "type": "chart",
+   "narration": "Meridian has more people: two hundred and forty-two to two hundred and seven. But dirtier air: twenty-four to fifteen.",
+   "duration": 8.0,
+   "month": 120,
+   "month_to": 120,
+   "metric": "pop",
+   "visual": "CHART \u2014 Year-10 under the score: population 242 vs 207; pollution 24 vs 15. NO later years.",
+   "t0": 40.189,
+   "dur": 7.62,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Meridian",
+     40.309,
+     40.669
+    ],
+    [
+     "has",
+     40.669,
+     40.969
+    ],
+    [
+     "more",
+     40.969,
+     41.189
+    ],
+    [
+     "people:",
+     41.189,
+     41.509
+    ],
+    [
+     "two",
+     42.509,
+     42.509
+    ],
+    [
+     "hundred",
+     42.509,
+     42.509
+    ],
+    [
+     "and",
+     42.509,
+     42.509
+    ],
+    [
+     "forty-two",
+     42.509,
+     42.509
+    ],
+    [
+     "to",
+     42.509,
+     43.369
+    ],
+    [
+     "two",
+     43.369,
+     43.619
+    ],
+    [
+     "hundred",
+     43.619,
+     43.869
+    ],
+    [
+     "and",
+     43.869,
+     44.119
+    ],
+    [
+     "seven.",
+     44.119,
+     44.369
+    ],
+    [
+     "But",
+     44.369,
+     44.619
+    ],
+    [
+     "dirtier",
+     44.619,
+     44.869
+    ],
+    [
+     "air:",
+     44.869,
+     45.119
+    ],
+    [
+     "twenty-four",
+     45.119,
+     45.369
+    ],
+    [
+     "to",
+     45.369,
+     45.619
+    ],
+    [
+     "fifteen.",
+     45.619,
+     45.869
+    ]
+   ]
+  },
+  {
+   "id": "s09",
+   "type": "map",
+   "narration": "Something is growing in Canvas City that no blueprint predicted. The next twenty years change everything.",
+   "duration": 6.0,
+   "month": 108,
+   "month_to": 120,
+   "focus": "both",
+   "zoom": 1.0,
+   "mood": "dusk",
+   "crowd": [
+    "construction workers",
+    "market traders",
+    "kids",
+    "elders",
+    "street artists",
+    "tourists"
+   ],
+   "visual": "Map, both cities at dusk: Meridian's straight lit grid vs Canvas City's warm market glow. Crowd: all six types. HINT only \u2014 no numbers, no winner.",
+   "t0": 47.809,
+   "dur": 6.695,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Something",
+     47.929,
+     48.249
+    ],
+    [
+     "is",
+     48.249,
+     48.449
+    ],
+    [
+     "growing",
+     48.449,
+     48.769
+    ],
+    [
+     "in",
+     48.769,
+     49.049
+    ],
+    [
+     "Canvas",
+     49.049,
+     49.449
+    ],
+    [
+     "City",
+     49.449,
+     49.729
+    ],
+    [
+     "that",
+     49.729,
+     50.249
+    ],
+    [
+     "no",
+     50.249,
+     50.489
+    ],
+    [
+     "blueprint",
+     50.489,
+     50.829
+    ],
+    [
+     "predicted.",
+     50.829,
+     51.369
+    ],
+    [
+     "The",
+     52.209,
+     52.229
+    ],
+    [
+     "next",
+     52.229,
+     52.409
+    ],
+    [
+     "twenty",
+     52.409,
+     52.689
+    ],
+    [
+     "years",
+     52.689,
+     53.089
+    ],
+    [
+     "change",
+     53.089,
+     53.449
+    ],
+    [
+     "everything.",
+     53.449,
+     53.949
+    ]
+   ]
+  },
+  {
+   "id": "s10",
+   "type": "title",
+   "narration": "Watch the full thirty-year simulation. Subscribe \u2014 you won't believe the ending.",
+   "duration": 5.0,
+   "month": 120,
+   "month_to": 120,
+   "visual": "END CARD \u2014 title + 'WATCH THE FULL 30-YEAR SIMULATION' + subscribe button. No score, no winner, no Monte Carlo.",
+   "t0": 54.504,
+   "dur": 5.361,
+   "vo_offset": 0.12,
+   "words": [
+    [
+     "Watch",
+     54.624,
+     54.924
+    ],
+    [
+     "the",
+     54.924,
+     55.064
+    ],
+    [
+     "full",
+     55.064,
+     55.224
+    ],
+    [
+     "thirty-year",
+     55.224,
+     55.474
+    ],
+    [
+     "simulation.",
+     55.474,
+     55.724
+    ],
+    [
+     "Subscribe",
+     55.724,
+     55.974
+    ],
+    [
+     "\u2014",
+     55.974,
+     56.124
+    ],
+    [
+     "you",
+     56.124,
+     56.374
+    ],
+    [
+     "won't",
+     56.374,
+     56.624
+    ],
+    [
+     "believe",
+     56.624,
+     56.874
+    ],
+    [
+     "the",
+     56.874,
+     57.124
+    ],
+    [
+     "ending.",
+     57.124,
+     57.374
+    ]
+   ]
+  }
+ ]
+}
