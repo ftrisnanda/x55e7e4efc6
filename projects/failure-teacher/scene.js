@@ -43,10 +43,10 @@ const LAY = {
   main: { par: 1, gy: 1250, sc: 1, alpha: 1 },
   fg: { par: 1.55, gy: 1650, sc: 1.75, alpha: .95 },
 };
-const ZONES = [['nursery', -1600, 800], ['crack', 800, 2000], ['mending', 2000, 3400], ['sprout', 3400, 5200], ['grove', 5200, 8000]];
+const ZONES = [['nursery', -1600, 800], ['crack', 800, 2000], ['mending', 2000, 2900], ['sprout', 2900, 5200], ['grove', 5200, 8000]];
 const zoneOf = wx => { for (const z of ZONES) if (wx < z[2]) return z[0]; return 'grove'; };
 const zoneJit = (wx, w = 240) => zoneOf(wx + rnd(-w, w));
-const camXf = monotone([[0, 400], [4, 400], [6, 700], [8, 1000], [10, 1050], [14, 1100], [16, 1150], [18, 1800], [20, 2200], [22, 2400], [24, 2400], [26, 2900], [28, 3200], [30, 3400], [32, 3400], [34, 4000], [36, 4600], [38, 5000], [40, 5200], [41, 5200], [44, 5700], [47, 6100], [50, 6200], [51, 6200], [56, 6500], [60, 6700]]);
+const camXf = monotone([[0, 400], [4, 400], [6, 700], [8, 1000], [10, 1050], [14, 1100], [16, 1150], [18, 1800], [20, 2200], [22, 2400], [24, 2400], [25, 2700], [26, 2900], [28, 3000], [30, 3100], [32, 3400], [34, 4000], [36, 4600], [38, 5000], [40, 5200], [41, 5200], [44, 5700], [47, 6100], [50, 6200], [51, 6200], [56, 6500], [60, 6700]]);
 const camYf = t => -140 * (eio(seg(t, 41, 45)) - eio(seg(t, 48, 51)));
 const REV = t => lerp(-300, 1650, eio(seg(t, 0.5, 4)));
 
@@ -119,11 +119,11 @@ function build() {
   HERO.pot3 = add('main', 560, potPlant, 0.9, { dy: 10, sway: .004 });
   HERO.cracked = add('main', 1000, potPlant, 1.4, { dy: 6, sway: .004, args: [{ crack: true }] });
   HERO.mended = add('main', 2400, potPlant, 1.4, { dy: 6, sway: .004, args: [{ gold: true }] });
-  HERO.sproutPot = add('main', 3400, potPlant, 1.3, { dy: 8, sway: .004, args: [{ sprout: true }] });
+  HERO.sproutPot = add('main', 2900, potPlant, 1.3, { dy: 8, sway: .004, args: [{ sprout: true }] });
   HERO.compost = add('main', 5200, compostPlant, 1.2, { dy: 10 });
   HERO.tree = add('main', 6200, rfTree, 1, { dy: 6, args: [{ emergent: true }] });
   HERO.groveTree = add('main', 7000, rfTree, 1.0, { dy: 2, args: [{ emergent: true }] });
-  const heroX = [180, 380, 560, 1000, 2400, 3400, 5200, 6200, 7000];
+  const heroX = [180, 380, 560, 1000, 2400, 2900, 5200, 6200, 7000];
   const nearHero = (wx, d) => heroX.some(h => Math.abs(h - wx) < d);
   for (let wx = -1300; wx < 8000;) {
     const z = zoneJit(wx);
@@ -370,7 +370,7 @@ function birds(t) {
   }
 }
 function drawDrizzle(t, cx) { // watering-can drizzle over the sprout zone
-  const I = ss(seg(cx, 3000, 3400)) * .55 + ss(seg(cx, 3600, 4000)) * .45;
+  const I = ss(seg(cx, 2600, 3000)) * .55 + ss(seg(cx, 3200, 3600)) * .45;
   if (I <= 0 || t < 24 || t > 30) return;
   ctx.strokeStyle = rgba('#7d93a0', .32); ctx.lineWidth = 1.4; ctx.lineCap = 'round';
   ctx.beginPath();
@@ -452,7 +452,7 @@ function drawNotes(t) {
   }
   // dimension line for the mended pot (≈ 30 cm)
   if (t > 18 && t < 23) {
-    const f = 1 - ss(seg(t, 22.5, 23)), [x, y] = scr(HERO.mended, -150, 0, t), topY = y + HERO.mended.g.top;
+    const f = 1 - ss(seg(t, 22.5, 23)), [x, y] = scr(HERO.mended, -110, 0, t), topY = y + HERO.mended.g.top;
     const drawTo = Math.max(topY, lerp(y, topY, eo(seg(t, 18, 21.5))));
     ctx.globalAlpha = f; ctx.strokeStyle = rgba(INK, .7); ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, drawTo); ctx.moveTo(x - 10, y); ctx.lineTo(x + 10, y); if (drawTo <= topY + 1) { ctx.moveTo(x - 10, topY); ctx.lineTo(x + 10, topY); } ctx.stroke();
