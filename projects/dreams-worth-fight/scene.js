@@ -284,7 +284,7 @@ function drawFlag(t, cx, cy) {
 }
 // ---------- birds circling the summit, ~36 s onward ----------
 function drawBirds(t, cx, cy) {
-  const f = ss(seg(t, 36, 38)); if (f <= 0) return;
+  const f = ss(seg(t, 36, 38)) * (1 - ss(seg(t, 47, 50))); if (f <= 0) return; // fade out before the end card so no bird crosses the title
   ctx.save(); ctx.globalAlpha = f * 0.9;
   ctx.strokeStyle = rgba('#2b2520', .85); ctx.lineWidth = 3; ctx.lineCap = 'round';
   for (let k = 0; k < 3; k++) {
